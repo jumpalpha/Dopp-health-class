@@ -310,6 +310,7 @@ input, select, textarea { color: var(--text); }
     <button class="sb-btn" onclick="showPage('ask',this)"><span class="sb-btn-icon">🙋</span>Ask Mr. Dopp <span id="ak-badge" style="display:none;background:#FF3B5C;color:#fff;border-radius:999px;font-size:11px;font-weight:900;padding:1px 7px;margin-left:4px"></span></button>
     <button class="sb-btn" onclick="showPage('reading',this)"><span class="sb-btn-icon">📖</span>Reading Levels 🔒</button>
     <button class="sb-btn" onclick="showPage('hallway',this)"><span class="sb-btn-icon">🧭</span>Hallway Quest</button>
+    <button class="sb-btn" onclick="showPage('proofs',this)"><span class="sb-btn-icon">📎</span>Proof Check</button>
     <button class="sb-btn" onclick="showPage('exitsurvey',this)"><span class="sb-btn-icon">🚪</span>Exit Survey</button>
     <button class="sb-btn" onclick="showPage('checklist',this)"><span class="sb-btn-icon">✅</span>Student Checklist Draft</button>
     <button class="sb-btn" onclick="showPage('finance',this)"><span class="sb-btn-icon">💰</span>Cost of Your Future</button>
@@ -609,6 +610,15 @@ input, select, textarea { color: var(--text); }
       <div class="page-sub">Who is out right now, and each student's 60-minute bank and bonus points.</div>
     </div>
     <div id="hq-root"></div>
+  </div>
+
+  <!-- ── PROOF CHECK (screenshots/photos students turn in as proof) ── -->
+  <div class="page" id="page-proofs">
+    <div class="page-hdr">
+      <div class="page-title">Proof Check 📎</div>
+      <div class="page-sub">Approve or return the proof students upload for CSI, Advanced Opportunities, Image Maker and the Poster.</div>
+    </div>
+    <div id="pf-root"></div>
   </div>
 
   <!-- ── EXIT SURVEY (end-of-trimester feedback, with names) ── -->
@@ -1551,6 +1561,7 @@ function renderPage(id) {
   else if(id==='reading' && window.renderReadingTeacher) renderReadingTeacher();
   else if(id==='exitsurvey' && window.renderExitSurveyTeacher) renderExitSurveyTeacher();
   else if(id==='hallway' && window.renderHallwayTeacher) renderHallwayTeacher();
+  else if(id==='proofs' && window.renderProofTeacher) renderProofTeacher();
   else if(id==='finance' && window.renderFinanceTeacher) renderFinanceTeacher();
   else if(id==='classwork' && window.renderClassworkTeacher) renderClassworkTeacher();
   else if(id==='finalexam' && window.renderFinalExamTeacher) renderFinalExamTeacher();
@@ -2180,6 +2191,7 @@ renderOverview();
 <script src="exit_survey_data.js"></script>
 <script src="exit_survey_teacher.js"></script>
 <script src="hallway_teacher.js"></script>
+<script src="proof_teacher.js"></script>
 <script src="wcq_recipes.js"></script>
 <script src="recipes_teacher.js"></script>
 <script src="finance_calc.js"></script>

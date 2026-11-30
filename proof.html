@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="local-guard.js"></script>
+<meta charset="UTF-8">
+<script src="term.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="app/site-32.png">
+<title>Turn in Proof — Legend of Wellness</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Turn in Proof (2026-11-30): one card per proof assignment; upload, see status, re-upload if returned. */
+:root { --gold:#FFD700; --emerald:#00E5A0; --crimson:#FF3B5C; --sky:#38BFFF; --ink:#120b26; --card:#1f1640; --text:#f5f2ff; --dim:rgba(245,242,255,.72); }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font:17px/1.55 'Nunito',sans-serif; background:radial-gradient(ellipse at top,#2a1a5e,#120b26 60%); color:var(--text); min-height:100vh; }
+nav { display:flex; justify-content:space-between; padding:14px 20px; font-weight:800; }
+nav a { color:var(--gold); text-decoration:none; margin-left:14px; }
+.wrap { max-width:760px; margin:0 auto; padding:10px 18px 60px; }
+h1 { font:900 34px 'Cinzel',serif; color:var(--gold); margin-top:8px; }
+.sub { color:var(--dim); margin-top:6px; }
+.card { background:var(--card); border:1px solid rgba(255,215,0,.22); border-radius:18px; padding:18px; margin-top:16px; }
+.card h2 { font-size:19px; }
+.meta { color:var(--dim); font-size:14px; margin-top:2px; }
+.how { margin-top:10px; }
+.pill { display:inline-block; border-radius:99px; padding:2px 10px; font-size:13px; font-weight:900; margin-left:6px; vertical-align:2px; }
+.p-none { background:rgba(255,255,255,.12); } .p-pending { background:var(--sky); color:#071a2b; }
+.p-approved { background:var(--emerald); color:#05261b; } .p-returned { background:var(--crimson); }
+.p-locked { background:rgba(255,255,255,.12); color:var(--dim); }
+.note { margin-top:10px; padding:10px 12px; border-radius:12px; background:rgba(255,59,92,.14); border:1px solid rgba(255,59,92,.45); }
+.ok { background:rgba(0,229,160,.12); border-color:rgba(0,229,160,.45); }
+.row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:12px; }
+input[type=file] { color:var(--dim); max-width:100%; }
+textarea { width:100%; margin-top:10px; border-radius:10px; border:1px solid rgba(255,255,255,.2); background:rgba(0,0,0,.25); color:var(--text); padding:8px 10px; font:inherit; font-size:15px; }
+.btn { border:0; border-radius:12px; padding:10px 18px; font:900 16px 'Nunito',sans-serif; cursor:pointer; background:linear-gradient(180deg,#FFE34D,#FFC400); color:#1c1400; }
+.btn:disabled { opacity:.5; cursor:default; }
+.prev { max-width:220px; max-height:160px; border-radius:10px; margin-top:10px; display:block; }
+.err { color:#ffb3c0; font-weight:700; margin-top:8px; }
+a.btn { text-decoration:none; display:inline-block; margin-top:12px; }
+</style>
+<!-- PWA --><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="app/site-180.png"><meta name="theme-color" content="#140c2e"><script src="pwa.js" defer></script><!-- /PWA -->
+</head>
+<body>
+<nav><a href="index.html" style="margin:0">⚔ Legend of Wellness</a><span><a href="quest.html">Quest</a><a href="checklist.html">Checklist</a><a href="grade_calculator.html">My Grade</a></span></nav>
+<main class="wrap" id="app"><div class="card">Loading…</div></main>
+<script src="vendor/supabase.js"></script>
+<script>
+/*
+ * Turn in Proof (added 2026-11-30, T2 on). Proof for Schoology assignments that have no doppsclass.com activity
+ * (CSI sign-up, Advanced Opportunities sign-up, Magic School Image Maker, optional Poster).
+ * Mr. Dopp approves or returns each one on the Teacher Dashboard → Proof Check; Grading Time posts approved scores.
+ * Server: supabase/proofs.sql. Each item opens 3 weeks before it is due.
+ */
+{
+  const db = window.supabase.createClient('https://gmeyamrlqfrabtslsweu.supabase.co', 'sb_publishable_zClDCZZQEfC9DILpesPiHg_IcyRqW-c');
+  const TRI = ((window.TERM && TERM.id) || '2026-T1');
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const day = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  let ses = null, D = null;
+  const picked = {};   // item key -> shrunk JPEG data URL
+
+  function session() {
+    try {
+      const r = window.DoppRemember && DoppRemember.get();
+      const id = localStorage.getItem('qSID_' + TRI) || (r && r.sid), pin = sessionStorage.getItem('qPIN_' + TRI) || (r && r.pin);
+      return id && pin ? { id, pin } : null;
+    } catch (e) { return null; }
+  }
+  const args = () => ({ p_student_id: ses.id, p_pin_hash: ses.pin, p_trimester: TRI });
+
+  function shrink(file) {
+    return new Promise((res, rej) => {
+      const img = new Image(), u = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(u);
+        let w = img.naturalWidth, h = img.naturalHeight; const max = 1400;
+        if (w > max || h > max) { const s = max / Math.max(w, h); w = Math.round(w * s); h = Math.round(h * s); }
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); cx.drawImage(img, 0, 0, w, h);
+        let q = 0.8, out = cv.toDataURL('image/jpeg', q);
+        while (out.length > 650000 && q > 0.35) { q -= 0.1; out = cv.toDataURL('image/jpeg', q); }
+        if (out.length > 650000) { cv.width = Math.round(w / 2); cv.height = Math.round(h / 2); cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); out = cv.toDataURL('image/jpeg', 0.6); }
+        res(out);
+      };
+      img.onerror = () => { URL.revokeObjectURL(u); rej(new Error('bad image')); };
+      img.src = u;
+    });
+  }
+
+  function card(it) {
+    const locked = !D.test && D.today < it.opens, st = it.status || 'none';
+    const pill = locked ? `<span class="pill p-locked">🔒 Opens ${day(it.opens)}</span>`
+      : { none: '<span class="pill p-none">Not turned in</span>', pending: '<span class="pill p-pending">Waiting for Mr. Dopp</span>',
+          approved: `<span class="pill p-approved">✓ Approved · ${it.score}/${it.pts}</span>`, returned: '<span class="pill p-returned">Returned, try again</span>' }[st];
+    const canSend = !locked && st !== 'approved';
+    return `<section class="card" data-k="${esc(it.key)}">
+      <h2>${esc(it.name)}${pill}</h2>
+      <div class="meta">${it.pts} points · due ${day(it.due)}</div>
+      <p class="how">${esc(it.how)}</p>
+      ${it.teacher_note ? `<div class="note${st === 'approved' ? ' ok' : ''}"><b>Mr. Dopp:</b> ${esc(it.teacher_note)}</div>` : ''}
+      ${canSend ? `<div class="row"><input type="file" accept="image/png,image/jpeg,image/webp" data-f="${esc(it.key)}"></div>
+        <img class="prev" id="pv-${esc(it.key)}" hidden alt="your proof">
+        <textarea rows="2" maxlength="500" id="nt-${esc(it.key)}" placeholder="Note for Mr. Dopp (optional)">${esc(it.note || '')}</textarea>
+        <div class="row"><button class="btn" data-send="${esc(it.key)}" disabled>${st === 'pending' || st === 'returned' ? 'Replace my proof' : 'Turn in'}</button></div>
+        <div class="err" id="er-${esc(it.key)}"></div>` : ''}
+    </section>`;
+  }
+
+  function draw(msg) {
+    $('app').innerHTML = `<h1>Turn in Proof</h1>
+      <p class="sub">Some assignments happen outside doppsclass.com. Upload a screenshot or photo here as proof. Mr. Dopp checks it, and the score goes into Schoology on grading day.</p>
+      ${msg ? `<div class="card note ok">${msg}</div>` : ''}
+      ${D.items.length ? D.items.map(card).join('') : '<div class="card">Nothing to turn in this trimester.</div>'}`;
+    document.querySelectorAll('[data-f]').forEach(inp => inp.onchange = async () => {
+      const k = inp.dataset.f, f = inp.files && inp.files[0]; $('er-' + k).textContent = '';
+      if (!f) return;
+      if (!/^image\/(png|jpeg|webp)$/.test(f.type)) { $('er-' + k).textContent = 'Please choose a PNG, JPG, or WebP picture.'; return; }
+      if (f.size > 15 * 1024 * 1024) { $('er-' + k).textContent = 'That picture is too big (15 MB max).'; return; }
+      try { picked[k] = await shrink(f); } catch (e) { $('er-' + k).textContent = 'Could not read that picture.'; return; }
+      const pv = $('pv-' + k); pv.src = picked[k]; pv.hidden = false;
+      document.querySelector(`[data-send="${k}"]`).disabled = false;
+    });
+    document.querySelectorAll('[data-send]').forEach(b => b.onclick = async () => {
+      const k = b.dataset.send; if (!picked[k]) return;
+      b.disabled = true; b.textContent = 'Sending…';
+      const { data, error } = await db.rpc('pf_submit', Object.assign(args(), { p_item: k, p_img: picked[k], p_note: $('nt-' + k).value }));
+      if (error) { b.disabled = false; b.textContent = 'Turn in'; $('er-' + k).textContent = error.message; return; }
+      delete picked[k]; D = data; draw('✅ Turned in. Mr. Dopp will check it.');
+    });
+  }
+
+  async function load() {
+    ses = session();
+    if (!ses) { $('app').innerHTML = `<h1>Turn in Proof</h1><div class="card"><b>Sign in first.</b><br>Sign in on the Quest page with your class code, last name and PIN, then come back.<br><a class="btn" href="quest.html">⚔ Sign in on the Quest page</a></div>`; return; }
+    const { data, error } = await db.rpc('pf_status', args());
+    if (error) {
+      if (/not signed in/i.test(error.message || '')) { if (window.DoppRemember) DoppRemember.clear(); ses = null; return load(); }
+      $('app').innerHTML = `<h1>Turn in Proof</h1><div class="card">Couldn’t reach the server. Check your internet and try again.<div class="err">${esc(error.message)}</div></div>`; return;
+    }
+    D = data; draw();
+  }
+  load();
+}
+</script>
+</body>
+</html>
