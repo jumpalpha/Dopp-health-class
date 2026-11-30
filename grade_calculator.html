@@ -167,7 +167,7 @@ async function load() {
   const [cl, cw, fe] = await Promise.all([db.rpc('cl_student', args()), db.rpc('cw_status', args()), db.rpc('fe_status', args())]);
   if (cl.error && cw.error) { app.innerHTML = '<div class="card"><h2>Can\'t load right now</h2><p>Sign in again on the <a href="quest.html">Quest page</a> and try again.</p></div>'; return; }
   // site scores as a percent per source
-  if (cl.data) { try { const cfg = Checklist.config(cl.data.config, TRI); const v = Checklist.build(cl.data.evidence || {}, cfg); SITE.cl = v.summary.pacePct;   // on pace: done ÷ due so far (Schoology = 3 x this); null early on = not posted yet const t = (cl.data.evidence || {}).cwtests || {}; Object.keys(t.ch || {}).forEach(c => SITE['ch:' + c] = t.ch[c]); Object.keys(t.unit || {}).forEach(u => SITE['ut:' + u] = t.unit[u]); } catch (e) {} }
+  if (cl.data) { try { const cfg = Checklist.config(cl.data.config, TRI); const v = Checklist.build(cl.data.evidence || {}, cfg); SITE.cl = v.summary.pacePct; /* on pace: done / due so far (Schoology = 3 x this); null early = not posted yet */ const t = (cl.data.evidence || {}).cwtests || {}; Object.keys(t.ch || {}).forEach(c => SITE['ch:' + c] = t.ch[c]); Object.keys(t.unit || {}).forEach(u => SITE['ut:' + u] = t.unit[u]); } catch (e) {} }
   if (cw.data && cw.data.units) cw.data.units.forEach(u => {
     if (u.status === 'submitted' && u.final_score != null) SITE['cw:' + u.unit] = u.final_score;
     if (u.unit_best != null && (u.unit_tries || u.unit_best)) SITE['ut:' + u.unit] = u.unit_best;
