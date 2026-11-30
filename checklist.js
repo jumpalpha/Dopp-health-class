@@ -192,6 +192,15 @@
     const quest = new Set(ev.quest || []);
     const projKeys = new Set(((ev.bonus || {}).projects) || []);
     const learn = ev.learn || {};   // Classwork Learn best % per chapter
+    const cwt = ev.cwtests || {}, chTest = cwt.ch || {}, unitTest = cwt.unit || {};   // site Chapter/Unit Test best % (2026-11-30)
+    const unitOf = c => { const r = REALMS.find(x => x.chapters.indexOf(c) >= 0); return r ? r.n : (c <= 18 ? 6 : c <= 22 ? 7 : c <= 25 ? 8 : 9); };
+    const TESTED = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 27];   // chapters with a Schoology "Chapter N Test (doppsclass)"
+    function chTestItem(c) {
+      const b = chTest[c] != null ? chTest[c] : chTest[String(c)];
+      return finish({ id: 'test:ch' + c, kind: 'auto', label: 'Chapter ' + c + ' Test' + (c === 12 ? ' (Dance Day)' : ''),
+        status: b != null ? 'complete' : 'not_started', detail: b != null ? 'best ' + b + '% · retakes allowed, 15 min apart' : 'take it in Classwork after Learn · your best score goes to Schoology',
+        href: 'classwork.html?unit=' + unitOf(c) }, c);
+    }
 
     const exBefore = Number(cfg.excuse_before) || 1;
     function finish(it, upToCh) {
@@ -232,6 +241,7 @@
         detail: ms ? (ms.passed ? 'passed' : 'best ' + (ms.best || 0) + '/10 · need 8') + ' · ' + ms.attempts + ' tr' + (ms.attempts === 1 ? 'y' : 'ies') : 'get 8 of 10 right to pass',
         href: 'mastery.html?ch=' + c });
       if (!required) return items.map(it => finish(it));
+      if (TESTED.indexOf(c) >= 0) items.push(chTestItem(c));
       if (cfg.hw[c] !== false) {
         const mk = 'hw:ch' + c;
         items.push({ id: mk, kind: 'manual', label: 'Homework done in Schoology',
@@ -262,6 +272,12 @@
           it.status = 'complete'; it.detail = 'New and optional this trimester · counts as done · try it and tell Mr. Dopp what you think';
         }
         items.push(it);
+        if (unitR.n <= 5) {   // Unit Test (40 questions, 80% to pass) — Schoology "Unit N Test (doppsclass)"
+          const ub = unitTest[unitR.n] != null ? unitTest[unitR.n] : unitTest[String(unitR.n)];
+          items.push({ id: 'test:unit' + unitR.n, kind: 'auto', label: 'Unit ' + unitR.n + ' Test (80%+)', href: 'classwork.html?unit=' + unitR.n,
+            status: ub >= 80 ? 'complete' : ub != null ? 'in_progress' : 'not_started',
+            detail: ub != null ? 'best ' + ub + '%' + (ub >= 80 ? '' : ' · need 80% · retakes allowed, 15 min apart') : '40 questions · opens after Learn and stories in every chapter' });
+        }
       }
       return items.map(it => finish(it, c));
     }
@@ -351,6 +367,7 @@
           status: lb >= 80 ? 'complete' : lb > 0 ? 'in_progress' : 'not_started',
           detail: lb ? 'best ' + lb + '%' + (lb >= 80 ? '' : ' · need 80%') : 'match every word to its meaning · retakes allowed',
           href: 'classwork.html?unit=' + unitN }));
+        if (TESTED.indexOf(c) >= 0) its.push(chTestItem(c));
         its.forEach(i => { i.light = true; });
       }
       bonusCh.push({ n: c, title: CHAPTERS[c], items: its, aim: lightReq ? tgt[c] : null, any: its.some(i => i.done || i.status === 'in_progress') });

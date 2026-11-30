@@ -1,0 +1,21 @@
+-- STATUS: APPLIED 2026-11-30 (Claude, via Supabase). Safe to re-run.
+-- Every doppsclass.com test score goes to a matching Schoology assignment (T2 course, category "Tests"):
+--   "Chapter N Test (doppsclass)"  100 pts  (Ch 1-16, 27)   grade = best Chapter Test %
+--   "Unit N Test (doppsclass)"     200 pts  (Units 1-5)      grade = round(unit_best x 2)
+--   "Final Exam (doppsclass)"      400 pts                   grade = round(best x 4)
+-- Grading Time records what it posted:
+--   cw_work.posted_ch        {"<chapter>": {"score": <points>, "at": <time>}}
+--   cw_work.posted_unit_score / posted_unit_at   (classwork_v6.sql)
+--   fe_work.posted_score / posted_at              (final_exam.sql)
+alter table public.cw_work add column if not exists posted_ch jsonb not null default '{}';
+
+-- The Checklist bundle (_cl_bundle) also returns 'cwtests': {"ch": {"<chapter>": best%}, "unit": {"<unit>": best%}},
+-- used by checklist.js for the "Chapter N Test" and "Unit N Test (80%+)" items. Applied as a patch to the live
+-- _cl_bundle, right after its 'learn' entry:
+--   'cwtests', jsonb_build_object(
+--       'ch',   (select coalesce(jsonb_object_agg(e.key, (e.value->>'best')::int), '{}') from public.cw_work w, jsonb_each(coalesce(w.ch_test, '{}'::jsonb)) e
+--                 where w.student_id = p_student and w.trimester = p_trimester),
+--       'unit', (select coalesce(jsonb_object_agg(w.unit::text, w.unit_best), '{}') from public.cw_work w
+--                 where w.student_id = p_student and w.trimester = p_trimester and coalesce(w.unit_tries, 0) > 0)),
+-- The T2 checklist_config 'tests' list was emptied (old "Test taken outside DoppsClass" items); the old list is kept
+-- in config.tests_removed_2026_11_30.
