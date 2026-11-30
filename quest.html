@@ -447,6 +447,18 @@ main { position:relative; z-index:10; }
       <button class="modal-back" onclick="showStep(4)">← Not me, back to the list</button>
     </div>
 
+    <!-- Step 2c: Account made by Mr. Dopp — create your first PIN (added 2026-11-30) -->
+    <div id="mstep2c" style="display:none">
+      <div class="modal-title">Create Your PIN</div>
+      <div class="modal-sub" id="m-first-sub">Mr. Dopp made your account. Make a 4-digit PIN you'll remember.</div>
+      <input class="modal-input" id="m-pin-first" type="password" maxlength="4" placeholder="Create a 4-digit PIN" inputmode="numeric">
+      <input class="modal-input" id="m-pin-first2" type="password" maxlength="4" placeholder="Confirm PIN" inputmode="numeric" onkeydown="if(event.key==='Enter')firstPin()">
+      <div class="modal-error" id="m-err2c"></div>
+      <button class="modal-btn" onclick="firstPin()">Start My Quest →</button>
+      <div class="modal-hint">Only you should know this PIN. Forgot it later? Ask Mr. Dopp to reset it.</div>
+      <button class="modal-back" onclick="showStep(4)">← Not me, back to the list</button>
+    </div>
+
     <!-- Step 2b: New student — create account -->
     <div id="mstep2b" style="display:none">
       <div class="modal-title">Begin Your Quest</div>
@@ -814,6 +826,7 @@ function showStep(n) {
   document.getElementById('mstep2a').style.display = n === 2 ? 'block' : 'none';
   document.getElementById('mstep2b').style.display = n === 3 ? 'block' : 'none';
   document.getElementById('mstep-pick').style.display = n === 4 ? 'block' : 'none';
+  document.getElementById('mstep2c').style.display = n === 5 ? 'block' : 'none';
 }
 let loginCode = '', roster = [];
 // Class code check on the server (class_code_ok). Falls back to the old table read if the function is missing.
@@ -856,9 +869,21 @@ function renderRoster() {
     ? list.map(r => `<button class="roster-btn" onclick="pickStudent('${r.id}')"><span class="av">${window.DoppHero ? DoppHero.html(r.avatar) : escH(r.avatar)}</span><span>${escH(r.display_name)} ${escH(r.initial)}.</span></button>`).join('')
     : `<div class="roster-empty">No one named "${escH(q)}" yet. If you've never signed in, tap "I'm new".</div>`;
 }
-function pickStudent(id) {
+async function pickStudent(id) {
   const r = roster.find(x => x.id === id); if (!r) return;
   foundStudent = { id: r.id, display_name: r.display_name, avatar: r.avatar, class_code: loginCode };
+  // Account Mr. Dopp made ahead of time, never signed in: create the first PIN instead.
+  try {
+    const { data: needs } = await db.rpc('student_needs_pin', { p_student_id: r.id, p_trimester: TRIMESTER });
+    if (needs === true) {
+      document.getElementById('m-first-sub').textContent = `Hi ${r.display_name} ${r.initial}.! Mr. Dopp made your account. Make a 4-digit PIN you'll remember.`;
+      ['m-pin-first', 'm-pin-first2'].forEach(i => { document.getElementById(i).value = ''; });
+      document.getElementById('m-err2c').textContent = '';
+      showStep(5);
+      setTimeout(() => document.getElementById('m-pin-first').focus(), 100);
+      return;
+    }
+  } catch (e) {}
   document.getElementById('m-return-sub').textContent = `Welcome back, ${r.display_name} ${r.initial}.! Enter your PIN.`;
   const pinEl = document.getElementById('m-pin-return');
   pinEl.value = ''; document.getElementById('m-err2a').textContent = '';
@@ -868,6 +893,25 @@ function pickStudent(id) {
   pinEl.placeholder = testClass ? 'PIN or password' : '4-digit PIN';
   showStep(2);
   setTimeout(() => pinEl.focus(), 100);
+}
+async function firstPin() {
+  const pin = document.getElementById('m-pin-first').value.trim(), pin2 = document.getElementById('m-pin-first2').value.trim();
+  const err = document.getElementById('m-err2c');
+  if (!/^\d{4}$/.test(pin)) { err.textContent = 'PIN must be exactly 4 digits (numbers only).'; return; }
+  if (pin !== pin2) { err.textContent = 'PINs do not match.'; return; }
+  err.textContent = 'Saving your PIN...';
+  const hash = await hashPin(pin);
+  const { data, error } = await db.rpc('student_first_pin', { p_student_id: foundStudent.id, p_pin_hash: hash, p_trimester: TRIMESTER });
+  if (error || !data || !data.length) { err.textContent = (error && error.message) || 'Could not save your PIN. Try again.'; return; }
+  student = data[0];
+  studentPinHash = hash;
+  localStorage.setItem('qSID_' + TRIMESTER, student.id);
+  sessionStorage.setItem('qPIN_' + TRIMESTER, hash);
+  if (window.DoppRemember) DoppRemember.save(student.id, hash, student.display_name, student.avatar, student.class_code);
+  document.getElementById('modal').classList.remove('show');
+  await loadProgress();
+  render();
+  showToast(`Welcome, ${student.display_name}! Your quest begins! ⚔`);
 }
 function startNew() {
   foundStudent = { class_code: loginCode };
