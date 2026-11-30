@@ -4,7 +4,7 @@
 //   cw:N  Unit N Classwork (turned in) -> final % x points     ch:N  Chapter N Test best % x points
 //   ut:N  Unit N Test best % x points                          fe    Final Exam best % x points
 //   cl    Checklist % x points (3 x %)                         none  the student types their Schoology score
-//   pf:K  approved proof (proof.html) % x points               wc    Weight Control certificate turned in: 100%, stamped half points 50%
+//   pf:K  approved proof (proof.html) % x points               tt    25 Things score (list 35 + notes 15) % x points    wc    Weight Control certificate turned in: 100%, stamped half points 50%
 window.GRADES_T2 = {
   term: '2026-T2',
   updated: '2026-11-30 (dates moved: 1-week start period)',
@@ -14,7 +14,7 @@ window.GRADES_T2 = {
     { n: 'Magic School - Image Maker', cat: 'Classwork', pts: 10, due: '2026-12-10', src: 'pf:imagemaker' },
     { n: '01 - 16 Personalities', cat: 'Projects', pts: 50, due: '2026-12-10', src: 'pf:personalities' },
     { n: 'Chapter 1 Test (doppsclass)', cat: 'Tests', pts: 100, due: '2026-12-10', src: 'ch:1' },
-    { n: '02 - 25 Things About Me', cat: 'Classwork', pts: 50, due: '2026-12-15' },
+    { n: '02 - 25 Things About Me', cat: 'Classwork', pts: 50, due: '2026-12-15', src: 'tt' },
     { n: 'Chapter 2 Test (doppsclass)', cat: 'Tests', pts: 100, due: '2026-12-15', src: 'ch:2' },
     { n: '04 - Unit 1 (Chapter 1 & 2) - Classwork', cat: 'Classwork', pts: 100, due: '2026-12-15', src: 'cw:1' },
     { n: 'Unit 1 Test (doppsclass)', cat: 'Tests', pts: 200, due: '2026-12-15', src: 'ut:1' },

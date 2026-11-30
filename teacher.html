@@ -312,6 +312,7 @@ input, select, textarea { color: var(--text); }
     <button class="sb-btn" onclick="showPage('hallway',this)"><span class="sb-btn-icon">🧭</span>Hallway Quest</button>
     <button class="sb-btn" onclick="showPage('proofs',this)"><span class="sb-btn-icon">📎</span>Proof Check</button>
     <button class="sb-btn" onclick="showPage('cao',this)"><span class="sb-btn-icon">🎓</span>College AO Check</button>
+    <button class="sb-btn" onclick="showPage('tt',this)"><span class="sb-btn-icon">📝</span>25 Things</button>
     <button class="sb-btn" onclick="showPage('exitsurvey',this)"><span class="sb-btn-icon">🚪</span>Exit Survey</button>
     <button class="sb-btn" onclick="showPage('checklist',this)"><span class="sb-btn-icon">✅</span>Student Checklist Draft</button>
     <button class="sb-btn" onclick="showPage('finance',this)"><span class="sb-btn-icon">💰</span>Cost of Your Future</button>
@@ -629,6 +630,12 @@ input, select, textarea { color: var(--text); }
       <div class="page-sub">Every student: registered with CSI, AO money approved, and marked correctly on the sign-up sheet.</div>
     </div>
     <div id="cao-root"></div>
+  </div>
+
+  <!-- ── 25 THINGS ABOUT ME (list + speed-round notes) ── -->
+  <div class="page" id="page-tt">
+    <div class="page-hdr"><div class="page-title">25 Things 📝</div><div class="page-sub">Each student's list, classmate notes and score out of 50.</div></div>
+    <div id="tt-root"></div>
   </div>
 
   <!-- ── EXIT SURVEY (end-of-trimester feedback, with names) ── -->
@@ -1573,6 +1580,7 @@ function renderPage(id) {
   else if(id==='hallway' && window.renderHallwayTeacher) renderHallwayTeacher();
   else if(id==='proofs' && window.renderProofTeacher) renderProofTeacher();
   else if(id==='cao' && window.renderCaoTeacher) renderCaoTeacher();
+  else if(id==='tt' && window.renderTtTeacher) renderTtTeacher();
   else if(id==='finance' && window.renderFinanceTeacher) renderFinanceTeacher();
   else if(id==='classwork' && window.renderClassworkTeacher) renderClassworkTeacher();
   else if(id==='finalexam' && window.renderFinalExamTeacher) renderFinalExamTeacher();
@@ -2204,6 +2212,7 @@ renderOverview();
 <script src="hallway_teacher.js"></script>
 <script src="proof_teacher.js"></script>
 <script src="cao_teacher.js"></script>
+<script src="tt_teacher.js"></script>
 <script src="wcq_recipes.js"></script>
 <script src="recipes_teacher.js"></script>
 <script src="finance_calc.js"></script>

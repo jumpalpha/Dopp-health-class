@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="local-guard.js"></script>
+<meta charset="UTF-8">
+<script src="term.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="app/site-32.png">
+<title>25 Things About Me — Legend of Wellness</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* 25 Things About Me (2026-11-30): Part 1 write 25 things, Part 2 speed round notes on classmates. */
+:root { --gold:#FFD700; --emerald:#00E5A0; --crimson:#FF3B5C; --sky:#38BFFF; --violet:#a855f7; --ink:#120b26; --card:#1f1640; --text:#f5f2ff; --dim:rgba(245,242,255,.72); --line:rgba(255,255,255,.14); }
+* { box-sizing:border-box; margin:0; padding:0; }
+[hidden] { display:none !important; }
+body { font:17px/1.55 'Nunito',sans-serif; background:radial-gradient(ellipse at top,#2a1a5e,#120b26 60%); color:var(--text); min-height:100vh; }
+nav { display:flex; justify-content:space-between; padding:14px 20px; font-weight:800; }
+nav a { color:var(--gold); text-decoration:none; margin-left:14px; }
+.wrap { max-width:980px; margin:0 auto; padding:10px 18px 70px; }
+h1 { font:900 34px 'Cinzel',serif; color:var(--gold); margin-top:8px; }
+.sub { color:var(--dim); margin-top:6px; }
+.card { background:var(--card); border:1px solid rgba(255,215,0,.22); border-radius:18px; padding:18px; margin-top:16px; }
+.card h2 { font-size:20px; margin-bottom:6px; }
+.rules li { margin:4px 0 4px 20px; }
+.tabs { display:flex; gap:10px; margin-top:18px; flex-wrap:wrap; }
+.tab { flex:1; min-width:220px; border:2px solid var(--line); background:rgba(0,0,0,.2); color:var(--text); border-radius:14px; padding:12px 16px; font:800 17px 'Nunito',sans-serif; cursor:pointer; text-align:left; }
+.tab.on { border-color:var(--gold); background:rgba(255,215,0,.1); }
+.tab small { display:block; font-weight:700; color:var(--dim); font-size:13px; }
+.bar { height:14px; border-radius:99px; background:rgba(0,0,0,.35); overflow:hidden; margin-top:8px; }
+.bar i { display:block; height:100%; background:linear-gradient(90deg,var(--emerald),var(--gold)); transition:width .4s; }
+.pts { display:flex; gap:12px; flex-wrap:wrap; margin-top:10px; }
+.pt { flex:1; min-width:180px; background:rgba(0,0,0,.25); border-radius:12px; padding:10px 12px; }
+.pt b { font-size:22px; color:var(--gold); }
+.list { margin-top:10px; }
+.row { display:flex; gap:10px; align-items:flex-start; margin-top:10px; }
+.num { flex:none; width:34px; height:34px; border-radius:50%; display:grid; place-items:center; font-weight:900; background:rgba(255,255,255,.1); margin-top:3px; }
+.row.ok .num { background:var(--emerald); color:#05261b; }
+.row textarea { flex:1; resize:vertical; min-height:42px; border-radius:10px; border:1px solid var(--line); background:rgba(0,0,0,.25); color:var(--text); padding:8px 10px; font:inherit; font-size:16px; }
+.row textarea:focus { outline:2px solid var(--gold); }
+.stuck { flex:none; border:1px solid var(--line); background:rgba(255,255,255,.06); color:var(--gold); border-radius:10px; padding:8px 10px; font:800 14px 'Nunito',sans-serif; cursor:pointer; margin-top:2px; }
+.ideas { margin:8px 0 0 44px; padding:12px; border-radius:12px; background:rgba(56,191,255,.08); border:1px solid rgba(56,191,255,.3); }
+.ideas h4 { font-size:14px; color:var(--sky); margin:8px 0 4px; } .ideas h4:first-child { margin-top:0; }
+.chip { display:inline-block; margin:3px 4px 3px 0; padding:4px 10px; border-radius:99px; border:1px solid var(--line); background:rgba(0,0,0,.25); color:var(--text); font:700 14px 'Nunito',sans-serif; cursor:pointer; }
+.chip:hover { border-color:var(--gold); }
+.btn { border:0; border-radius:14px; padding:14px 22px; font:900 18px 'Nunito',sans-serif; cursor:pointer; background:linear-gradient(180deg,#FFE34D,#FFC400); color:#1c1400; }
+.btn:disabled { opacity:.4; cursor:default; }
+.save { color:var(--dim); font-size:14px; margin-left:10px; }
+.okbox { padding:12px 14px; border-radius:12px; background:rgba(0,229,160,.12); border:1px solid rgba(0,229,160,.45); margin-top:12px; font-weight:700; }
+.warn { padding:12px 14px; border-radius:12px; background:rgba(255,59,92,.14); border:1px solid rgba(255,59,92,.45); margin-top:12px; font-weight:700; }
+.pick { width:100%; padding:12px; border-radius:12px; border:2px solid var(--gold); background:rgba(0,0,0,.35); color:var(--text); font:800 17px 'Nunito',sans-serif; margin-top:8px; }
+.split { display:grid; grid-template-columns:1.2fr 1fr; gap:16px; margin-top:14px; }
+@media (max-width:760px) { .split { grid-template-columns:1fr; } }
+.their ol { margin-left:24px; } .their li { margin:3px 0; }
+.notes textarea { width:100%; min-height:220px; border-radius:12px; border:1px solid var(--line); background:rgba(0,0,0,.25); color:var(--text); padding:10px 12px; font:inherit; font-size:16px; }
+.dim { color:var(--dim); font-size:14px; }
+</style>
+<!-- PWA --><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="app/site-180.png"><meta name="theme-color" content="#140c2e"><script src="pwa.js" defer></script><!-- /PWA -->
+</head>
+<body>
+<nav><a href="index.html" style="margin:0">⚔ Legend of Wellness</a><span><a href="quest.html">Quest</a><a href="checklist.html">Checklist</a><a href="grade_calculator.html">My Grade</a></span></nav>
+<main class="wrap" id="app"><div class="card">Loading…</div></main>
+<script src="vendor/supabase.js"></script>
+<script>
+/*
+ * 25 Things About Me (added 2026-11-30, T2 on). Schoology "02 - 25 Things About Me", 50 points, due Dec 15.
+ * Part 1: write 25 things about yourself (saves as you type; "Share my list" needs all 25).
+ * Part 2: speed round — pick a classmate from your period, read their list, take a few notes.
+ * Grading (Orion): 70% (35 pts) = your list, 35 x items/25; 30% (15 pts) = notes on at least half your class,
+ * partial credit below that. Must be signed in. Server: supabase/twentyfive_things.sql.
+ */
+{
+  const db = window.supabase.createClient('https://gmeyamrlqfrabtslsweu.supabase.co', 'sb_publishable_zClDCZZQEfC9DILpesPiHg_IcyRqW-c');
+  const TRI = (window.TERM && TERM.id) || '2026-T1';
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const day = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  let ses = null, D = null, tab = 1, items = [], timer = null, noteTimer = null, cur = null, ideasFor = null;
+
+  const STARTERS = ['A place I’ve been that I’ll never forget…', 'Something I’m really proud of…', 'A cool adventure I’ve had…',
+    'Something unique or odd about me…', 'My favorite food (or the weirdest food I’ve tried)…', 'A talent most people don’t know I have…',
+    'Something about my family…', 'A pet I have, had, or want…', 'A sport, hobby or activity I love…', 'A goal I have this year…',
+    'A place I want to visit someday…', 'A job or career I might want…', 'My favorite movie, show or game…', 'Music I’m into right now…',
+    'Something that scares me (a little)…', 'A “first” I remember (first job, concert, trip)…', 'Something funny that happened to me…',
+    'A person I look up to, and why…', 'Something I collect (or used to)…', 'A skill I want to learn…', 'My go-to snack or drink…',
+    'Something I’m good at helping others with…', 'A tradition my family or friends have…', 'The best day I’ve had lately…',
+    'One thing I want my classmates to know about me…'];
+  const IDEAS = {
+    'Places I’ve been': ['I’ve been to…', 'The farthest I’ve ever traveled is…', 'My favorite camping or outdoor spot is…', 'A city I’d love to go back to is…'],
+    'Accomplishments': ['I’m proud that I…', 'I won / earned…', 'I learned how to… on my own', 'I finished…'],
+    'Adventures': ['The craziest thing I’ve done is…', 'I once got lost in…', 'I tried… for the first time', 'My best road trip was…'],
+    'Unique & odd': ['I can…', 'Most people don’t know I…', 'I’m weirdly good at…', 'I have a strange habit of…'],
+    'Family & friends': ['I have … brothers/sisters', 'My family always…', 'My best friend and I…', 'Someone in my family who…'],
+    'Pets & animals': ['My pet is a … named…', 'The animal I’d most like to have is…', 'I’m scared of / love…'],
+    'Food': ['I could eat … every day', 'The weirdest food I’ve tried is…', 'I can cook…', 'I can’t stand…'],
+    'Hobbies & talents': ['In my free time I…', 'I play…', 'I’ve been doing … for … years', 'I make / build / draw…'],
+    'Firsts & memories': ['My first job was…', 'My earliest memory is…', 'The first concert or game I went to was…'],
+    'Favorites': ['My favorite movie/show is…', 'My favorite song right now is…', 'My favorite season is … because…', 'My favorite holiday is…'],
+    'Goals & dreams': ['Someday I want to…', 'After high school I plan to…', 'Before I’m 30 I want to…', 'A skill I want to master is…'],
+    'Funny moments': ['The most embarrassing thing that happened to me was…', 'I laughed so hard when…', 'A funny story about me is…'],
+  };
+
+  function session() {
+    try { const r = window.DoppRemember && DoppRemember.get();
+      const id = localStorage.getItem('qSID_' + TRI) || (r && r.sid), pin = sessionStorage.getItem('qPIN_' + TRI) || (r && r.pin);
+      return id && pin ? { id, pin } : null; } catch (e) { return null; }
+  }
+  const args = () => ({ p_student_id: ses.id, p_pin_hash: ses.pin, p_trimester: TRI });
+  const filled = () => items.filter(x => String(x || '').trim().length >= 3).length;
+
+  function rulesCard() {
+    const s = D.score || {};
+    return `<section class="card"><h2>How it’s graded (50 points)</h2>
+      <ul class="rules">
+        <li><b>70% (35 points): your own list.</b> Write 25 things about yourself, then click <b>Share my list</b>. Each thing is worth 1.4 points, so a full list of 25 gets all 35.</li>
+        <li><b>30% (15 points): notes on your classmates.</b> During the speed round, take a few notes on each classmate as they share. Notes on at least <b>half your class</b> (${s.need || '?'} classmates) gets all 15. Fewer notes get part of it.</li>
+        <li>You can score under 100%. A few words per classmate is enough, just enough to remember them.</li>
+        <li>Keep it school-appropriate: your classmates and Mr. Dopp will read your list. Don’t share private things like your address or phone number.</li>
+      </ul>
+      <div class="pts"><div class="pt">Your list<br><b>${s.list_pts || 0}</b> / 35</div><div class="pt">Classmate notes<br><b>${s.notes_pts || 0}</b> / 15 <span class="dim">(${s.noted || 0} of ${s.need || '?'} needed)</span></div><div class="pt">Total so far<br><b>${s.score || 0}</b> / 50</div></div>
+      <p class="dim" style="margin-top:8px">Due ${D.due ? day(D.due) : ''}. Your score goes into Schoology on grading day.</p></section>`;
+  }
+  function draw() {
+    $('app').innerHTML = `<h1>25 Things About Me</h1>
+      <p class="sub">Share 25 interesting things about yourself, then get to know your classmates in a speed round.</p>
+      ${rulesCard()}
+      <div class="tabs"><button class="tab${tab === 1 ? ' on' : ''}" data-tab="1">1 · My 25 Things<small>${filled()} of 25 written${D.status === 'shared' ? ' · shared ✓' : ''}</small></button>
+        <button class="tab${tab === 2 ? ' on' : ''}" data-tab="2">2 · Speed Round<small>notes on ${(D.score || {}).noted || 0} classmates</small></button></div>
+      <div id="pane"></div>`;
+    document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = +b.dataset.tab; draw(); });
+    tab === 1 ? mine() : speed();
+  }
+
+  // ───────── Part 1: my list ─────────
+  function mine() {
+    const n = filled();
+    $('pane').innerHTML = `<section class="card"><h2>My 25 Things</h2>
+      <p class="dim">Each box has an idea to get you started. Write anything true about you. Stuck? Click <b>💡 Stuck?</b> for more ideas.</p>
+      <div class="bar"><i style="width:${n / 25 * 100}%"></i></div><div class="dim" id="cnt">${n} of 25 written</div>
+      <div class="list">${STARTERS.map((st, i) => `<div class="row${String(items[i] || '').trim().length >= 3 ? ' ok' : ''}" id="r${i}"><span class="num">${i + 1}</span>
+        <textarea rows="1" maxlength="200" data-i="${i}" placeholder="${esc(st)}">${esc(items[i] || '')}</textarea>
+        <button class="stuck" type="button" data-stuck="${i}">💡 Stuck?</button></div>
+        ${ideasFor === i ? ideasBox(i) : ''}`).join('')}</div>
+      <div style="margin-top:16px"><button class="btn" id="share" ${n < 25 ? 'disabled' : ''}>${D.status === 'shared' ? 'Update my shared list' : 'Share my list'}</button><span class="save" id="sv"></span></div>
+      ${D.status === 'shared' ? '<div class="okbox">✅ Your list is shared with your class. You can still edit it, and changes save.</div>' : n < 25 ? `<p class="dim" style="margin-top:8px">Write all 25 to share your list (${25 - n} to go).</p>` : ''}
+    </section>`;
+    document.querySelectorAll('[data-i]').forEach(t => t.oninput = () => {
+      const i = +t.dataset.i; items[i] = t.value;
+      $('r' + i).classList.toggle('ok', t.value.trim().length >= 3);
+      const n2 = filled(); $('cnt').textContent = n2 + ' of 25 written'; document.querySelector('.bar i').style.width = (n2 / 25 * 100) + '%';
+      $('share').disabled = n2 < 25; queueSave();
+    });
+    document.querySelectorAll('[data-stuck]').forEach(b => b.onclick = () => { const i = +b.dataset.stuck; ideasFor = ideasFor === i ? null : i; mine(); });
+    document.querySelectorAll('[data-idea]').forEach(c => c.onclick = () => {
+      const i = ideasFor; items[i] = c.dataset.idea; ideasFor = null; mine(); queueSave();
+      const t = document.querySelector(`[data-i="${i}"]`); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); }
+    });
+    $('share').onclick = () => save(true);
+  }
+  function ideasBox(i) {
+    return `<div class="ideas"><div class="dim" style="margin-bottom:6px">Click an idea to start box ${i + 1}, then finish the sentence.</div>
+      ${Object.entries(IDEAS).map(([cat, list]) => `<h4>${esc(cat)}</h4>${list.map(x => `<button class="chip" type="button" data-idea="${esc(x)}">${esc(x)}</button>`).join('')}`).join('')}</div>`;
+  }
+  function queueSave() { clearTimeout(timer); const sv = $('sv'); if (sv) sv.textContent = 'Saving…'; timer = setTimeout(() => save(false), 1200); }
+  async function save(share) {
+    clearTimeout(timer);
+    const list = Array.from({ length: 25 }, (_, i) => String(items[i] || ''));
+    const { data, error } = await db.rpc('tt_save', Object.assign(args(), { p_items: list, p_share: !!share }));
+    const sv = $('sv');
+    if (error) { if (sv) sv.textContent = 'Not saved: ' + error.message; return; }
+    D = data; items = (D.items || []).slice();
+    if (share) { draw(); return; }
+    if (sv) sv.textContent = 'Saved ✓';
+    const t = document.querySelector('.tab[data-tab="1"] small'); if (t) t.textContent = filled() + ' of 25 written' + (D.status === 'shared' ? ' · shared ✓' : '');
+  }
+
+  // ───────── Part 2: speed round ─────────
+  function speed() {
+    const m = D.mates || [];
+    $('pane').innerHTML = `<section class="card"><h2>Speed Round</h2>
+      <p class="dim">When a classmate shares their 25 things, pick their name, read along, and write a few notes, just enough to remember them. Notes save as you type. You need notes on at least <b>${(D.score || {}).need || '?'}</b> classmates (half your class) for full credit.</p>
+      <select class="pick" id="who"><option value="">Choose a classmate…</option>${m.map(x => `<option value="${esc(x.id)}"${cur === x.id ? ' selected' : ''}>${x.noted ? '✓ ' : ''}${esc(x.first)} ${esc(x.last)}${x.shared ? '' : ' (hasn’t shared yet)'}</option>`).join('')}</select>
+      <div id="mate"></div></section>`;
+    $('who').onchange = e => { cur = e.target.value || null; mate(); };
+    if (cur) mate();
+  }
+  async function mate() {
+    const box = $('mate'); if (!cur) { box.innerHTML = ''; return; }
+    box.innerHTML = '<p class="dim" style="margin-top:12px">Loading…</p>';
+    const { data, error } = await db.rpc('tt_classmate', Object.assign(args(), { p_subject: cur }));
+    if (error) { box.innerHTML = `<div class="warn">${esc(error.message)}</div>`; return; }
+    box.innerHTML = `<div class="split">
+      <div class="their"><h3>${esc(data.first)}’s 25 things</h3>${data.items ? `<ol>${data.items.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : '<p class="dim">They haven’t shared their list on the site yet. Take notes as they tell you.</p>'}</div>
+      <div class="notes"><h3>My notes about ${esc(data.first)}</h3><textarea id="note" maxlength="800" placeholder="A few things to remember about ${esc(data.first)}…">${esc(data.note || '')}</textarea><div class="dim" id="nsv"></div></div></div>`;
+    $('note').oninput = () => { $('nsv').textContent = 'Saving…'; clearTimeout(noteTimer); noteTimer = setTimeout(saveNote, 900); };
+  }
+  async function saveNote() {
+    const who = cur, txt = $('note') ? $('note').value : '';
+    const { data, error } = await db.rpc('tt_note', Object.assign(args(), { p_subject: who, p_note: txt }));
+    if ($('nsv')) $('nsv').textContent = error ? 'Not saved: ' + error.message : 'Saved ✓';
+    if (error) return;
+    D.score = data; const mt = (D.mates || []).find(x => x.id === who); if (mt) mt.noted = txt.trim().length >= 3;
+    const o = document.querySelector(`#who option[value="${who}"]`); if (o && mt) o.textContent = (mt.noted ? '✓ ' : '') + mt.first + ' ' + mt.last + (mt.shared ? '' : ' (hasn’t shared yet)');
+    const t = document.querySelector('.tab[data-tab="2"] small'); if (t) t.textContent = 'notes on ' + (data.noted || 0) + ' classmates';
+  }
+
+  async function load() {
+    ses = session();
+    if (!ses) { $('app').innerHTML = `<h1>25 Things About Me</h1><div class="card"><b>Sign in first.</b><br>You need to be signed in to write your list, see classmates’ lists, or take notes. Sign in on the Quest page, then come back.<br><a class="btn" style="display:inline-block;margin-top:12px;text-decoration:none" href="quest.html">⚔ Sign in on the Quest page</a></div>`; return; }
+    const { data, error } = await db.rpc('tt_get', args());
+    if (error) {
+      if (/not signed in/i.test(error.message || '')) { if (window.DoppRemember) DoppRemember.clear(); return load(); }
+      $('app').innerHTML = `<h1>25 Things About Me</h1><div class="card">Couldn’t load: ${esc(error.message)}</div>`; return;
+    }
+    D = data; items = (D.items || []).slice();
+    if (!D.due) { $('app').innerHTML = '<h1>25 Things About Me</h1><div class="card">25 Things isn’t part of this trimester.</div>'; return; }
+    draw();
+  }
+  load();
+}
+</script>
+</body>
+</html>
