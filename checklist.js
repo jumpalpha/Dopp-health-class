@@ -393,10 +393,18 @@
     if (lightReq) bonusCh.forEach(ch => required.push(...ch.items));
     const counted = required.filter(i => i.status !== 'excused' && !i.notRequired);
     const done = counted.filter(i => i.done).length;
+    // ON PACE (T2, 2026-11-30): items done ÷ items due by today (capped at 100%). Chapter items are due on their
+    // chapter's target date; trimester-long items (sprite, trail, games, live) are due at the end. Schoology
+    // "Checklist Progress" = 3 x pacePct. Null when nothing is due yet (post nothing).
+    const dueOf = new Map();
+    realms.forEach(r => { r.chapters.forEach(ch => ch.items.forEach(i => dueOf.set(i, ch.target))); r.items.forEach(i => dueOf.set(i, r.due)); });
+    if (lightReq) bonusCh.forEach(ch => ch.items.forEach(i => dueOf.set(i, ch.aim)));
+    const dueNow = counted.filter(i => (dueOf.get(i) || cfg.end) <= today).length;
+    const pacePct = dueNow ? Math.min(100, Math.round(done * 100 / dueNow)) : null;
     const tally = {}; counted.forEach(i => { tally[i.status] = (tally[i.status] || 0) + 1; });
     return {
       cfg, today, targets: tgt, realms, ongoing, games, xp, bonus: { chapters: bonusCh, quests },
-      summary: { done, total: counted.length, pct: counted.length ? Math.round(done * 100 / counted.length) : 0, tally,
+      summary: { done, total: counted.length, pct: counted.length ? Math.round(done * 100 / counted.length) : 0, dueNow, pacePct, tally,
                  excused: required.length - counted.length }
     };
   }
@@ -441,7 +449,7 @@
     h += `<div class="cl-head">
       <div><div class="cl-name">${esc(o.title || 'My Trimester Checklist')}</div>
         <div class="cl-sub">${esc(fmt(v.cfg.start))} – ${esc(fmt(v.cfg.end))} · Chapters ${Number(v.cfg.excuse_before) > 1 ? v.cfg.excuse_before : 1}–16 are required.${v.cfg.light_required !== false ? ' Chapters 17–28 are a required light track: do them in any order, any time.' : ' Chapters 17–28 are bonus.'}</div></div>
-      <div class="cl-pct"><b>${s.pct}%</b><span>${s.done} of ${s.total} done</span></div></div>
+      <div class="cl-pct"><b>${s.pct}%</b><span>${s.done} of ${s.total} done</span>${s.pacePct != null ? `<span title="Done ÷ what's due so far. Your Schoology Checklist grade = 3 × this.">On pace: <b>${s.pacePct}%</b></span>` : ''}</div></div>
       <div class="cl-bar"><i style="width:${s.pct}%"></i></div>
       <div class="cl-pills">${tallyHTML}</div>`;
     if (o.intro) h += o.intro;
