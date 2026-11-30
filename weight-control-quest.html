@@ -1047,6 +1047,7 @@ function render7() {
     ${D.meals.map((dm, d) => dm.map((m, k) => `<tr><td>${d + 1}</td><td>${MEALS[k]}</td><td>${m.filter(it => it.f !== '').map(it => (dishOf(it.f) ? '🍳 ' : '') + esc(itemName(it)) + ' ×' + it.s).join(', ')}</td><td class="n">${fmt(t.mealT[d * 4 + k].cal)}</td></tr>`).join('')).join('')}
     </tbody></table></div>`;
   $('turnin').innerHTML = D.submitted ? '<div class="okbox"><b>Turned in ✓</b> Mr. Dopp can see your work. If you change anything it still saves.</div>'
+    : (TRI === '2026-T2' && new Date().toLocaleDateString('en-CA', { timeZone: 'America/Denver' }) < '2027-01-14') ? '<div class="note">🔒 Turning in opens <b>Thu, Jan 14</b> (3 weeks before it\'s due Feb 4). Your work keeps saving, so you can finish it now and turn it in then.</div>'
     : MODE !== 'cloud' ? '<div class="warn">You are in practice mode, so this can\'t be turned in. <a href="quest.html">Sign in on the Quest page</a>, then come back.</div>'
     : '<div class="note">Everything looks done. Turn it in so it shows on your checklist and Mr. Dopp\'s dashboard.</div><button class="btn btn-gold" type="button" id="submitbtn">Turn in my Island Report</button>';
 }
