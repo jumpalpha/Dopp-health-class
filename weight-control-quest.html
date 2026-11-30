@@ -368,8 +368,9 @@ td.n,th.n{text-align:right}
   <!-- 8 Certificate -->
   <section class="step" id="s8">
     <div class="step-head"><span class="step-num">🏆</span><h2>Island Certificate</h2></div>
-    <div class="note noprint">📸 <b>Turn it in:</b> take a <b>screenshot</b> of your whole certificate and upload it to the <b>Weight Control Quest assignment in Schoology</b>.<br><small>Chromebook: <b>Ctrl + Shift + Show windows</b> (the □|| key), then drag around the certificate. Windows: <b>Win + Shift + S</b>. Mac: <b>Cmd + Shift + 4</b>. Phone/iPad: power + volume up.</small></div>
+    <div class="note noprint" id="certnote">📸 <b>Turn it in:</b> take a <b>screenshot</b> of your whole certificate and upload it to the <b>Weight Control Quest assignment in Schoology</b>.<br><small>Chromebook: <b>Ctrl + Shift + Show windows</b> (the □|| key), then drag around the certificate. Windows: <b>Win + Shift + S</b>. Mac: <b>Cmd + Shift + 4</b>. Phone/iPad: power + volume up.</small></div>
     <div id="cert"></div>
+    <div id="turnin8" class="noprint"></div>
     <div class="nav-btns"><button class="btn btn-ghost" type="button" data-back>← Back to my report</button><button class="btn btn-ink" type="button" id="certprint">🖨 Print / Save PDF</button></div>
   </section>
 </main>
@@ -381,6 +382,7 @@ td.n,th.n{text-align:right}
 const SUPABASE_URL = 'https://gmeyamrlqfrabtslsweu.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_zClDCZZQEfC9DILpesPiHg_IcyRqW-c';
 const TRI = (window.TERM && TERM.id) || '2026-T1';
+const CERT_TURNIN = TRI !== '2026-T1';   // 2026-11-30, T2 on: the report opens the certificate; the certificate is turned in here (T1 unchanged)
 const N = 15, NAT = 13, COMBO = 2, PASS = 6, QN = 8;
 const MEALS = ['Breakfast', 'Lunch', 'Dinner', 'Snack'];
 const STEPS = ['Island', 'Pallet', 'Labels', 'Meals', 'Top Foods', 'Energy', 'Test', 'Report', 'Certificate'];
@@ -517,7 +519,7 @@ function noteBalance() {
   queueSave();
 }
 function doneList() {
-  return [!!(D.group || '').trim(), step1ok().ok, step2ok(), step3ok(), step3ok() && D.seen4, step5ok() && D.seen4, D.quiz.passed, D.submitted || (D.reportSeen && MODE !== 'cloud'), D.quiz.passed && step5ok() && !!D.certSeen];
+  return [!!(D.group || '').trim(), step1ok().ok, step2ok(), step3ok(), step3ok() && D.seen4, step5ok() && D.seen4, D.quiz.passed, CERT_TURNIN ? !!D.reportSeen : (D.submitted || (D.reportSeen && MODE !== 'cloud')), D.quiz.passed && step5ok() && !!D.certSeen];
 }
 // The certificate comes after the report: it opens once the Island Report is turned in (practice mode: once the report is opened).
 function canEnter(i) { const d = doneList(); for (let k = 0; k < i; k++) if (!d[k]) return false; return true; }
@@ -1046,8 +1048,8 @@ function render7() {
     <div class="tbl-wrap"><table><thead><tr><th>Day</th><th>Meal</th><th>Foods</th><th class="n">Cal</th></tr></thead><tbody>
     ${D.meals.map((dm, d) => dm.map((m, k) => `<tr><td>${d + 1}</td><td>${MEALS[k]}</td><td>${m.filter(it => it.f !== '').map(it => (dishOf(it.f) ? '🍳 ' : '') + esc(itemName(it)) + ' ×' + it.s).join(', ')}</td><td class="n">${fmt(t.mealT[d * 4 + k].cal)}</td></tr>`).join('')).join('')}
     </tbody></table></div>`;
+  if (CERT_TURNIN) { $('turnin').innerHTML = '<div class="note">Next: open your <b>Island Certificate</b>. That is what you turn in.</div>'; return; }
   $('turnin').innerHTML = D.submitted ? '<div class="okbox"><b>Turned in ✓</b> Mr. Dopp can see your work. If you change anything it still saves.</div>'
-    : (TRI === '2026-T2' && new Date().toLocaleDateString('en-CA', { timeZone: 'America/Denver' }) < '2027-01-14') ? '<div class="note">🔒 Turning in opens <b>Thu, Jan 14</b> (3 weeks before it\'s due Feb 4). Your work keeps saving, so you can finish it now and turn it in then.</div>'
     : MODE !== 'cloud' ? '<div class="warn">You are in practice mode, so this can\'t be turned in. <a href="quest.html">Sign in on the Quest page</a>, then come back.</div>'
     : '<div class="note">Everything looks done. Turn it in so it shows on your checklist and Mr. Dopp\'s dashboard.</div><button class="btn btn-gold" type="button" id="submitbtn">Turn in my Island Report</button>';
 }
@@ -1079,6 +1081,14 @@ function render8() {
   const t = totals(), c = bodyCalc(), b = balance(), el = $('cert');
   if (!c || !b) { el.innerHTML = '<div class="warn">Finish Step 5 first.</div>'; return; }
   if (!D.certSeen) { D.certSeen = true; queueSave(); renderPath(); }
+  if (CERT_TURNIN) {
+    $('certnote').innerHTML = '🏆 <b>Turn it in:</b> your certificate is your Weight Control Project. Tap <b>Turn in my certificate</b> below it. Mr. Dopp grades it from here.';
+    const early = TRI === '2026-T2' && new Date().toLocaleDateString('en-CA', { timeZone: 'America/Denver' }) < '2027-01-14';
+    $('turnin8').innerHTML = D.submitted ? '<div class="okbox"><b>Certificate turned in ✓</b> Mr. Dopp can see it. If you change anything it still saves.</div>'
+      : early ? '<div class="note">🔒 Turning in opens <b>Thu, Jan 14</b> (3 weeks before it\'s due Feb 4). Your work keeps saving, so you can finish now and turn it in then.</div>'
+      : MODE !== 'cloud' ? '<div class="warn">You are in practice mode, so this can\'t be turned in. <a href="quest.html">Sign in on the Quest page</a>, then come back.</div>'
+      : '<button class="btn btn-gold" type="button" id="submitbtn">Turn in my certificate 🏆</button>';
+  }
   if (!D.bal.passed && b.ok) { noteBalance(); }
   const name = esc((window.DoppRemember && DoppRemember.get() || {}).name || '') || 'Island Survivor';
   const gap = b.gap, word = Math.abs(gap) < 100 ? 'Balanced' : gap > 0 ? 'Small surplus' : 'Small deficit';
@@ -1136,7 +1146,7 @@ document.addEventListener('click', e => {
   else if (t.id === 'qquit') { quizLive = null; renderPath(); render6(); }
   else if (t.id === 'qdone') { render6(); renderPath(); }
   else if (t.hasAttribute('data-next-q')) go(7);
-  else if (t.id === 'submitbtn') { D.submitted = true; queueSave(); render7(); renderPath(); refreshNext(); }
+  else if (t.id === 'submitbtn') { D.submitted = true; queueSave(); render7(); if (CERT_TURNIN) render8(); renderPath(); refreshNext(); }
   else if (t.id === 'certprint') { document.querySelectorAll('.step').forEach(s => s.classList.toggle('printme', s.id === 's8')); render8(); window.print(); }
   else if (t.id === 'printbtn') { document.querySelectorAll('.step').forEach(s => s.classList.toggle('printme', s.id === 's7')); render7(); window.print(); }
   else if (t.id === 'samplebtn') fillSample();

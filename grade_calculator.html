@@ -166,7 +166,7 @@ async function load() {
   loadMine();
   const [cl, cw, fe, hq, pf, wc] = await Promise.all([db.rpc('cl_student', args()), db.rpc('cw_status', args()), db.rpc('fe_status', args()), db.rpc('hq_status', args()), db.rpc('pf_status', args()), db.rpc('get_weight_control_quest_progress', args())]);
   if (pf.data) (pf.data.items || []).forEach(i => { if (i.status === 'approved' && i.score != null) SITE['pf:' + i.key] = i.score * 100 / i.pts; });
-  const w = wc.data && wc.data[0]; if (w && w.is_submitted) SITE.wc = w.draft_data && w.draft_data.quiz && w.draft_data.quiz.passed ? 100 : 80;   // same rule Grading Time uses
+  const w = wc.data && wc.data[0]; if (w && w.is_submitted) SITE.wc = w.draft_data && w.draft_data.body && w.draft_data.body.hwChanged ? 50 : 100;   // certificate turned in = 100; stamped (height/weight changed) = half. Same rule as Grading Time
   if (hq.data && hq.data.left != null) SITE.hq = hq.data.left * 1.5;   // Hallway Quest bank: extra credit, posted at the end of the trimester
   if (cl.error && cw.error) { app.innerHTML = '<div class="card"><h2>Can\'t load right now</h2><p>Sign in again on the <a href="quest.html">Quest page</a> and try again.</p></div>'; return; }
   // site scores as a percent per source

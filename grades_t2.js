@@ -4,7 +4,7 @@
 //   cw:N  Unit N Classwork (turned in) -> final % x points     ch:N  Chapter N Test best % x points
 //   ut:N  Unit N Test best % x points                          fe    Final Exam best % x points
 //   cl    Checklist % x points (3 x %)                         none  the student types their Schoology score
-//   pf:K  approved proof (proof.html) % x points               wc    Weight Control turned in: test passed 100%, else 80%
+//   pf:K  approved proof (proof.html) % x points               wc    Weight Control certificate turned in: 100%, stamped half points 50%
 window.GRADES_T2 = {
   term: '2026-T2',
   updated: '2026-11-30 (dates moved: 1-week start period)',
