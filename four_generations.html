@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="local-guard.js"></script>
+<meta charset="UTF-8">
+<script src="term.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="app/site-32.png">
+<title>Four Generations — Roots &amp; Branches</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Four Generations (2026-11-30): Roots & Branches Part 2. You → parents → grandparents → great-grandparents, with dates and places. */
+:root { --gold:#FFD700; --emerald:#00E5A0; --crimson:#FF3B5C; --sky:#38BFFF; --card:#1f1640; --text:#f5f2ff; --dim:rgba(245,242,255,.72); --line:rgba(255,255,255,.14); }
+* { box-sizing:border-box; margin:0; padding:0; }
+[hidden] { display:none !important; }
+body { font:16px/1.5 'Nunito',sans-serif; background:radial-gradient(ellipse at top,#173d2c,#120b26 60%); color:var(--text); min-height:100vh; }
+nav { display:flex; justify-content:space-between; padding:14px 20px; font-weight:800; }
+nav a { color:var(--gold); text-decoration:none; margin-left:14px; }
+.wrap { max-width:1150px; margin:0 auto; padding:10px 18px 70px; }
+h1 { font:900 32px 'Cinzel',serif; color:var(--gold); margin-top:8px; }
+h2 { font-size:20px; margin-bottom:6px; }
+.sub { color:var(--dim); margin-top:4px; }
+.card { background:var(--card); border:1px solid rgba(255,215,0,.22); border-radius:18px; padding:16px; margin-top:14px; }
+.dim { color:var(--dim); font-size:14px; }
+.rules li { margin:4px 0 4px 20px; }
+.gen { display:grid; gap:10px; margin-top:8px; }
+.g1 { grid-template-columns:minmax(0,420px); } .g2 { grid-template-columns:repeat(2,1fr); } .g3 { grid-template-columns:repeat(2,1fr); } .g4 { grid-template-columns:repeat(2,1fr); }
+@media (min-width:1000px) { .g3 { grid-template-columns:repeat(4,1fr); } .g4 { grid-template-columns:repeat(4,1fr); } }
+@media (max-width:640px) { .g2, .g3, .g4 { grid-template-columns:1fr; } }
+.pc { border:1px solid var(--line); border-radius:14px; padding:10px; background:rgba(0,0,0,.2); }
+.pc.done { border-color:rgba(0,229,160,.55); }
+.pc h3 { font-size:14px; color:var(--gold); display:flex; justify-content:space-between; gap:6px; }
+.pc label { display:block; font-size:12.5px; font-weight:800; color:var(--dim); margin-top:6px; }
+.pc input[type=text] { width:100%; margin-top:2px; border-radius:9px; border:1px solid var(--line); background:rgba(0,0,0,.3); color:var(--text); padding:6px 8px; font:inherit; font-size:14.5px; }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.chk { display:flex; gap:10px; margin-top:6px; font-size:13px; } .chk label { display:flex; gap:4px; align-items:center; margin:0; color:var(--text); font-weight:700; }
+textarea { width:100%; min-height:110px; margin-top:4px; border-radius:12px; border:1px solid var(--line); background:rgba(0,0,0,.3); color:var(--text); padding:10px 12px; font:inherit; }
+.steps li { margin:5px 0 5px 22px; }
+.pick { display:inline-block; margin-top:10px; padding:12px 18px; border-radius:12px; border:2px dashed var(--gold); background:rgba(255,255,255,.08); font-weight:900; cursor:pointer; }
+.prev { display:block; max-width:100%; max-height:420px; border-radius:10px; margin-top:10px; }
+.big { display:block; width:100%; margin-top:12px; padding:16px; border:0; border-radius:14px; font:900 22px 'Nunito',sans-serif; cursor:pointer; background:linear-gradient(180deg,#ffe17a,#ffb703); color:#1c1400; box-shadow:0 5px 0 #a87400; }
+.big:disabled { opacity:.45; }
+.pts { display:flex; gap:12px; flex-wrap:wrap; margin-top:10px; } .pt { flex:1; min-width:160px; background:rgba(0,0,0,.25); border-radius:12px; padding:10px 12px; } .pt b { font-size:22px; color:var(--gold); }
+.okbox { padding:12px 14px; border-radius:12px; background:rgba(0,229,160,.12); border:1px solid rgba(0,229,160,.45); margin-top:12px; font-weight:700; }
+.btn { border:0; border-radius:10px; padding:7px 12px; font:800 14px 'Nunito',sans-serif; cursor:pointer; background:rgba(255,255,255,.12); color:var(--text); }
+</style>
+<!-- PWA --><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="app/site-180.png"><meta name="theme-color" content="#140c2e"><script src="pwa.js" defer></script><!-- /PWA -->
+</head>
+<body>
+<nav><a href="family_quest.html" style="margin:0">🌳 Roots &amp; Branches</a><span><a href="quest.html">Quest</a><a href="checklist.html">Checklist</a><a href="grade_calculator.html">My Grade</a></span></nav>
+<main class="wrap" id="app"><div class="card">Loading…</div></main>
+<script src="vendor/supabase.js"></script>
+<script>
+/*
+ * Four Generations (added 2026-11-30, T2 on). Roots & Branches Part 2 → Schoology "19 Four Generations - Family Searching"
+ * (100 pts, 8664748833, due Jan 27, opens Jan 6). 15 people with name, birth date/place, death date/place (or "still living",
+ * or "unknown"), an ancestor spotlight, and a FamilySearch tree screenshot with how-to steps.
+ * Estimate: chart 60 (4 per person: name + birth info, or marked unknown), spotlight 20, FamilySearch screenshot 20.
+ * Grading Time makes the final call. Server: fg_get, fg_save.
+ */
+{
+  const db = window.supabase.createClient('https://gmeyamrlqfrabtslsweu.supabase.co', 'sb_publishable_zClDCZZQEfC9DILpesPiHg_IcyRqW-c');
+  const TRI = (window.TERM && TERM.id) || '2026-T1';
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let ses = null, S = null, D = null, img = null, imgChanged = false, timer = null;
+
+  // pedigree: me → f (father's side) / m (mother's side) → ff fm mf mm → fff ffm fmf fmm mff mfm mmf mmm
+  const GENS = [
+    ['You', ['me']], ['Parents', ['f', 'm']], ['Grandparents', ['ff', 'fm', 'mf', 'mm']], ['Great-grandparents', ['fff', 'ffm', 'fmf', 'fmm', 'mff', 'mfm', 'mmf', 'mmm']]];
+  const word = c => c === 'f' ? 'Father' : 'Mother';
+  function title(k) {
+    if (k === 'me') return 'Me';
+    if (k.length === 1) return word(k);
+    const chain = k.split('').map(word);
+    return chain.reverse().join('’s ').replace(/^(.*)’s (\w+)$/, '$1’s $2').toLowerCase().replace(/^./, c => c.toUpperCase()) ;
+  }
+  const nice = k => ({ f: 'Father (or parent 1)', m: 'Mother (or parent 2)', ff: 'Father’s father', fm: 'Father’s mother', mf: 'Mother’s father', mm: 'Mother’s mother' })[k] ||
+    (k === 'me' ? 'Me' : word(k[0]) + '’s ' + ({ ff: 'grandfather (his dad’s dad)', fm: 'grandmother (his dad’s mom)', mf: 'grandfather (his mom’s dad)', mm: 'grandmother (his mom’s mom)' }[k.slice(1)] || ''));
+  const label = k => k.length === 3 ? ['Great-grandpa', 'Great-grandma'][k[2] === 'f' ? 0 : 1] + ' · ' + { f: 'Dad’s side', m: 'Mom’s side' }[k[0]] : nice(k);
+  const P = k => D.people[k] || (D.people[k] = {});
+  const has = v => String(v || '').trim().length > 0;
+  const personDone = k => { const p = P(k); return p.unknown || (has(p.name) && (has(p.born) || has(p.born_place))); };
+
+  function estimate() {
+    const keys = GENS.flatMap(g => g[1]), done = keys.filter(personDone).length;
+    const sp = D.spot || {}, spParts = ['who', 'when', 'work', 'hard', 'fact', 'question'].filter(k => String(sp[k] || '').trim().split(/\s+/).filter(Boolean).length >= 3).length;
+    const chart = Math.round(60 * done / keys.length), spot = Math.round(20 * spParts / 6), fs = img ? 20 : 0;
+    return { v: 1, score: chart + spot + fs, chart, spot, fs, people: done, missing: keys.filter(k => !personDone(k)).map(label) };
+  }
+
+  function personCard(k) {
+    const p = P(k);
+    return `<div class="pc${personDone(k) ? ' done' : ''}" data-k="${k}"><h3><span>${esc(label(k))}</span><span>${personDone(k) ? '✓' : ''}</span></h3>
+      <label>Name<input type="text" data-f="name" maxlength="60" value="${esc(p.name || '')}" placeholder="First and last name (maiden name too)"></label>
+      <div class="two"><label>Born (date)<input type="text" data-f="born" maxlength="30" value="${esc(p.born || '')}" placeholder="e.g. May 3, 1952"></label>
+        <label>Born (place)<input type="text" data-f="born_place" maxlength="60" value="${esc(p.born_place || '')}" placeholder="City, State or Country"></label></div>
+      ${k === 'me' ? '' : `<div class="two"><label>Died (date)<input type="text" data-f="died" maxlength="30" value="${esc(p.died || '')}" placeholder="leave blank if living"></label>
+        <label>Died (place)<input type="text" data-f="died_place" maxlength="60" value="${esc(p.died_place || '')}" placeholder="City, State"></label></div>
+      <label>Married (date &amp; place) · optional<input type="text" data-f="married" maxlength="80" value="${esc(p.married || '')}" placeholder="e.g. June 1975, Idaho Falls, ID"></label>
+      <div class="chk"><label><input type="checkbox" data-c="living"${p.living ? ' checked' : ''}> still living</label><label><input type="checkbox" data-c="unknown"${p.unknown ? ' checked' : ''}> ? unknown</label></div>`}</div>`;
+  }
+  function draw() {
+    const e = estimate(), sp = D.spot || {}, submitted = S && S.status === 'submitted';
+    $('app').innerHTML = `<h1>Four Generations</h1><p class="sub">Roots &amp; Branches Part 2 · Fill in your family tree back to your great-grandparents, spotlight one ancestor, and upload your FamilySearch tree.</p>
+      <section class="card"><h2>How it’s graded (100 points)</h2><ul class="rules">
+        <li><b>4-generation chart: 60.</b> All 15 people: name plus when and where they were born (and died, if they have). Don’t know someone? Check “? unknown”. Unknowns count: an honest chart earns credit.</li>
+        <li><b>Ancestor spotlight: 20.</b> Pick one grandparent or great-grandparent and answer the 6 questions.</li>
+        <li><b>FamilySearch tree screenshot: 20.</b> Steps below.</li></ul>
+        <p class="dim">Ask a parent, grandparent or other relative. Old photos, scrapbooks and obituaries help. It saves as you type.</p>
+        <div class="pts"><div class="pt">Chart<br><b>${e.chart}</b>/60 <span class="dim">(${e.people}/15)</span></div><div class="pt">Spotlight<br><b>${e.spot}</b>/20</div><div class="pt">FamilySearch<br><b>${e.fs}</b>/20</div><div class="pt">Estimate<br><b>${e.score}</b>/100</div></div></section>
+      ${GENS.map(([name, keys], i) => `<section class="card"><h2>${i + 1} · ${name}${i === 3 ? ' <span class="dim">(your grandparents’ parents)</span>' : ''}</h2><div class="gen g${i + 1}">${keys.map(personCard).join('')}</div></section>`).join('')}
+      <section class="card"><h2>5 · Ancestor spotlight</h2><p class="dim">Pick one grandparent or great-grandparent. A sentence or two for each.</p>
+        ${[['who', 'Who did you pick, and how are they related to you?'], ['when', 'About when were they born, and where did they live?'], ['work', 'What work did they do?'],
+          ['hard', 'One hardship or big event they lived through'], ['fact', 'One fact you learned about them'], ['question', 'One question you still have about them']]
+          .map(([k, q]) => `<label style="display:block;margin-top:10px;font-weight:800">${q}<textarea data-s="${k}" style="min-height:60px">${esc(sp[k] || '')}</textarea></label>`).join('')}</section>
+      <section class="card"><h2>6 · FamilySearch tree screenshot</h2>
+        <ol class="steps"><li>Go to <b>familysearch.org</b> and click <b>Create Account</b> (free). Under 18? A parent may need to help you sign up.</li>
+          <li>Click <b>Family Tree</b> → <b>Tree</b>. Add yourself, then your parents, grandparents and great-grandparents. Living people are private, so you type them in yourself.</li>
+          <li>When you reach ancestors who have passed away, FamilySearch may already have them. Click their names to see records.</li>
+          <li>Switch the view (top of the tree) to <b>Fan Chart</b> or <b>Portrait</b> so all 4 generations show on one screen.</li>
+          <li>Take a screenshot. Chromebook: <b>Ctrl + Shift + Show windows</b>, then drag around the tree.</li>
+          <li>Choose it below.</li></ol>
+        <label class="pick">🖼 Choose my FamilySearch screenshot<input type="file" id="fsimg" accept="image/png,image/jpeg,image/webp" hidden></label>
+        ${img ? `<img class="prev" src="${img}" alt="FamilySearch screenshot"><button class="btn" id="rmimg" style="margin-top:6px">Remove picture</button>` : ''}<div class="dim" id="imsg"></div></section>
+      <section class="card"><h2>Turn it in</h2>
+        ${submitted ? `<div class="okbox">✅ Turned in ${new Date(S.submitted_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}. You can add more and turn it in again.</div>` : ''}
+        <p>Estimate: <b>${e.score}/100</b>.${e.missing.length ? ' Still missing: ' + esc(e.missing.slice(0, 4).join('; ')) + (e.missing.length > 4 ? ` and ${e.missing.length - 4} more` : '') + '.' : ''} You can turn it in now, or keep working on it.</p>
+        <button class="big" id="turnin">${submitted ? 'TURN IN MY UPDATED FOUR GENERATIONS' : 'TURN IN MY FOUR GENERATIONS'}</button><div class="dim" id="sv" style="margin-top:6px"></div></section>`;
+    wire();
+  }
+  function wire() {
+    document.querySelectorAll('.pc').forEach(c => {
+      const k = c.dataset.k, p = P(k);
+      c.querySelectorAll('[data-f]').forEach(i => i.oninput = () => { p[i.dataset.f] = i.value; c.classList.toggle('done', personDone(k)); c.querySelector('h3 span:last-child').textContent = personDone(k) ? '✓' : ''; queueSave(); });
+      c.querySelectorAll('[data-c]').forEach(i => i.onchange = () => { p[i.dataset.c] = i.checked; c.classList.toggle('done', personDone(k)); c.querySelector('h3 span:last-child').textContent = personDone(k) ? '✓' : ''; queueSave(); });
+    });
+    document.querySelectorAll('[data-s]').forEach(t => t.oninput = () => { (D.spot = D.spot || {})[t.dataset.s] = t.value; queueSave(); });
+    $('fsimg').onchange = async e => {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      if (!/^image\/(png|jpeg|webp)$/.test(f.type)) { $('imsg').textContent = 'Please choose a PNG, JPG, or WebP picture.'; return; }
+      try { img = await shrink(f); imgChanged = true; await save(false); draw(); } catch (x) { $('imsg').textContent = 'Could not read that picture.'; }
+    };
+    if ($('rmimg')) $('rmimg').onclick = async () => { img = null; imgChanged = true; await save(false); draw(); };
+    $('turnin').onclick = async () => { $('turnin').disabled = true; if (await save(true)) draw(); else $('turnin').disabled = false; };
+  }
+  function shrink(file) {
+    return new Promise((res, rej) => { const im = new Image(), u = URL.createObjectURL(file);
+      im.onload = () => { URL.revokeObjectURL(u); let w = im.naturalWidth, h = im.naturalHeight; const max = 1600;
+        if (w > max || h > max) { const s = max / Math.max(w, h); w = Math.round(w * s); h = Math.round(h * s); }
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); cx.drawImage(im, 0, 0, w, h);
+        let q = 0.85, out = cv.toDataURL('image/jpeg', q); while (out.length > 650000 && q > 0.35) { q -= 0.1; out = cv.toDataURL('image/jpeg', q); } res(out); };
+      im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('bad')); }; im.src = u; });
+  }
+  const args = () => ({ p_student_id: ses.id, p_pin_hash: ses.pin, p_trimester: TRI });
+  function queueSave() { clearTimeout(timer); if ($('sv')) $('sv').textContent = 'Saving…'; timer = setTimeout(() => save(false), 1000); }
+  async function save(submit) {
+    clearTimeout(timer);
+    const { data, error } = await db.rpc('fg_save', Object.assign(args(), { p_data: D, p_est: estimate(), p_img: imgChanged ? (img || '') : null, p_submit: !!submit }));
+    if ($('sv')) $('sv').textContent = error ? 'Not saved: ' + error.message : 'Saved ✓';
+    if (error) return false;
+    imgChanged = false; S = data; return true;
+  }
+  function session() {
+    try { const r = window.DoppRemember && DoppRemember.get();
+      const id = localStorage.getItem('qSID_' + TRI) || (r && r.sid), pin = sessionStorage.getItem('qPIN_' + TRI) || (r && r.pin);
+      return id && pin ? { id, pin } : null; } catch (e) { return null; }
+  }
+  async function load() {
+    ses = session();
+    if (!ses) { $('app').innerHTML = `<h1>Four Generations</h1><div class="card"><b>Sign in first.</b><br>Sign in on the Quest page, then come back.<br><a style="color:var(--gold)" href="quest.html">⚔ Sign in on the Quest page</a></div>`; return; }
+    const { data, error } = await db.rpc('fg_get', args());
+    if (error) { if (/not signed in/i.test(error.message || '')) { if (window.DoppRemember) DoppRemember.clear(); return load(); }
+      $('app').innerHTML = `<h1>Four Generations</h1><div class="card">Couldn’t load: ${esc(error.message)}</div>`; return; }
+    S = data; img = data.img || null;
+    if (!S.due) { $('app').innerHTML = '<h1>Four Generations</h1><div class="card">Four Generations isn’t part of this trimester.</div>'; return; }
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Denver' });
+    if (!S.test && today < S.opens) { $('app').innerHTML = `<h1>Four Generations</h1><div class="card">🔒 Four Generations opens ${new Date(S.opens + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })} (3 weeks before it’s due).</div>`; return; }
+    D = Object.assign({ people: {}, spot: {} }, data.data || {});
+    draw();
+  }
+  load();
+}
+</script>
+</body>
+</html>
