@@ -36,6 +36,7 @@ textarea { width:100%; margin-top:10px; border-radius:10px; border:1px solid rgb
 .btn:disabled { opacity:.5; cursor:default; }
 [hidden] { display:none !important; }
 .prev { max-width:220px; max-height:160px; border-radius:10px; margin-top:10px; display:block; }
+details.how { margin-top:8px; font-size:15px; } details.how summary { cursor:pointer; color:var(--gold); }
 .chk { margin-top:10px; padding:10px 12px; border-radius:12px; background:rgba(56,191,255,.12); border:1px solid rgba(56,191,255,.4); font-size:15px; }
 .chk.bad { background:rgba(255,196,0,.12); border-color:rgba(255,196,0,.5); }
 .err { color:#ffb3c0; font-weight:700; margin-top:8px; }
@@ -74,6 +75,24 @@ a.btn { text-decoration:none; display:inline-block; margin-top:12px; }
          ['Thunder Ridge High School', t => has(t, 'thunder', 'ridge')],
          ['College of Southern Idaho', t => has(t, 'southern', 'idaho')]],
   };
+  // How to get each screenshot (shown on the card, and opened when a check fails)
+  const HOWTO = {
+    ao: ['Go to <b>advancedops.sde.idaho.gov</b> and choose <b>Login</b>.',
+         'Open the page that lists your <b>funding requests</b>, the table with School Year, Provider, Course Name, Submitted Date and a colored dot.',
+         'Find the row for <b>WELL 255 Wellness Through Healthy Living</b>, College of Southern Idaho, Thunder Ridge High School. No row yet? Choose <b>Request Funding</b> and request WELL 255 first.',
+         'Take a screenshot of the whole table, including that row and its <b>green dot</b>. On a Chromebook: <b>Ctrl + Shift + Show windows</b>, then drag around the table.'],
+  };
+  // What to tell a student when something is missing: why, and what the next screenshot must include
+  const FIX = {
+    'WELL 255 Wellness Through Healthy Living': 'The course name WELL 255 Wellness Through Healthy Living must show in the row.',
+    'Thunder Ridge High School': 'The school name Thunder Ridge High School must show in the same row.',
+    'College of Southern Idaho': 'The provider College of Southern Idaho must show in the same row.',
+    'the green dot': 'The green dot must show at the end of the WELL 255 row. No green dot means your request isn’t approved to use funds yet. See Mr. Dopp or the counselor.',
+  };
+  const fixFor = m => FIX[m] || (/^a submitted date/.test(m)
+    ? 'The WELL 255 row must have a submitted date from this trimester (Nov 23 – Mar 4).' + (/shows/.test(m) ? ' Yours ' + esc(m.replace(/^.*\(WELL 255 /, '').replace(/\)$/, '')) + ', which is from an earlier trimester. Make a new WELL 255 funding request, then take the screenshot again.' : ' Make sure the Submitted Date column shows in your screenshot.')
+    : esc(m));
+  const howto = (k, openIt) => HOWTO[k] ? `<details class="how"${openIt ? ' open' : ''}><summary><b>How to get this screenshot</b></summary><ol style="margin:6px 0 0 20px">${HOWTO[k].map(x => '<li>' + x + '</li>').join('')}</ol></details>` : '';
   function has(t, ...ws) { return ws.every(w => t.includes(w)); }
   const NEEDS_DATE = { ao: 'a submitted date in this trimester' }, NEEDS_GREEN = { ao: 'the green dot' };
   let ocrLib = null;
@@ -131,8 +150,11 @@ a.btn { text-decoration:none; display:inline-block; margin-top:12px; }
   function checkBox(c) {
     if (!c) return '';
     if (c.ocr_failed && !c.found.length) return '<div class="chk bad">Couldn’t read this screenshot automatically. You can still turn it in, and Mr. Dopp will check it.</div>';
-    return `<div class="chk${c.ok ? '' : ' bad'}">${c.ok ? '✅ Looks good. Everything Mr. Dopp needs is showing.' : '⚠ We couldn’t find everything. Retake the screenshot so it all shows, or turn it in anyway and Mr. Dopp will check it.'}
-      <div style="margin-top:6px">${c.found.map(f => '✓ ' + esc(f)).concat(c.missing.map(m => '✗ ' + esc(m))).join('<br>')}</div></div>`;
+    if (c.ok) return `<div class="chk">✅ Looks good. Everything Mr. Dopp needs is showing.<div style="margin-top:6px">${c.found.map(f => '✓ ' + esc(f)).join('<br>')}</div></div>`;
+    return `<div class="chk bad"><b>⚠ This screenshot probably won’t pass.</b>
+      <div style="margin-top:6px"><b>Why:</b><ul style="margin:4px 0 0 20px">${c.missing.map(m => '<li>' + fixFor(m) + '</li>').join('')}</ul></div>
+      ${c.found.length ? `<div style="margin-top:6px"><b>Already OK:</b> ${c.found.map(esc).join(' · ')}</div>` : ''}
+      <div style="margin-top:6px">Fix it and upload a new screenshot (steps below), or turn this one in anyway and Mr. Dopp will look.</div></div>`;
   }
 
   function session() {
@@ -173,7 +195,8 @@ a.btn { text-decoration:none; display:inline-block; margin-top:12px; }
       <h2>${esc(it.name)}${pill}</h2>
       <div class="meta">${it.pts} points · due ${day(it.due)}</div>
       <p class="how">${esc(it.how)}</p>
-      ${it.teacher_note ? `<div class="note${st === 'approved' ? ' ok' : ''}"><b>Mr. Dopp:</b> ${esc(it.teacher_note)}</div>` : ''}
+      ${howto(it.key, st === 'returned')}
+      ${it.teacher_note ? `<div class="note${st === 'approved' ? ' ok' : ''}"><b>${st === 'returned' ? 'Why it was returned' : 'Mr. Dopp'}:</b> ${esc(it.teacher_note)}${st === 'returned' ? '<br>Upload a new screenshot that fixes this.' : ''}</div>` : ''}
       ${canSend ? `<div class="row"><input type="file" accept="image/png,image/jpeg,image/webp" data-f="${esc(it.key)}"></div>
         <img class="prev" id="pv-${esc(it.key)}" hidden alt="your proof"><div id="ck-${esc(it.key)}"></div>
         <textarea rows="2" maxlength="500" id="nt-${esc(it.key)}" placeholder="Note for Mr. Dopp (optional)">${esc(it.note || '')}</textarea>
@@ -197,7 +220,8 @@ a.btn { text-decoration:none; display:inline-block; margin-top:12px; }
       const btn = document.querySelector(`[data-send="${k}"]`); delete checks[k];
       if (RULES[k]) { btn.disabled = true; $('ck-' + k).innerHTML = '<div class="chk">🔎 Checking your screenshot…</div>';
         const mine = picked[k]; const c = await precheck(k, mine); if (picked[k] !== mine) return;
-        checks[k] = c; $('ck-' + k).innerHTML = checkBox(c); }
+        checks[k] = c; $('ck-' + k).innerHTML = checkBox(c);
+        if (c && !c.ok) { const d = document.querySelector(`[data-k="${k}"] details.how`); if (d) d.open = true; } }
       btn.disabled = false;
     });
     document.querySelectorAll('[data-send]').forEach(b => b.onclick = async () => {
