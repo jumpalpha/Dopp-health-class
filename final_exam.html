@@ -173,7 +173,7 @@ async function load() {
 
 function draw() {
   if (EX) return drawExam();
-  if (!ST.open) { app.innerHTML = '<div class="card"><h2>Not open yet</h2><p>Mr. Dopp will open the Final Exam near the end of the trimester. Keep working on your Checklist and Classwork until then.</p></div>'; return; }
+  if (!ST.open) { app.innerHTML = '<div class="card"><h2>🔒 Locked for now</h2><p>Mr. Dopp will unlock the Final Exam near the end of the trimester. When it opens you get <b>100 questions</b> from the whole course and <b>3 tries</b>, and your <b>best</b> score counts.</p><p>Get ready now: finish your <a href="checklist.html">Checklist</a> and <a href="classwork.html">Classwork</a>, and review the chapters.</p></div>'; return; }
   const left = ST.max - ST.tries;
   const scores = (ST.scores || []).map((s, i) => `<div><small>Try ${i + 1}</small>${s.score}%</div>`).join('');
   let h = `<div class="card">${ST.live ? '' : '<div class="banner b-test">Test mode: only class TEST can see this until Mr. Dopp turns it on.</div>'}

@@ -329,7 +329,15 @@ function hub(st, banner) {
         pills = `<span class="pill ${learned === u.chapters.length ? 'ok' : 'go'}">Learned ${learned}/${u.chapters.length} chapters</span><span class="pill">Stories ${st3}/${u.chapters.reduce((t, c) => t + Math.min(3, Math.floor(u.terms.filter(x => x.c === c && x.s).length / 2)), 0)}</span>`;
       }
       return `<a class="unit" href="classwork.html?unit=${u.unit}"><b>Unit ${u.unit}</b>${esc(u.title)}<div class="muted">Chapters ${u.chapters.join(', ')} · ${u.terms.length} words</div>${pills}</a>`;
-    }).join('') + '</div>';
+    }).join('') + `<a class="unit" id="fe-tile" href="final_exam.html" style="border:2px solid #b38600"><b>🏁 Final Exam</b>The whole course<div class="muted">100 questions · 3 tries · best score counts</div><span class="pill" id="fe-pill">…</span></a></div>`;
+  // Final Exam is always listed; it stays locked until Mr. Dopp unlocks it (Teacher Dashboard → Final Exam)
+  db.rpc('fe_status', { p_student_id: S.sid, p_pin_hash: S.pin, p_trimester: TRI }).then(({ data, error }) => {
+    const pill = $('fe-pill'); if (!pill) return;
+    if (error || !data || !data.open) { pill.textContent = '🔒 Locked · Mr. Dopp will unlock it'; return; }
+    if (data.in_progress) { pill.className = 'pill go'; pill.textContent = 'Try in progress · resume it'; }
+    else if (data.tries) { pill.className = 'pill ok'; pill.textContent = 'Best ' + data.best + '% · ' + data.tries + '/' + data.max + ' tries'; }
+    else { pill.className = 'pill go'; pill.textContent = data.live ? '🔓 Unlocked · ready to take' : 'Test mode (TEST class only)'; }
+  });
 }
 
 // ── unit page ──

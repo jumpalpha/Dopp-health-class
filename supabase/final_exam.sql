@@ -118,7 +118,7 @@ begin
               'posted_score', w.posted_score, 'posted_at', w.posted_at)
              order by s.class_code, s.last_name, s.display_name), '[]'::jsonb)
              from public.students s left join public.fe_work w on w.student_id = s.id and w.trimester = p_trimester
-            where s.trimester = p_trimester and s.class_code not ilike 'VISITOR%'));
+            where s.trimester = p_trimester and s.class_code not ilike 'VISITOR%' and s.class_code !~* 'test'));   -- demo/TEST accounts not listed
 end $$;
 
 create or replace function public.fe_teacher_live(p_teacher_pass text, p_live boolean)

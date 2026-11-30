@@ -68,10 +68,28 @@ nav { position:sticky; top:0; z-index:10; display:flex; align-items:center; just
 
 <div class="wrap">
   <div id="app"><div class="msg">Loading your checklist…</div></div>
+  <!-- Final Exam: always listed; locked until Mr. Dopp unlocks it (Teacher Dashboard → Final Exam) -->
+  <a class="msg" href="final_exam.html" style="display:block;margin-top:14px;text-decoration:none;color:inherit;border:2px solid #b38600">
+    <b style="font-size:17px">🏁 Final Exam</b><br>100 questions from the whole course · 3 tries · best score counts<br>
+    <span id="fe-state" style="font-weight:800">🔒 Locked until Mr. Dopp unlocks it</span></a>
 </div>
 <div class="toast" id="toast"></div>
 
 <script src="checklist.js"></script>
+<script>
+(function () {   // Final Exam card: show unlocked / your best score when it applies
+  try {
+    const TRI = (window.TERM && TERM.id) || '', sid = localStorage.getItem('qSID_' + TRI), pin = sessionStorage.getItem('qPIN_' + TRI);
+    if (!sid || !pin || !window.supabase) return;
+    const db = window.supabase.createClient('https://gmeyamrlqfrabtslsweu.supabase.co', 'sb_publishable_zClDCZZQEfC9DILpesPiHg_IcyRqW-c');
+    db.rpc('fe_status', { p_student_id: sid, p_pin_hash: pin, p_trimester: TRI }).then(({ data }) => {
+      const el = document.getElementById('fe-state'); if (!el || !data || !data.open) return;
+      el.textContent = data.in_progress ? 'Try in progress · tap to resume' : data.tries ? 'Best ' + data.best + '% · ' + data.tries + ' of ' + data.max + ' tries used'
+        : data.live ? '🔓 Unlocked · tap to start' : 'Test mode (TEST class only)';
+    });
+  } catch (e) {}
+})();
+</script>
 <script>
 (function () {
   const SUPABASE_URL = 'https://gmeyamrlqfrabtslsweu.supabase.co';

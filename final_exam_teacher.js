@@ -30,8 +30,8 @@
     const avg = took.length ? Math.round(took.reduce((t, r) => t + (r.best || 0), 0) / took.length) : null;
     root.innerHTML = `
       <div class="card" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
-        <b>${data.live ? '🟢 Open for every student' : '🔒 Hidden: only class TEST can take it'}</b>
-        <button class="fet-btn" id="fet-live">${data.live ? 'Hide it again (TEST only)' : 'Open it for every student'}</button>
+        <b>${data.live ? '🔓 Unlocked: every student can take it' : '🔒 Locked: students see it listed but can\'t take it (class TEST can)'}</b>
+        <button class="fet-btn" id="fet-live" style="${data.live ? '' : 'background:#FFD700;color:#1A1030;border-color:#b38600'}">${data.live ? '🔒 Lock it again' : '🔓 Unlock the Final Exam'}</button>
         <span style="color:#888;font-size:13px">Page: doppsclass.com/final_exam.html · ${data.total} questions · 3 tries · best counts</span>
       </div>
       <div class="card"><b>${took.length}</b> of ${rows.length} students have taken it${avg == null ? '' : ` · average best score <b>${avg}%</b>`}</div>
@@ -45,7 +45,7 @@
       `</tbody></table></div>`;
     $('fet-live').onclick = async () => {
       const on = !data.live;
-      if (!confirm(on ? 'Open the Final Exam for EVERY student?' : 'Hide the Final Exam again (TEST class only)?')) return;
+      if (!confirm(on ? 'Unlock the Final Exam so EVERY student can take it now?' : 'Lock the Final Exam again? Students who have an open try can\'t finish it until you unlock it.')) return;
       try { await rpc('fe_teacher_live', { p_live: on }); load(); } catch (e) { alert(e.message); }
     };
     root.querySelectorAll('[data-reset]').forEach(b => b.onclick = async () => {
