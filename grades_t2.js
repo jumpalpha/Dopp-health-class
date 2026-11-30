@@ -4,7 +4,7 @@
 //   cw:N  Unit N Classwork (turned in) -> final % x points     ch:N  Chapter N Test best % x points
 //   ut:N  Unit N Test best % x points                          fe    Final Exam best % x points
 //   cl    Checklist % x points (3 x %)                         none  the student types their Schoology score
-//   pf:K  approved proof (proof.html) % x points               fg    Four Generations (turned in) estimate %    fc    Family Chart (turned in) estimate %    gc    Goal Writing (turned in) coach estimate %    tt    25 Things score (list 35 + notes 15) % x points    wc    Weight Control certificate turned in: 100%, stamped half points 50%
+//   pf:K  approved proof (proof.html) % x points               fin   Financial submitted on the site = 100% until graded    fg    Four Generations (turned in) estimate %    fc    Family Chart (turned in) estimate %    gc    Goal Writing (turned in) coach estimate %    tt    25 Things score (list 35 + notes 15) % x points    wc    Weight Control certificate turned in: 100%, stamped half points 50%
 window.GRADES_T2 = {
   term: '2026-T2',
   updated: '2026-11-30 (dates moved: 1-week start period)',
@@ -39,7 +39,7 @@ window.GRADES_T2 = {
     { n: '15 - Unit 4 (Chapters 10, 11, &12) - Classwork', cat: 'Classwork', pts: 150, due: '2027-02-09', src: 'cw:4' },
     { n: 'Unit 4 Test (doppsclass)', cat: 'Tests', pts: 200, due: '2027-02-09', src: 'ut:4' },
     { n: '20 - P.S.A. Video', cat: 'Projects', pts: 100, due: '2027-02-09', src: 'pf:psa' },
-    { n: '21 - Financial Health Planning', cat: 'Projects', pts: 100, due: '2027-02-09' },
+    { n: '21 - Financial Health Planning', cat: 'Projects', pts: 100, due: '2027-02-09', src: 'fin' },
     { n: 'Chapter 13 Test (doppsclass)', cat: 'Tests', pts: 100, due: '2027-02-12', src: 'ch:13' },
     { n: 'Chapter 14 Test (doppsclass)', cat: 'Tests', pts: 100, due: '2027-02-18', src: 'ch:14' },
     { n: 'Chapter 15 Test (doppsclass)', cat: 'Tests', pts: 100, due: '2027-02-23', src: 'ch:15' },

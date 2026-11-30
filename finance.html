@@ -500,7 +500,8 @@ textarea.refl{min-height:260px;line-height:1.6}
   <!-- ═════════ CERTIFICATE ═════════ -->
   <section class="step" id="s8" aria-labelledby="h8">
     <div class="step-head"><span class="step-num">🏆</span><h2 id="h8">Your Certificate</h2></div>
-    <div class="note no-print">📸 <b>Turn it in:</b> take a <b>screenshot</b> of your whole certificate and upload it to <b>The Cost of Your Future assignment in Schoology</b>.<br><small>Chromebook: <b>Ctrl + Shift + Show windows</b> (the □|| key), then drag around the certificate. Windows: <b>Win + Shift + S</b>. Mac: <b>Cmd + Shift + 4</b>. Phone/iPad: power + volume up.</small></div>
+    <div class="note no-print" id="t2done" hidden>✅ <b>You’re done!</b> Submitting on doppsclass.com turns it in. Mr. Dopp grades it from here, so there’s nothing to upload to Schoology.</div>
+    <div class="note no-print" id="t1shot">📸 <b>Turn it in:</b> take a <b>screenshot</b> of your whole certificate and upload it to <b>The Cost of Your Future assignment in Schoology</b>.<br><small>Chromebook: <b>Ctrl + Shift + Show windows</b> (the □|| key), then drag around the certificate. Windows: <b>Win + Shift + S</b>. Mac: <b>Cmd + Shift + 4</b>. Phone/iPad: power + volume up.</small></div>
     <div id="cert"></div>
     <div class="nav-btns no-print"><button class="btn btn-ghost" data-go="7">← Back to my review</button><span style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-ghost" id="certprint" type="button">🖨 Print / Save as PDF</button><button class="btn btn-gold" id="certshot" type="button">📸 Save screenshot</button></span></div>
     <div id="shotmsg" class="no-print" aria-live="polite"></div>
@@ -517,6 +518,9 @@ const F = window.FinanceCalc;
 const SUPABASE_URL = 'https://gmeyamrlqfrabtslsweu.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_zClDCZZQEfC9DILpesPiHg_IcyRqW-c';
 const TRI = (window.TERM && TERM.id) || '2026-T1';
+// 2026-11-30 (Orion): from T2 on, submitting here IS turning it in. No Schoology screenshot upload. T1 wording unchanged.
+const SITE_DONE = TRI !== '2026-T1';
+document.addEventListener('DOMContentLoaded', () => { if (SITE_DONE) { const a = document.getElementById('t2done'), b = document.getElementById('t1shot'); if (a) a.hidden = false; if (b) b.hidden = true; } });
 const MIT_URL = 'https://livingwage.mit.edu/';
 const STEPS = ['Interest', 'Career', 'Predict', 'Research', 'Compare', 'Afford', 'Reflect', 'Submit', 'Certificate'];
 const $ = id => document.getElementById(id);
@@ -1105,7 +1109,8 @@ function out7() {
   const btn = $('submitbtn');
   $('certbtn').hidden = !submitted(); btn.hidden = submitted();
   if (submitted()) {
-    $('missing').innerHTML = '<div class="okbox">✅ Submitted! Your certificate is ready — open it, take a screenshot, and turn it in on Schoology.</div>';
+    $('missing').innerHTML = SITE_DONE ? '<div class="okbox">✅ Submitted! You’re done: this turns it in. Mr. Dopp grades it from here (no Schoology upload needed).</div>'
+      : '<div class="okbox">✅ Submitted! Your certificate is ready — open it, take a screenshot, and turn it in on Schoology.</div>';
     btn.disabled = true; btn.textContent = '✓ Submitted';
   } else if (MODE === 'none') {
     $('missing').innerHTML = '<div class="warn">Sign in on the Quest page to submit.</div>'; btn.disabled = true;
@@ -1154,7 +1159,8 @@ async function saveCertShot() {
     const name = 'cost-of-your-future-certificate' + (S && S.name ? '-' + String(S.name).replace(/[^a-z0-9]+/gi, '-').toLowerCase() : '') + '.png';
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    msg.innerHTML = `<div class="okbox">✅ Saved <b>${esc(name)}</b> to your Downloads. Upload that picture to <b>The Cost of Your Future</b> in Schoology.</div>`;
+    msg.innerHTML = SITE_DONE ? `<div class="okbox">✅ Saved <b>${esc(name)}</b> to your Downloads. It’s yours to keep. Your work is already turned in on doppsclass.com.</div>`
+      : `<div class="okbox">✅ Saved <b>${esc(name)}</b> to your Downloads. Upload that picture to <b>The Cost of Your Future</b> in Schoology.</div>`;
   } catch (err) {
     msg.innerHTML = '<div class="warn">Could not make the screenshot. Use your device’s screenshot keys (shown above) instead.</div>';
   }
