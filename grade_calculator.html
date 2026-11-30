@@ -164,7 +164,8 @@ async function load() {
   if (!S || !db) { app.innerHTML = '<div class="card"><h2>Sign in first</h2><p>Open the <a href="quest.html">Quest page</a> and sign in with your PIN, then come back here.</p></div>'; return; }
   if (!G || G.term !== TRI) { app.innerHTML = '<div class="card"><h2>Not set up yet</h2><p>The grade list for this trimester is coming soon.</p></div>'; return; }
   loadMine();
-  const [cl, cw, fe] = await Promise.all([db.rpc('cl_student', args()), db.rpc('cw_status', args()), db.rpc('fe_status', args())]);
+  const [cl, cw, fe, hq] = await Promise.all([db.rpc('cl_student', args()), db.rpc('cw_status', args()), db.rpc('fe_status', args()), db.rpc('hq_status', args())]);
+  if (hq.data && hq.data.left != null) SITE.hq = hq.data.left * 1.5;   // Hallway Quest bank: extra credit, posted at the end of the trimester
   if (cl.error && cw.error) { app.innerHTML = '<div class="card"><h2>Can\'t load right now</h2><p>Sign in again on the <a href="quest.html">Quest page</a> and try again.</p></div>'; return; }
   // site scores as a percent per source
   if (cl.data) { try { const cfg = Checklist.config(cl.data.config, TRI); const v = Checklist.build(cl.data.evidence || {}, cfg); SITE.cl = v.summary.pacePct; /* on pace: done / due so far (Schoology = 3 x this); null early = not posted yet */ const t = (cl.data.evidence || {}).cwtests || {}; Object.keys(t.ch || {}).forEach(c => SITE['ch:' + c] = t.ch[c]); Object.keys(t.unit || {}).forEach(u => SITE['ut:' + u] = t.unit[u]); } catch (e) {} }
@@ -201,6 +202,7 @@ function draw() {
   app.innerHTML = `<div class="card" style="text-align:center">
       <div class="muted">Your grade so far</div><div class="big2">${pct == null ? '—' : pct + '%'}</div>
       <div class="muted">${earned} of ${possible} points${missing ? ` · <b style="color:var(--bad)">${missing} past-due item${missing === 1 ? '' : 's'} counting as 0</b>` : ''}</div>
+      ${SITE.hq != null ? `<p style="margin-top:10px">🧭 Hallway Quest bonus: <b>+${Math.round(SITE.hq * 10) / 10}</b> extra-credit points if you keep your bank (added at the end of the trimester, not in the % above).</p>` : ''}
       <p class="muted" style="margin-top:10px">Info only. Your official grade is in Schoology. doppsclass.com scores reach Schoology on grading day, so Schoology can be a few days behind.</p></div>
     <div class="card"><h2>What if?</h2><p class="muted">If you average this much on everything still ahead (${left} points):</p>
       <div class="wi"><input type="range" id="wi" min="0" max="100" value="${whatIf}"><b id="wiv">${whatIf}%</b> → final grade about <b id="wip" style="font-size:20px">${proj}%</b></div></div>

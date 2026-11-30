@@ -29,7 +29,7 @@
           : '<p class="bt-note">Nobody is out.</p>'}</div>
       <div class="rt-bar">
         <select id="hq-cls"><option value="all">All classes</option>${codes.map(c => `<option value="${esc(c)}"${c === cls ? ' selected' : ''}>${esc(per(c))}</option>`).join('')}</select>
-        <button class="btn btn-sm" data-hq="refresh">↻ Refresh</button><button class="btn btn-sm" data-hq="csv">⬇ Bonus CSV</button>
+        <button class="btn btn-sm" data-hq="refresh">↻ Refresh</button><button class="btn btn-sm" data-hq="csv">⬇ Bonus CSV</button><button class="btn btn-sm" data-hq="board">📽 Out Now board</button>
         <a class="btn btn-sm" href="hallway_quest.html" target="_blank" rel="noopener">👁 Student page</a>
         <span class="bt-note" style="margin:0"><b>${list.length}</b> students · average <b>${avg}</b> min used</span></div>
       <div class="card" style="overflow-x:auto"><table class="hq-t">
@@ -39,6 +39,24 @@
           ${open === r.id ? `<tr><td colspan="6"><div class="hq-log">${r.trips.length ? r.trips.map(t => `<div>${esc(when(t.out_at))} · ${t.back_at ? t.mins + ' min' : 'out now'}${t.closed_by ? ' · closed by ' + esc(t.closed_by) : ''}
             ${t.back_at ? '' : ` <button class="btn btn-sm" data-hq="back" data-id="${esc(t.id)}">Mark back</button>`} <button class="btn btn-sm" data-hq="refund" data-id="${esc(t.id)}">Refund trip</button></div>`).join('') : 'No quests yet.'}</div></td></tr>` : ''}`).join('')}
       </table>${list.length ? '' : '<p class="bt-note">No students signed up for this trimester yet.</p>'}</div>`;
+    tickClocks();
+  }
+  // Projector board (2026-11-30): big, first name + last initial only, live timers. Click or Esc closes.
+  function board() {
+    let b = $('hq-board');
+    if (!b) {
+      b = document.createElement('div'); b.id = 'hq-board';
+      b.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#0c1f17;color:#fff;padding:4vh 5vw;overflow:auto;font-family:Nunito,sans-serif;cursor:pointer';
+      b.onclick = () => b.remove();
+      document.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { const x = $('hq-board'); if (x) x.remove(); document.removeEventListener('keydown', k); } });
+      document.body.appendChild(b);
+    }
+    const outNow = R.filter(r => r.open && (cls === 'all' || r.class_code === cls)).sort((x, y) => Date.parse(x.open.out_at) - Date.parse(y.open.out_at));
+    b.innerHTML = `<div style="font-size:5vh;font-weight:900;color:#FFD400">🧭 Hallway Quest · Out now</div>
+      ${outNow.length ? outNow.map(r => `<div style="display:flex;justify-content:space-between;font-size:8vh;font-weight:900;border-top:2px solid rgba(255,255,255,.15);padding:2vh 0">
+        <span>${esc(r.first)} ${esc((r.last || '').charAt(0))}.</span><span class="hq-clock" data-out="${esc(r.open.out_at)}"></span></div>`).join('')
+        : '<div style="font-size:6vh;opacity:.7;margin-top:6vh">Nobody is out.</div>'}
+      <div style="font-size:2.2vh;opacity:.5;margin-top:4vh">Updates every 20 seconds · click or press Esc to close</div>`;
     tickClocks();
   }
   function tickClocks() {
@@ -60,7 +78,7 @@
     try {
       const { data, error } = await db.rpc('hq_teacher_list', { p_teacher_pass: teacherPass(), p_trimester: TRIMESTER });
       if (error) throw error;
-      R = data.students || []; skew = Date.parse(data.server_now) - Date.now(); draw();
+      R = data.students || []; skew = Date.parse(data.server_now) - Date.now(); draw(); if ($('hq-board')) board();
     } catch (e) { $('hq-root').innerHTML = `<p class="bt-note">Could not load Hallway Quest (${esc(e.message)}). Unlock the dashboard again and retry.</p>`; }
   }
   async function fix(id, action) {
@@ -80,7 +98,7 @@
     $('hq-root').addEventListener('change', e => { if (e.target.id === 'hq-cls') { cls = e.target.value; open = null; draw(); } });
     $('hq-root').addEventListener('click', e => {
       const b = e.target.closest('[data-hq]');
-      if (b) { e.stopPropagation(); const a = b.dataset.hq; if (a === 'refresh') load(); else if (a === 'csv') csv(); else fix(b.dataset.id, a); return; }
+      if (b) { e.stopPropagation(); const a = b.dataset.hq; if (a === 'refresh') load(); else if (a === 'csv') csv(); else if (a === 'board') board(); else fix(b.dataset.id, a); return; }
       const row = e.target.closest('.hq-row'); if (row) { open = open === row.dataset.id ? null : row.dataset.id; draw(); }
     });
   }

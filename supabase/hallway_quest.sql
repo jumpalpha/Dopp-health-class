@@ -102,6 +102,11 @@ create or replace function public.hq_back(p_student_id uuid, p_pin_hash text, p_
 returns jsonb language plpgsql security definer set search_path = public as $$
 begin
   if not public._hq_student_ok(p_student_id, p_pin_hash, p_trimester) then raise exception 'not signed in'; end if;
+  -- 2026-11-30: "I'm back" is locked for the first 60 seconds of a trip (stops tapping it on the way out).
+  if exists (select 1 from public.hallway_trips where student_id = p_student_id and trimester = p_trimester
+              and back_at is null and out_at > now() - interval '60 seconds') then
+    raise exception 'too soon: I''m back unlocks 60 seconds after you leave';
+  end if;
   update public.hallway_trips set back_at = now()
    where student_id = p_student_id and trimester = p_trimester and back_at is null;
   return public._hq_state(p_student_id, p_trimester) || jsonb_build_object('ok', true);
@@ -127,7 +132,7 @@ begin
                         filter (where t.id is not null), '[]'::jsonb)) as r
       from public.students s
       left join public.hallway_trips t on t.student_id = s.id and t.trimester = p_trimester
-     where s.trimester = p_trimester and not coalesce(s.is_demo, false) and s.class_code not like 'VISITOR%'
+     where s.trimester = p_trimester and not coalesce(s.is_demo, false) and s.class_code not like 'VISITOR%' and s.class_code <> 'TEST'
      group by s.id) q), '[]'::jsonb));
 end $$;
 
