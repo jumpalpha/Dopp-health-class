@@ -316,6 +316,7 @@ input, select, textarea { color: var(--text); }
     <button class="sb-btn" onclick="showPage('gc',this)"><span class="sb-btn-icon">🎯</span>Goal Writing</button>
     <button class="sb-btn" onclick="showPage('fc',this)"><span class="sb-btn-icon">🌳</span>Family Chart</button>
     <button class="sb-btn" onclick="showPage('fg',this)"><span class="sb-btn-icon">🌲</span>Four Generations</button>
+    <button class="sb-btn" onclick="showPage('op',this)"><span class="sb-btn-icon">📄</span>Outcomes Paper</button>
     <button class="sb-btn" onclick="showPage('exitsurvey',this)"><span class="sb-btn-icon">🚪</span>Exit Survey</button>
     <button class="sb-btn" onclick="showPage('checklist',this)"><span class="sb-btn-icon">✅</span>Student Checklist Draft</button>
     <button class="sb-btn" onclick="showPage('finance',this)"><span class="sb-btn-icon">💰</span>Cost of Your Future</button>
@@ -657,6 +658,12 @@ input, select, textarea { color: var(--text); }
   <div class="page" id="page-fg">
     <div class="page-hdr"><div class="page-title">Four Generations 🌲</div><div class="page-sub">15-person chart with dates and places, ancestor spotlight, FamilySearch screenshot.</div></div>
     <div id="fg-root"></div>
+  </div>
+
+  <!-- ── OUTCOMES PAPER (prescreener + turn-in) ── -->
+  <div class="page" id="page-op">
+    <div class="page-hdr"><div class="page-title">Outcomes Paper 📄</div><div class="page-sub">Turned-in papers, the prescreener's expected grade out of 200, and the .docx files.</div></div>
+    <div id="op-root"></div>
   </div>
 
   <!-- ── EXIT SURVEY (end-of-trimester feedback, with names) ── -->
@@ -1605,6 +1612,7 @@ function renderPage(id) {
   else if(id==='gc' && window.renderGcTeacher) renderGcTeacher();
   else if(id==='fc' && window.renderFcTeacher) renderFcTeacher();
   else if(id==='fg' && window.renderFgTeacher) renderFgTeacher();
+  else if(id==='op' && window.renderOpTeacher) renderOpTeacher();
   else if(id==='finance' && window.renderFinanceTeacher) renderFinanceTeacher();
   else if(id==='classwork' && window.renderClassworkTeacher) renderClassworkTeacher();
   else if(id==='finalexam' && window.renderFinalExamTeacher) renderFinalExamTeacher();
@@ -2240,6 +2248,7 @@ renderOverview();
 <script src="gc_teacher.js"></script>
 <script src="fc_teacher.js"></script>
 <script src="fg_teacher.js"></script>
+<script src="op_teacher.js"></script>
 <script src="wcq_recipes.js"></script>
 <script src="recipes_teacher.js"></script>
 <script src="finance_calc.js"></script>

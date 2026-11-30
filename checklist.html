@@ -85,6 +85,9 @@ nav { position:sticky; top:0; z-index:10; display:flex; align-items:center; just
   <a class="msg" id="fg-card" href="four_generations.html" style="display:none;margin-top:14px;text-decoration:none;color:inherit;border:2px solid #b38600">
     <b style="font-size:17px">🌲 Four Generations</b> · 100 points<br>Roots &amp; Branches: 15 ancestors with dates and places, a spotlight, and your FamilySearch tree<br>
     <span id="fg-state" style="font-weight:800">Not started</span></a>
+  <a class="msg" id="op-card" href="outcomes_paper.html" style="display:none;margin-top:14px;text-decoration:none;color:inherit;border:2px solid #b38600">
+    <b style="font-size:17px">📄 Outcomes Paper Check</b> · 200 points<br>Check your paper any time: expected grade and exactly what to fix. Turn it in there.<br>
+    <span id="op-state" style="font-weight:800">Not turned in</span></a>
   <a class="msg" href="grade_calculator.html" style="display:block;margin-top:14px;text-decoration:none;color:inherit">
     <b style="font-size:17px">📊 My Grade</b><br>Your grade so far, what's due next, and what-if scores</a>
   <a class="msg" href="proof.html" style="display:block;margin-top:14px;text-decoration:none;color:inherit">
@@ -103,6 +106,12 @@ nav { position:sticky; top:0; z-index:10; display:flex; align-items:center; just
       const el = document.getElementById('fe-state'); if (!el || !data || !data.open) return;
       el.textContent = data.in_progress ? 'Try in progress · tap to resume' : data.tries ? 'Best ' + data.best + '% · ' + data.tries + ' of ' + data.max + ' tries used'
         : data.live ? '🔓 Unlocked · tap to start' : 'Test mode (TEST class only)';
+    });
+    db.rpc('op_get', { p_student_id: sid, p_pin_hash: pin, p_trimester: TRI }).then(({ data }) => {   // Outcomes Paper card (T2 on)
+      if (!data || !data.due) return;
+      document.getElementById('op-card').style.display = 'block';
+      document.getElementById('op-state').textContent = (data.status === 'submitted' ? '✅ Turned in' + (data.report ? ' · expected ' + data.report.expected + '/200' : '') : 'Not turned in yet') +
+        ' · due ' + new Date(data.due + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     });
     db.rpc('fg_get', { p_student_id: sid, p_pin_hash: pin, p_trimester: TRI }).then(({ data }) => {   // Four Generations card (T2 on)
       if (!data || !data.due) return;

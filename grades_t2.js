@@ -4,7 +4,7 @@
 //   cw:N  Unit N Classwork (turned in) -> final % x points     ch:N  Chapter N Test best % x points
 //   ut:N  Unit N Test best % x points                          fe    Final Exam best % x points
 //   cl    Checklist % x points (3 x %)                         none  the student types their Schoology score
-//   pf:K  approved proof (proof.html) % x points               fin   Financial submitted on the site = 100% until graded    fg    Four Generations (turned in) estimate %    fc    Family Chart (turned in) estimate %    gc    Goal Writing (turned in) coach estimate %    tt    25 Things score (list 35 + notes 15) % x points    wc    Weight Control certificate turned in: 100%, stamped half points 50%
+//   pf:K  approved proof (proof.html) % x points               op    Outcomes Paper (turned in) prescreen expected %    fin   Financial submitted on the site = 100% until graded    fg    Four Generations (turned in) estimate %    fc    Family Chart (turned in) estimate %    gc    Goal Writing (turned in) coach estimate %    tt    25 Things score (list 35 + notes 15) % x points    wc    Weight Control certificate turned in: 100%, stamped half points 50%
 window.GRADES_T2 = {
   term: '2026-T2',
   updated: '2026-11-30 (dates moved: 1-week start period)',
@@ -48,7 +48,7 @@ window.GRADES_T2 = {
     { n: '17 - Unit 5 (Ch 13, 14, 15, 16 & 27) - Classwork', cat: 'Classwork', pts: 250, due: '2027-02-26', src: 'cw:5' },
     { n: 'Unit 5 Test (doppsclass)', cat: 'Tests', pts: 200, due: '2027-02-26', src: 'ut:5' },
     { n: '00 - Poster (Optional)', cat: 'Projects', pts: 100, due: '2027-02-26', src: 'pf:poster' },
-    { n: '28 - Wellness Final Outcomes Paper', cat: 'Projects', pts: 100, due: '2027-03-02' },
+    { n: '28 - Wellness Final Outcomes Paper', cat: 'Projects', pts: 200, due: '2027-03-02', src: 'op' },
     { n: 'Final Exam (doppsclass)', cat: 'Tests', pts: 400, due: '2027-03-04', src: 'fe' },
     { n: 'Doppsclass.com "Checklist" Progress', cat: 'Classwork', pts: 300, due: '2027-03-05', src: 'cl' }
   ]
