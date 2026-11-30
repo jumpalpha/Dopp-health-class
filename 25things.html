@@ -118,7 +118,7 @@ h1 { font:900 34px 'Cinzel',serif; color:var(--gold); margin-top:8px; }
         <li>Keep it school-appropriate: your classmates and Mr. Dopp will read your list. Don’t share private things like your address or phone number.</li>
       </ul>
       <div class="pts"><div class="pt">Your list<br><b>${s.list_pts || 0}</b> / 35</div><div class="pt">Classmate notes<br><b>${s.notes_pts || 0}</b> / 15 <span class="dim">(${s.noted || 0} of ${s.need || '?'} needed)</span></div><div class="pt">Total so far<br><b>${s.score || 0}</b> / 50</div></div>
-      <p class="dim" style="margin-top:8px">Due ${D.due ? day(D.due) : ''}. Your score goes into Schoology on grading day.</p></section>`;
+</section>`;
   }
   function draw() {
     $('app').innerHTML = `<h1>25 Things About Me</h1>
