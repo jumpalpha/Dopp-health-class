@@ -149,12 +149,12 @@ a.btn { text-decoration:none; display:inline-block; margin-top:12px; }
   }
   function checkBox(c) {
     if (!c) return '';
-    if (c.ocr_failed && !c.found.length) return '<div class="chk bad">Couldn’t read this screenshot automatically. You can still turn it in, and Mr. Dopp will check it.</div>';
+    if (c.ocr_failed && !c.found.length) return '<div class="chk bad"><b>⚠ Couldn’t read this screenshot.</b><div style="margin-top:6px">Take a clearer screenshot (the whole table, not cropped or blurry) and upload it again. Check your internet if this keeps happening.</div><div style="margin-top:8px;font-weight:900">Fix it! You can’t turn it in until it passes.</div></div>';
     if (c.ok) return `<div class="chk">✅ Looks good. Everything Mr. Dopp needs is showing.<div style="margin-top:6px">${c.found.map(f => '✓ ' + esc(f)).join('<br>')}</div></div>`;
     return `<div class="chk bad"><b>⚠ This screenshot won’t pass.</b>
       <div style="margin-top:6px"><b>Why:</b><ul style="margin:4px 0 0 20px">${c.missing.map(m => '<li>' + fixFor(m) + '</li>').join('')}</ul></div>
       ${c.found.length ? `<div style="margin-top:6px"><b>Already OK:</b> ${c.found.map(esc).join(' · ')}</div>` : ''}
-      <div style="margin-top:8px;font-weight:900">Fix it! Do not turn it in until it’s fixed.</div></div>`;
+      <div style="margin-top:8px;font-weight:900">Fix it! You can’t turn it in until it passes.</div></div>`;
   }
 
   function session() {
@@ -222,7 +222,7 @@ a.btn { text-decoration:none; display:inline-block; margin-top:12px; }
         const mine = picked[k]; const c = await precheck(k, mine); if (picked[k] !== mine) return;
         checks[k] = c; $('ck-' + k).innerHTML = checkBox(c);
         if (c && !c.ok) { const d = document.querySelector(`[data-k="${k}"] details.how`); if (d) d.open = true; }
-        if (c && !c.ok && !c.ocr_failed) { btn.disabled = true; return; } }   // Orion: don't turn it in until it's fixed
+        if (!c || !c.ok) { btn.disabled = true; return; } }   // Orion: no turn-in until it passes (the server checks too)
       btn.disabled = false;
     });
     document.querySelectorAll('[data-send]').forEach(b => b.onclick = async () => {
