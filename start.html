@@ -59,6 +59,14 @@ ul.dots { padding-left:20px; display:grid; gap:6px; }
 .ans .r b { display:block; }
 .ans .r a { display:inline-block; margin-top:4px; }
 @media print { .btns, .toc, #find { display:none; } section.sec { break-inside:avoid; } }
+
+/* Welcome letter (2026-11-30) */
+.letter .paper { background:#fffdf3; border:2px solid #e2c56a; border-radius:18px; padding:26px 26px 20px; box-shadow:0 6px 18px rgba(122,92,0,.12); font-size:16.5px; }
+.letter .paper .hi { font:900 26px 'Cinzel',serif; color:var(--gold-text); margin-bottom:8px; }
+.letter .paper p { margin:10px 0; } .letter .paper h3 { margin:18px 0 6px; font-size:18px; }
+.letter .paper ol, .letter .paper ul { margin:4px 0 4px 22px; } .letter .paper li { margin:5px 0; }
+.letter .paper a { color:var(--sky-text); font-weight:800; }
+.letter .sign { font:800 20px 'Cinzel',serif; margin-top:16px; } .letter .sign small { font:600 14px 'Nunito',sans-serif; color:var(--dim); }
 </style>
 <!-- PWA --><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="app/site-180.png"><meta name="apple-mobile-web-app-title" content="Doppsclass"><meta name="theme-color" content="#140c2e"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><script src="pwa.js" defer></script><!-- /PWA -->
 </head>
@@ -78,6 +86,49 @@ ul.dots { padding-left:20px; display:grid; gap:6px; }
       <a href="#always">All trimester</a><a href="#tools">Toolbox</a><a href="#grades">Grades</a><a href="#tips">Tips</a><a href="#find">Where is…?</a>
     </nav>
   </header>
+
+  <!-- WELCOME LETTER (2026-11-30, T2): first thing students read on day one. -->
+  <section class="sec letter" id="welcome-letter">
+    <div class="paper">
+      <p class="hi">Hey <span id="wl-name">there</span>! 👋</p>
+      <p>Welcome to Health. Yes, <i>that</i> Health: the class where we talk about sleep, food, stress, money, family, and why your body would like you to drink something other than energy drinks.</p>
+      <p>Here's the deal up front: <b>this class is fun, and we're going to keep it that way.</b> We'll laugh, play games, argue about Would You Rather questions, and occasionally act out things that should never be acted out in public. We'll also do some <i>“work.”</i> (Air quotes intended. It's mostly learning about the most interesting subject there is: you.)</p>
+      <p>This is a <b>college class</b> (WELL 255 through CSI, 3 real college credits), so it counts. But college doesn't have to mean boring, and it definitely doesn't mean scary. If you show up, try, and keep up, you will do great. I promise.</p>
+
+      <h3>🚀 First things first (this week)</h3>
+      <ol>
+        <li><b>Sign in</b> on the <a href="quest.html">Quest page</a> with your class code, your real name, and a 4-digit PIN. Write the PIN down. Future you will thank you.</li>
+        <li>Do the <b>Start Here</b> section on your Quest page: sign up for the class through <b>CSI</b>, then get it paid for with <b>Advanced Opportunities</b>. Turn in a screenshot for each, right there. That's 20 easy points and $225 you don't pay.</li>
+        <li><b>Hatch your Wellness Sprite.</b> It's a tiny creature that depends on you. Like a houseplant, but with opinions.</li>
+      </ol>
+
+      <h3>🗺 Where everything lives</h3>
+      <ul>
+        <li><b>📣 Today</b>: opens on your first visit each day. My briefing, the Survey of the Day, and what's due.</li>
+        <li><b>📋 Checklist</b>: the gold button at the top of every page. Your whole trimester, in order. If you only remember one thing, remember this button.</li>
+        <li><b>📝 Classwork</b>: each unit's vocabulary, stories, and the <b>Chapter Tests</b> and <b>Unit Tests</b>. Read the chapter, learn the words, then take the test. Your best score counts.</li>
+        <li><b>Projects</b> (25 Things About Me, Goal Writing, Roots &amp; Branches, Weight Control, the PSA video, the Financial project, the Outcomes Paper) each have their own page, and <b>you turn them in right on the site</b>. Links are on your Quest page and Checklist.</li>
+        <li><b>📎 Turn in Proof</b>: screenshots and links for things done outside the site (16 Personalities, Image Maker, PSA video, Poster).</li>
+        <li><b>📊 My Grade</b>: your grade so far, what's due next, and a "what if" slider for when you're feeling hopeful.</li>
+        <li><b>🏁 Final Exam</b>: listed on your Checklist, locked until the end. No, you can't unlock it early. I've checked.</li>
+      </ul>
+
+      <h3>✅ What I expect</h3>
+      <ul>
+        <li><b>Keep pace.</b> Every assignment has a due date, and work opens <b>3 weeks before</b> it's due. Do a little every day and you'll never have a panic weekend.</li>
+        <li><b>Be honest.</b> In your writing, your goals, your family map: real beats perfect. Copy-and-paste AI answers get a very sad grade. Your own words get a happy one.</li>
+        <li><b>Be kind.</b> We talk about real stuff in here. What's shared in class stays respected in class.</li>
+        <li><b>Ask.</b> Stuck, behind, confused, or just having a rough week? Talk to me. That's literally my job, and I like it.</li>
+        <li><b>Grades</b> go from doppsclass.com to Schoology, then PowerSchool every day. Missed something? It shows as Missing, but you can still turn it in.</li>
+      </ul>
+
+      <h3>🧭 One more thing</h3>
+      <p>Need the restroom or a drink? That's a <b>Hallway Quest</b>. You get a 60-minute bank for the whole trimester, and every minute you <i>don't</i> use turns into bonus points. Choose wisely, adventurer.</p>
+
+      <p>This class is about learning to take care of the one person you'll spend your whole life with: <b>yourself.</b> I'm really glad you're here. Let's have a great trimester.</p>
+      <p class="sign">— Mr. Dopp<br><small>P.S. Drink some water. I'll know.</small></p>
+    </div>
+  </section>
 
   <section class="sec" id="day1">
     <h2>Day one: get set up</h2>
@@ -205,6 +256,11 @@ function ask() {
   }).join('') : '<div class="r">No match yet. Try other words, use <a href="search.html">Search</a>, or <a href="ask.html">ask Mr. Dopp</a>.</div>';
 }
 document.getElementById('q').addEventListener('input', function () { if (this.value.trim().length > 2) ask(); else document.getElementById('ans').innerHTML = ''; });
+</script>
+<script>
+/* Welcome letter: greet a signed-in student by first name (from the saved sign-in on this device). */
+(function () { try { const r = window.DoppRemember && DoppRemember.get(); const n = r && r.name ? String(r.name).split(' ')[0] : '';
+  if (n) document.getElementById('wl-name').textContent = n; } catch (e) {} })();
 </script>
 </body>
 </html>
