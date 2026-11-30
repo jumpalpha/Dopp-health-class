@@ -14,6 +14,10 @@
   const imgs = {};
   const key = p => p.student_id + '|' + p.item;
 
+  // ✓ passed / ⚠ something missing / · not checked (Image Maker, Poster, or the reader failed)
+  const chk = p => { const c = p.precheck; if (!c || !c.found) return '<span title="not checked">·</span>';
+    return c.ok ? '<span style="color:#00b37e;font-weight:900" title="upload check passed">✓</span>'
+      : `<span style="color:#e0a800;font-weight:900" title="${esc('Missing: ' + (c.missing || []).join(', '))}">⚠ ${(c.missing || []).length}</span>`; };
   function draw() {
     const name = k => (ITEMS.find(i => i.key === k) || {}).name || k;
     const pts = k => (ITEMS.find(i => i.key === k) || {}).pts || 0;
@@ -29,11 +33,13 @@
         <button class="btn btn-sm" data-pf="refresh">↻ Refresh</button>
         <a class="btn btn-sm" href="proof.html" target="_blank" rel="noopener">👁 Student page</a></div>
       <div class="card" style="overflow-x:auto">${list.length ? `<table class="pf-t">
-        <tr><th>Student</th><th>Class</th><th>Assignment</th><th>Turned in</th><th>Status</th></tr>
+        <tr><th>Student</th><th>Class</th><th>Assignment</th><th>Turned in</th><th>Check</th><th>Status</th></tr>
         ${list.map(p => `<tr class="pf-row" data-k="${esc(key(p))}"><td><b>${esc(p.first)} ${esc(p.last)}</b></td><td>${esc(per(p.class_code))}</td><td>${esc(name(p.item))}</td>
-          <td>${esc(when(p.submitted_at))}</td><td>${p.status === 'approved' ? '✓ ' + p.score + '/' + pts(p.item) + (p.posted_score === p.score ? ' · in Schoology' : '') : esc(p.status)}</td></tr>
-          ${open === key(p) ? `<tr><td colspan="5"><div class="pf-open">
+          <td>${esc(when(p.submitted_at))}</td><td>${chk(p)}</td><td>${p.status === 'approved' ? '✓ ' + p.score + '/' + pts(p.item) + (p.posted_score === p.score ? ' · in Schoology' : '') : esc(p.status)}</td></tr>
+          ${open === key(p) ? `<tr><td colspan="6"><div class="pf-open">
             ${imgs[key(p)] ? `<a href="#" data-pf="big" data-k="${esc(key(p))}"><img src="${imgs[key(p)]}" alt="proof"></a>` : '<p class="bt-note">Loading picture…</p>'}
+            ${p.precheck && p.precheck.found ? `<p><b>Upload check:</b> ${p.precheck.found.map(f => '✓ ' + esc(f)).concat((p.precheck.missing || []).map(m => '✗ ' + esc(m))).join(' · ')}</p>` : ''}
+            ${p.check_note ? `<p><b>Grading Time check:</b> ${esc(p.check_note)}${p.reviewed_by === 'auto' ? ' (decided automatically)' : ''}</p>` : ''}
             ${p.note ? `<p><b>Student note:</b> ${esc(p.note)}</p>` : ''}
             <div class="pf-act">Score <input type="number" id="pf-score" min="0" max="${pts(p.item)}" value="${p.score != null ? p.score : pts(p.item)}"> / ${pts(p.item)}
               <input type="text" id="pf-note" maxlength="300" placeholder="Note to student (optional)" value="${esc(p.teacher_note || '')}">

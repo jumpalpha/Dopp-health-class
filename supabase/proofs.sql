@@ -137,3 +137,13 @@ grant execute on function public.pf_submit(uuid, text, text, text, text, text) t
 grant execute on function public.pf_teacher_list(text, text) to anon, authenticated;
 grant execute on function public.pf_teacher_img(text, uuid, text, text) to anon, authenticated;
 grant execute on function public.pf_teacher_review(text, uuid, text, text, text, int, text) to anon, authenticated;
+
+-- 2026-11-30 (later): screenshot checks.
+--  precheck    = what proof.html's instant check found on the student's device (OCR + green-dot check). AO: WELL 255,
+--                Thunder Ridge, College of Southern Idaho, the green dot, and a WELL 255 row date inside the trimester.
+--  check_note  = Grading Time's own look at the picture; reviewed_by = 'auto' when Grading Time approved/returned it,
+--                'teacher' when Mr. Dopp did. Image Maker: anything is fine. Poster: must look hand-made.
+-- Applied live as migration "proofs_checks": adds the 3 columns, pf_submit gets p_check jsonb default null
+-- (old 6-argument version dropped), pf_status also returns first/last, pf_teacher_list returns the new columns,
+-- pf_teacher_review sets reviewed_by = 'teacher'.
+alter table public.proofs add column if not exists precheck jsonb, add column if not exists check_note text, add column if not exists reviewed_by text;
