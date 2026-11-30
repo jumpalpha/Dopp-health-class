@@ -62,3 +62,9 @@ end $do$;
 --   after the "order by random()" shuffle line:   if p_ch = 12 then ids := array['dance12']; end if;
 insert into public.cw_bank (id, chapter, kind, h) values ('dance12', 0, 'recall', left(md5('true'), 12))
 on conflict (id) do update set chapter = excluded.chapter, kind = excluded.kind, h = excluded.h;
+
+-- 2026-11-30: Chapter 27 moved from Classwork Unit 9 to Unit 5 (Schoology "17 - Unit 5 (Ch 13, 14, 15, 16 & 27)").
+-- tools/build_classwork.js now has Unit 5 = [13,14,15,16,27], Unit 9 = [26,28]; classwork_data.js and
+-- classwork_terms.sql were rebuilt. Live cw_terms was updated in place (units 1-8 numbering unchanged; Unit 5 adds
+-- n 95-114 for Ch 27; Unit 9 Ch 28 renumbered 21-41) and verified identical to the rebuilt list.
+-- Unit 5 Classwork + Unit 5 Test now include Chapter 27.

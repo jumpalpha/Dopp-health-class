@@ -193,7 +193,7 @@
     const projKeys = new Set(((ev.bonus || {}).projects) || []);
     const learn = ev.learn || {};   // Classwork Learn best % per chapter
     const cwt = ev.cwtests || {}, chTest = cwt.ch || {}, unitTest = cwt.unit || {};   // site Chapter/Unit Test best % (2026-11-30)
-    const unitOf = c => { const r = REALMS.find(x => x.chapters.indexOf(c) >= 0); return r ? r.n : (c <= 18 ? 6 : c <= 22 ? 7 : c <= 25 ? 8 : 9); };
+    const unitOf = c => { const r = REALMS.find(x => x.chapters.indexOf(c) >= 0); return r ? r.n : (c === 27 ? 5 : c <= 18 ? 6 : c <= 22 ? 7 : c <= 25 ? 8 : 9); };   // Ch 27 is in Classwork Unit 5 (2026-11-30)
     const TESTED = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 27];   // chapters with a Schoology "Chapter N Test (doppsclass)"
     function chTestItem(c) {
       const b = chTest[c] != null ? chTest[c] : chTest[String(c)];
@@ -361,7 +361,7 @@
       let its = chapterItems(c, false);
       if (lightReq) {   // LIGHT TRACK: reading + Classwork Learn + Mastery (vocab games stay optional practice)
         const lb = Number(learn[c] != null ? learn[c] : learn[String(c)]) || 0;
-        const unitN = c <= 18 ? 6 : c <= 22 ? 7 : c <= 25 ? 8 : 9;
+        const unitN = c === 27 ? 5 : c <= 18 ? 6 : c <= 22 ? 7 : c <= 25 ? 8 : 9;   // Ch 27 is in Classwork Unit 5
         its = its.filter(i => !/^vocab:/.test(i.id));
         its.splice(1, 0, finish({ id: 'learn:ch' + c, kind: 'auto', label: 'Classwork: Learn the words (80%+)',
           status: lb >= 80 ? 'complete' : lb > 0 ? 'in_progress' : 'not_started',

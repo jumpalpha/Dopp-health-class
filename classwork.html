@@ -317,7 +317,7 @@ function hub(st, banner) {
   const by = {}; (st.units || []).forEach(w => { by[w.unit] = w; });
   app.innerHTML = banner + `<div class="card"><h2>Your Units</h2>
     <p class="muted">Each unit is split into chapters. In every chapter: <b>Learn</b> the words (80% to move on), <b>Practice</b>, take the <b>Chapter Test</b>, and write <b>3 short true stories</b> (fewer in a couple of short chapters). Then take the <b>Unit Test</b> and turn the unit in. Only Mr. Dopp reads your stories.</p>
-    <p class="muted" style="margin-top:8px">⚡ <b>Units 6–9 (Chapters 17–28) are a light track:</b> they're open from day one, in any order. For your Checklist you only need <b>Learn (80%)</b> in each chapter, plus reading and Mastery. Tests and stories there are optional practice.</p></div>
+    <p class="muted" style="margin-top:8px">📌 <b>Unit 5 includes Chapter 27 (First Aid)</b>, to match Schoology. ⚡ <b>Units 6–9 (Chapters 17–26 and 28) are a light track:</b> they're open from day one, in any order. For your Checklist you only need <b>Learn (80%)</b> in each chapter, plus reading and Mastery. Tests and stories there are optional practice.</p></div>
     <div class="units">` + UNITS.map(u => {
       const w = by[u.unit];
       let pills = '<span class="pill">Not started</span>';

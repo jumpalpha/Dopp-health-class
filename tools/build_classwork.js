@@ -19,12 +19,12 @@ const UNITS = [
   { unit: 2, title: 'Mental & Emotional Health', chapters: [3, 4, 5] },
   { unit: 3, title: 'Relationships', chapters: [6, 7, 8, 9] },
   { unit: 4, title: 'Nutrition, Weight & Exercise', chapters: [10, 11, 12] },
-  { unit: 5, title: 'Your Body', chapters: [13, 14, 15, 16] },
+  { unit: 5, title: 'Your Body', chapters: [13, 14, 15, 16, 27] },   // Ch 27 (First Aid) joined Unit 5 to match Schoology, 2026-11-30
   // Units 6–9 match Realms 6–9 (ready in case Classwork expands past chapter 16)
   { unit: 6, title: 'The Life Cycle', chapters: [17, 18] },
   { unit: 7, title: 'Medicines, Tobacco, Alcohol & Drugs', chapters: [19, 20, 21, 22] },
   { unit: 8, title: 'Diseases & Disorders', chapters: [23, 24, 25] },
-  { unit: 9, title: 'Safety, First Aid & Community', chapters: [26, 27, 28] }
+  { unit: 9, title: 'Safety & Community', chapters: [26, 28] }
 ];
 
 const EXTRAS = {
