@@ -54,3 +54,11 @@ begin
     execute d;
   end if;
 end $do$;
+
+-- 2026-11-30: Unit Tests = 40 questions (nr * 2, n * 2 when p_ch is null), and the Chapter 12 Test (Dance Day)
+-- is one fixed True/False question, id 'dance12' (cw_bank chapter 0 so it is never drawn at random; answer True).
+-- Both were applied as patches to the live cw_test_start:
+--   after "if p_ch is null then":                 nr := nr * 2; n := n * 2;
+--   after the "order by random()" shuffle line:   if p_ch = 12 then ids := array['dance12']; end if;
+insert into public.cw_bank (id, chapter, kind, h) values ('dance12', 0, 'recall', left(md5('true'), 12))
+on conflict (id) do update set chapter = excluded.chapter, kind = excluded.kind, h = excluded.h;
