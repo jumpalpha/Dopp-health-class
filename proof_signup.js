@@ -26,6 +26,13 @@
          ['Thunder Ridge High School', t => has(t, 'thunder', 'ridge')],
          ['College of Southern Idaho', t => has(t, 'southern', 'idaho')]],
   };
+  // CSI (Orion 2026-11-30): obvious signs of sign-up on the student's DualEnroll Status screen. Mr. Dopp only sees the
+  // teacher side, so these follow his description: course + term + "Registered", not stuck on a step.
+  const TERM_WORDS = { '2026-T2': [/trimester\s*(2|ii)\b/, 'Trimester 2'] };
+  const PENDING = ['parent consent', 'consent needed', 'high school approval', 'college processing', 'awaiting', 'needed'];
+  RULES.csi = [['WELL 255 Wellness Through Healthy Living', t => has(t, 'well', '255') || has(t, 'wellness', 'through')],
+    ['this trimester\u2019s term (' + ((TERM_WORDS[TRI] || [])[1] || 'this trimester') + ')', t => !TERM_WORDS[TRI] || TERM_WORDS[TRI][0].test(t)],
+    ['the word Registered (your registration is finished)', t => /\bregistered\b|\benrolled\b|\bcomplete\b/.test(t)]];
   const NEEDS_DATE = { ao: 'a submitted date in this trimester' }, NEEDS_GREEN = { ao: 'the green dot' };
   const FIX = {
     'WELL 255 Wellness Through Healthy Living': 'The course name WELL 255 Wellness Through Healthy Living must show in the row.',
@@ -33,7 +40,13 @@
     'College of Southern Idaho': 'The provider College of Southern Idaho must show in the same row.',
     'the green dot': 'The green dot must show at the end of the WELL 255 row. No green dot means your request isn’t approved yet. See Mr. Dopp or the counselor.',
   };
-  const fixFor = m => FIX[m] || (/^a submitted date/.test(m)
+  Object.assign(FIX, {
+    'WELL 255 Wellness Through Healthy Living': 'The course WELL 255 Wellness Through Healthy Living must show on your screenshot.',
+    'the word Registered (your registration is finished)': 'Your screenshot must show that you are Registered. Open the Status tab in DualEnroll and screenshot your WELL 255 row once it says Registered.',
+  });
+  const fixFor = m => /^pending step: /.test(m) ? 'Your registration isn\u2019t finished yet. DualEnroll shows \u201c' + esc(m.slice(14)) + '\u201d, so someone still has to do a step (you, a parent, the school or CSI). Wait until it says Registered, then take a new screenshot.'
+    : /^this trimester/.test(m) ? 'The term must be this trimester (' + esc(((TERM_WORDS[TRI] || [])[1]) || 'this trimester') + '). If your screenshot shows a different term, you signed up for the wrong one. See Mr. Dopp.'
+    : FIX[m] || (/^a submitted date/.test(m)
     ? 'The WELL 255 row must have a submitted date from this trimester (Nov 23 – Mar 4).' + (/shows/.test(m) ? ' Yours ' + esc(m.replace(/^.*\(WELL 255 /, '').replace(/\)$/, '')) + ', which is from an earlier trimester. Make a new WELL 255 funding request, then take the screenshot again.' : ' Make sure the Submitted Date column shows in your screenshot.')
     : esc(m));
 
@@ -88,6 +101,7 @@
         .map(x => ({ t: String(x.text || '').toLowerCase(), y: (x.bbox.y0 + x.bbox.y1) / 2 / f, x: x.bbox.x0 / f }));
       const text = (r.data.text || '').toLowerCase().replace(/\s+/g, ' ');
       RULES[k].forEach(([label, test]) => (test(text) ? out.found : out.missing).push(label));
+      if (k === 'csi' && !/\bregistered\b/.test(text)) { const p = PENDING.find(w => text.includes(w)); if (p) out.missing.push('pending step: ' + p); }
       if (NEEDS_DATE[k]) {
         const [a, b] = TERM_DATES[TRI] || ['0000', '9999'];
         const iso = t => { const m = t.match(/^(\d{1,2})\/(\d{1,2})\/(20\d\d)$/); return m ? `${m[3]}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}` : null; };

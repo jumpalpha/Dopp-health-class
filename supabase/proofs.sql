@@ -152,3 +152,6 @@ alter table public.proofs add column if not exists precheck jsonb, add column if
 -- 2026-11-30 (later): status 'exempt' + pf_exempt(p_teacher_pass, p_student_id, p_trimester, p_items text[]).
 -- Mr. Dopp types the dashboard password on the student's Quest page (Start Here → "Mr. Dopp only: exempt this
 -- student"). CSI/AO proofs are turned in only in the Start Here section on quest.html (proof_signup.js).
+-- 2026-11-30 (later): CSI also needs a passing on-device check (pf_submit: p_item in ('ao', 'csi')). CSI check
+-- (proof_signup.js): WELL 255, this trimester's term ("Trimester 2"), "Registered", and no pending step such as
+-- "Parent Consent Needed". Tested on mock DualEnroll Status screens; Grading Time also cross-checks CSI's list.
