@@ -520,7 +520,7 @@ const SUPABASE_KEY = 'sb_publishable_zClDCZZQEfC9DILpesPiHg_IcyRqW-c';
 const TRI = (window.TERM && TERM.id) || '2026-T1';
 // 2026-11-30 (Orion): from T2 on, submitting here IS turning it in. No Schoology screenshot upload. T1 wording unchanged.
 const SITE_DONE = TRI !== '2026-T1';
-document.addEventListener('DOMContentLoaded', () => { if (SITE_DONE) { const a = document.getElementById('t2done'), b = document.getElementById('t1shot'); if (a) a.hidden = false; if (b) b.hidden = true; } });
+(function siteDone() { if (document.readyState === 'loading') return document.addEventListener('DOMContentLoaded', siteDone); if (SITE_DONE) { const a = document.getElementById('t2done'), b = document.getElementById('t1shot'); if (a) a.hidden = false; if (b) b.hidden = true; } })();
 const MIT_URL = 'https://livingwage.mit.edu/';
 const STEPS = ['Interest', 'Career', 'Predict', 'Research', 'Compare', 'Afford', 'Reflect', 'Submit', 'Certificate'];
 const $ = id => document.getElementById(id);
