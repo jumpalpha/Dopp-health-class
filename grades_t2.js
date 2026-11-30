@@ -4,7 +4,7 @@
 //   cw:N  Unit N Classwork (turned in) -> final % x points     ch:N  Chapter N Test best % x points
 //   ut:N  Unit N Test best % x points                          fe    Final Exam best % x points
 //   cl    Checklist % x points (3 x %)                         none  the student types their Schoology score
-//   pf:K  approved proof (proof.html) % x points               gc    Goal Writing (turned in) coach estimate %    tt    25 Things score (list 35 + notes 15) % x points    wc    Weight Control certificate turned in: 100%, stamped half points 50%
+//   pf:K  approved proof (proof.html) % x points               fc    Family Chart (turned in) estimate %    gc    Goal Writing (turned in) coach estimate %    tt    25 Things score (list 35 + notes 15) % x points    wc    Weight Control certificate turned in: 100%, stamped half points 50%
 window.GRADES_T2 = {
   term: '2026-T2',
   updated: '2026-11-30 (dates moved: 1-week start period)',
@@ -30,7 +30,7 @@ window.GRADES_T2 = {
     { n: 'Chapter 9 Test (doppsclass)', cat: 'Tests', pts: 100, due: '2027-01-27', src: 'ch:9' },
     { n: '11 - Unit 3 (Chapters 6,7,8,9) - Classwork', cat: 'Classwork', pts: 200, due: '2027-01-27', src: 'cw:3' },
     { n: 'Unit 3 Test (doppsclass)', cat: 'Tests', pts: 200, due: '2027-01-27', src: 'ut:3' },
-    { n: '18 - Family Relationship Chart - Unit 3', cat: 'Projects', pts: 100, due: '2027-01-27' },
+    { n: '18 - Family Relationship Chart - Unit 3', cat: 'Projects', pts: 100, due: '2027-01-27', src: 'fc' },
     { n: '19 Four Generations - Family Searching', cat: 'Projects', pts: 100, due: '2027-01-27' },
     { n: 'Chapter 10 Test (doppsclass)', cat: 'Tests', pts: 100, due: '2027-02-01', src: 'ch:10' },
     { n: 'Chapter 11 Test (doppsclass)', cat: 'Tests', pts: 100, due: '2027-02-04', src: 'ch:11' },

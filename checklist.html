@@ -79,6 +79,9 @@ nav { position:sticky; top:0; z-index:10; display:flex; align-items:center; just
   <a class="msg" id="gc-card" href="goal_coach.html" style="display:none;margin-top:14px;text-decoration:none;color:inherit;border:2px solid #b38600">
     <b style="font-size:17px">🎯 Goal Writing Coach</b> · 100 points<br>1 Main Goal, 3 Supporting Goals, 9 Action Goals, all S.M.A.R.T.<br>
     <span id="gc-state" style="font-weight:800">Not started</span></a>
+  <a class="msg" id="fc-card" href="family_chart.html" style="display:none;margin-top:14px;text-decoration:none;color:inherit;border:2px solid #b38600">
+    <b style="font-size:17px">🌳 Family Chart Builder</b> · 100 points<br>Roots &amp; Branches: map your family from you up to your grandparents, with a key<br>
+    <span id="fc-state" style="font-weight:800">Not started</span></a>
   <a class="msg" href="grade_calculator.html" style="display:block;margin-top:14px;text-decoration:none;color:inherit">
     <b style="font-size:17px">📊 My Grade</b><br>Your grade so far, what's due next, and what-if scores</a>
   <a class="msg" href="proof.html" style="display:block;margin-top:14px;text-decoration:none;color:inherit">
@@ -97,6 +100,13 @@ nav { position:sticky; top:0; z-index:10; display:flex; align-items:center; just
       const el = document.getElementById('fe-state'); if (!el || !data || !data.open) return;
       el.textContent = data.in_progress ? 'Try in progress · tap to resume' : data.tries ? 'Best ' + data.best + '% · ' + data.tries + ' of ' + data.max + ' tries used'
         : data.live ? '🔓 Unlocked · tap to start' : 'Test mode (TEST class only)';
+    });
+    db.rpc('fc_get', { p_student_id: sid, p_pin_hash: pin, p_trimester: TRI }).then(({ data }) => {   // Family Chart card (T2 on)
+      if (!data || !data.due) return;
+      const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Denver' }), e = data.est || {};
+      document.getElementById('fc-card').style.display = 'block';
+      document.getElementById('fc-state').textContent = (!data.test && today < data.opens ? '🔒 Opens ' + new Date(data.opens + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+        : data.status === 'submitted' ? '✅ Turned in' : e.people ? 'Working · estimate ' + e.score + '/100' : 'Not started') + ' · due ' + new Date(data.due + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     });
     db.rpc('gc_get', { p_student_id: sid, p_pin_hash: pin, p_trimester: TRI }).then(({ data }) => {   // Goal Writing card (T2 on)
       if (!data || !data.due) return;
