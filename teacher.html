@@ -313,6 +313,7 @@ input, select, textarea { color: var(--text); }
     <button class="sb-btn" onclick="showPage('checklist',this)"><span class="sb-btn-icon">✅</span>Student Checklist Draft</button>
     <button class="sb-btn" onclick="showPage('finance',this)"><span class="sb-btn-icon">💰</span>Cost of Your Future</button>
     <button class="sb-btn" onclick="showPage('classwork',this)"><span class="sb-btn-icon">📝</span>Unit Classwork</button>
+    <button class="sb-btn" onclick="showPage('finalexam',this)"><span class="sb-btn-icon">🏁</span>Final Exam</button>
   </div>
 
   <hr class="sb-divider">
@@ -553,6 +554,15 @@ input, select, textarea { color: var(--text); }
       <div class="page-sub">Replaces the Schoology Unit Classwork spreadsheets: mastery check, 3 stories, and the score that goes to Schoology.</div>
     </div>
     <div id="cwt-root"></div>
+  </div>
+
+  <!-- ── FINAL EXAM (final_exam.html): 100 questions, 3 tries, best counts ── -->
+  <div class="page" id="page-finalexam">
+    <div class="page-hdr">
+      <div class="page-title">Final Exam</div>
+      <div class="page-sub">The 100-question Final Exam on doppsclass.com. 3 tries, best score counts. Grading Time posts the best score to Schoology "Final Exam (doppsclass)".</div>
+    </div>
+    <div id="fet-root"></div>
   </div>
 
   <!-- ── FINANCIAL HEALTH: The Cost of Your Future (finance.html) — review + scoring ── -->
@@ -1532,6 +1542,7 @@ function renderPage(id) {
   else if(id==='exitsurvey' && window.renderExitSurveyTeacher) renderExitSurveyTeacher();
   else if(id==='finance' && window.renderFinanceTeacher) renderFinanceTeacher();
   else if(id==='classwork' && window.renderClassworkTeacher) renderClassworkTeacher();
+  else if(id==='finalexam' && window.renderFinalExamTeacher) renderFinalExamTeacher();
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -2163,5 +2174,6 @@ renderOverview();
 <script src="finance_teacher.js"></script>
 <script src="classwork_data.js"></script>
 <script src="classwork_teacher.js"></script>
+<script src="final_exam_teacher.js"></script>
 </body>
 </html>

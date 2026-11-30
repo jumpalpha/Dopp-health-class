@@ -1,0 +1,54 @@
+-- STATUS: APPLIED 2026-11-30 (Claude, via Supabase).
+-- Classwork v7 (run after classwork_v6.sql). Safe to re-run.
+-- Closes the "peek and restart" hole on Chapter and Unit Tests:
+--  * An open (started, not turned in) test is RESUMED with the same questions instead of re-rolled.
+--  * Starting a test now starts the 15-minute retake wait too (before, only turning it in did).
+-- Rollback: re-run the cw_test_start function from supabase/classwork_v4.sql.
+create or replace function public.cw_test_start(p_student_id uuid, p_pin_hash text, p_trimester text, p_unit int, p_ch int)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare r public.cw_work; chs int[]; ids text[]; nr int := public._cw_rule('reason_n'); n int := public._cw_rule('quiz_n');
+        kind text := case when p_ch is null then 'unit' else 'ch' end; wk text := coalesce('T' || p_ch, 'U');
+begin
+  if not public._cw_ok(p_student_id, p_pin_hash, p_trimester) then raise exception 'Classwork is not open yet'; end if;
+  r := public._cw_row(p_student_id, p_trimester, p_unit);
+  if p_ch is null then
+    if r.status <> 'submitted' and (not public._cw_all_learned(p_unit, r.learn_best) or public._cw_avg2(p_unit, r.ch_stories) is null) then
+      raise exception 'Finish Learn and the stories in every chapter first';
+    end if;
+    chs := public._cw_chapters(p_unit);
+  else
+    if not public._cw_ch_open(p_unit, r.learn_best, p_ch) or not public._cw_learn_ok(p_unit, r.learn_best, p_ch) then
+      raise exception 'Pass Learn (80%%) for this chapter first'; end if;
+    chs := array[p_ch];
+  end if;
+  -- same test already open: give the same questions back (no re-roll)
+  if r.test_key is not null and r.test_key->>'kind' = kind and (r.test_key->'ch') is not distinct from to_jsonb(p_ch) then
+    return jsonb_build_object('kind', kind, 'chapter', p_ch, 'ids', r.test_key->'ids', 'resumed', true);
+  end if;
+  if public._cw_wait(r.last_try, wk) > 0 then
+    raise exception '%', format('You can retake this test in %s min. Review your missed questions while you wait.', ceil(public._cw_wait(r.last_try, wk) / 60.0));
+  end if;
+  select array_agg(id) into ids from (
+    (select id from public.cw_bank where chapter = any(chs) and kind = 'reason' order by random() limit nr)) a;
+  ids := coalesce(ids, '{}');
+  ids := ids || array(select id from public.cw_bank where chapter = any(chs) and kind = 'recall' and id <> all(ids)
+                       order by random() limit n - coalesce(array_length(ids, 1), 0));
+  select array_agg(x order by random()) into ids from unnest(ids) x;
+  update public.cw_work set test_key = jsonb_build_object('kind', kind, 'ch', p_ch, 'ids', to_jsonb(ids), 'started_at', now()),
+         last_try = last_try || jsonb_build_object(wk, now()),
+         updated_at = now()
+   where student_id = p_student_id and trimester = p_trimester and unit = p_unit;
+  return jsonb_build_object('kind', kind, 'chapter', p_ch, 'ids', to_jsonb(ids));
+end $$;
+revoke all on function public.cw_test_start(uuid, text, text, int, int) from public;
+grant execute on function public.cw_test_start(uuid, text, text, int, int) to anon, authenticated;
+
+-- _cw_view also reports which chapter's test is open ('test_ch'), so the page can offer "Resume".
+do $do$
+declare d text := pg_get_functiondef('public._cw_view(public.cw_work)'::regprocedure);
+begin
+  if position('''test_ch''' in d) = 0 then
+    d := replace(d, '''test_open'', r.test_key ->> ''kind'')', '''test_open'', r.test_key ->> ''kind'', ''test_ch'', r.test_key -> ''ch'')');
+    execute d;
+  end if;
+end $do$;

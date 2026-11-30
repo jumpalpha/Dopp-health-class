@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="local-guard.js"></script>
+<meta charset="UTF-8">
+<script src="dark_mode.js"></script>
+<script src="term.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="app/site-32.png">
+<title>Final Exam — Dopp Health Class</title>
+<meta name="description" content="WELL 255 Final Exam: 100 questions, 3 tries, best score counts.">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --indigo:#140c2e; --indigo-2:#231650; --gold:#FFD700; --gold-deep:#8a6400;
+  --parch:#fbf5e6; --card:#fffdf7; --ink:#1C1A2E; --dim:#4f4a63; --line:rgba(28,26,46,.16);
+  --good:#0f7a4f; --good-bg:#e3f6ec; --bad:#b0243a; --bad-bg:#fde8eb; --mid:#8a5a00; --mid-bg:#fff2d6;
+  --sky:#2463c9; --sky-bg:#e6f0ff; --radius:14px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Nunito',system-ui,sans-serif;font-size:16px;line-height:1.55;color:var(--ink);background:var(--parch)}
+a{color:#3b2a8f}
+:focus-visible{outline:3px solid #5b8cff;outline-offset:2px;border-radius:6px}
+[hidden]{display:none!important}
+nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 24px;background:rgba(210,196,168,.98);border-bottom:1px solid var(--line)}
+.nav-logo{font-family:'Cinzel',serif;font-weight:700;color:#7a5c00;text-decoration:none;white-space:nowrap}
+.nav-logo span{color:var(--dim);font-weight:600}
+.nav-links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.nav-link{padding:6px 12px;border-radius:8px;font-weight:800;font-size:14px;color:var(--dim);text-decoration:none;white-space:nowrap}
+.hero{background:linear-gradient(160deg,var(--indigo),var(--indigo-2));color:#fff;padding:30px 20px 64px;text-align:center;position:relative}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:40px;background:var(--parch);clip-path:polygon(0 100%,100% 100%,100% 30%,50% 100%,0 30%)}
+.kicker{font-family:'Cinzel',serif;letter-spacing:3px;font-size:12px;color:var(--gold);text-transform:uppercase}
+.hero h1{font-family:'Cinzel',serif;font-weight:900;font-size:clamp(26px,5vw,42px);margin:8px 0 6px;color:var(--gold);text-shadow:0 2px 0 #000}
+.hero p{margin:0 auto;max-width:620px;color:#e7e2ff}
+.who{margin-top:10px;font-size:14px;color:#cfc8f5}
+main{max-width:920px;margin:-30px auto 60px;padding:0 16px;position:relative;z-index:2}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:0 6px 20px rgba(20,12,46,.08);margin-bottom:16px}
+.card h2{font-family:'Cinzel',serif;margin:0 0 6px;font-size:22px}
+.card h3{margin:0 0 6px}
+.muted{color:var(--dim);font-size:14px}
+.banner{border-radius:12px;padding:12px 14px;font-weight:700;margin-bottom:14px}
+.b-test{background:#fff4c2;border:2px dashed #b38600;color:#5a4300}
+.b-info{background:var(--sky-bg);border:1px solid var(--sky);color:#123a7a}
+.b-good{background:var(--good-bg);border:1px solid var(--good);color:#064a2f}
+.b-bad{background:var(--bad-bg);border:1px solid var(--bad);color:#6d1020}
+.b-mid{background:var(--mid-bg);border:1px solid #c58a00;color:#5a3a00}
+.btn{font:inherit;font-weight:900;font-size:15px;border-radius:12px;padding:10px 18px;border:2px solid transparent;cursor:pointer;text-decoration:none;display:inline-block}
+.btn-gold{background:var(--gold);color:var(--indigo);border-color:var(--gold-deep)}
+.btn-ink{background:var(--indigo);color:#fff}
+.btn-ghost{background:transparent;border-color:var(--line);color:var(--ink)}
+.btn-sm{font-size:13px;padding:6px 12px;border-radius:9px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+/* hub */
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.unit{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:0 4px 14px rgba(20,12,46,.07)}
+.unit:hover{border-color:#b38600}
+.unit b{font-family:'Cinzel',serif;font-size:18px;display:block}
+.pill{display:inline-block;font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;background:rgba(28,26,46,.07);margin:6px 4px 0 0}
+.pill.ok{background:var(--good-bg);color:var(--good)}.pill.go{background:var(--mid-bg);color:var(--mid)}
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+.step{font:inherit;font-weight:800;font-size:14px;padding:10px 6px;border-radius:10px;border:2px solid var(--line);background:var(--card);cursor:pointer;color:var(--ink)}
+.step.on{background:var(--indigo);color:var(--gold);border-color:var(--indigo)}
+.step.done::before{content:"✓ ";color:var(--good)}
+.step.on.done::before{color:var(--gold)}
+.step[disabled]{opacity:.45;cursor:not-allowed}
+.step[disabled]::before{content:"🔒 "}
+@media(max-width:560px){.steps{grid-template-columns:repeat(2,1fr)}}
+/* vocab */
+.words{display:grid;grid-template-columns:1fr;gap:6px;margin-top:10px}
+.w{padding:8px 12px;border-radius:10px;background:rgba(28,26,46,.035)}
+.w b{color:#123a7a}.w .x{font-size:11px;font-weight:800;background:#ffe9a6;color:#6a4b00;border-radius:5px;padding:0 5px;margin-left:6px}
+.chap{font-weight:900;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);margin:14px 0 2px}
+.flash{min-height:180px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:22px;font-weight:800;padding:24px;border-radius:16px;border:2px solid var(--indigo);background:#fff;cursor:pointer;user-select:none;margin:10px 0}
+.flash.back{font-size:17px;font-weight:600;background:var(--sky-bg)}
+.match{display:grid;grid-template-columns:1fr 1.6fr;gap:8px;margin-top:10px}
+.mi{font:inherit;text-align:left;padding:10px;border-radius:10px;border:2px solid var(--line);background:#fff;cursor:pointer;font-size:14px;color:var(--ink)}
+.mi.sel{border-color:var(--sky);background:var(--sky-bg)}.mi.ok{border-color:var(--good);background:var(--good-bg);opacity:.6;cursor:default}.mi.no{border-color:var(--bad);background:var(--bad-bg)}
+/* quiz */
+.q{padding:12px 0;border-top:1px solid var(--line)}
+.q p{margin:0 0 8px;font-weight:700}
+.opt{display:block;padding:8px 10px;border-radius:9px;border:1px solid var(--line);margin:5px 0;cursor:pointer;background:#fff}
+.opt input{margin-right:8px}
+.opt.right{border-color:var(--good);background:var(--good-bg)}.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+/* stories */
+.story{border:2px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px;background:#fff}
+.story.saved{border-color:var(--good)}
+.story h3 small{font-weight:700;color:var(--dim);font-size:13px;margin-left:6px}
+select,textarea,input[type=text]{font:inherit;font-size:15px;padding:8px 10px;border-radius:9px;border:1px solid #9a94ad;background:#fff;color:var(--ink);max-width:100%}
+select{min-width:200px}
+textarea{width:100%;min-height:130px;resize:vertical}
+.meter{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0;font-size:13px}
+.meter div{padding:6px 8px;border-radius:8px;background:rgba(28,26,46,.05);font-weight:700}
+.meter div.full{background:var(--good-bg);color:var(--good)}
+.hl{background:#fff1a8;border-radius:3px;padding:0 2px;font-weight:800}
+.preview{font-size:14px;color:var(--dim);margin-top:6px}
+.swapbox{margin-top:8px;padding:10px;border-radius:10px;background:var(--mid-bg);font-size:14px}
+/* certificate */
+.cert{text-align:center;border:6px double #b38600;border-radius:18px;padding:26px 18px;background:linear-gradient(#fffdf2,#fff6d8)}
+.cert h2{font-size:28px;color:#6a4b00}
+.big{font-size:44px;font-weight:900;font-family:'Cinzel',serif;color:var(--indigo)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.grid3 div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;font-weight:800}
+.grid3 small{display:block;color:var(--dim);font-weight:700}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--indigo);color:#fff;padding:10px 16px;border-radius:12px;font-weight:800;z-index:99;max-width:90vw}
+.prog{position:sticky;top:58px;z-index:10;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:12px;font-weight:800;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.bar{flex:1;height:10px;background:rgba(28,26,46,.08);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
+.q.blank p::after{content:"  (not answered)";color:var(--bad);font-weight:700;font-size:13px}
+</style>
+<!-- PWA --><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="app/site-180.png"><meta name="apple-mobile-web-app-title" content="Doppsclass"><meta name="theme-color" content="#140c2e"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><script src="pwa.js" defer></script><!-- /PWA -->
+</head>
+<body>
+
+<nav aria-label="Site">
+  <a class="nav-logo" href="index.html">⚔ <span>Legend of</span> Wellness</a>
+  <div class="nav-links">
+    <a class="nav-link" href="index.html">Home</a>
+    <a class="nav-link" href="chapters.html">Chapters</a>
+    <a class="nav-link" href="classwork.html">📝 Classwork</a>
+    <a class="nav-link" href="quest.html">⚔ Quest</a>
+    <a class="nav-link" href="checklist.html" style="background:#FFD700;color:#1A1030;font-weight:900;border-radius:999px">📋 Checklist</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="kicker">WELL 255 · The Final Tower</div>
+  <h1>Final Exam</h1>
+  <p>100 questions from the whole course. 3 tries. Your best score counts.</p>
+  <div class="who" id="who" aria-live="polite"></div>
+</header>
+
+<main id="app"><div class="card">Loading…</div></main>
+<div id="toast" hidden role="status"></div>
+
+<script src="vendor/supabase.js"></script>
+<script>
+(function () {
+'use strict';
+// Final Exam (doppsclass). Graded in the database (supabase/final_exam.sql); this page never has the answer key.
+const SUPABASE_URL = 'https://gmeyamrlqfrabtslsweu.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_zClDCZZQEfC9DILpesPiHg_IcyRqW-c';
+const TRI = (window.TERM && TERM.id) || '2026-T1';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const app = $('app');
+function session() {
+  try { const sid = localStorage.getItem('qSID_' + TRI), pin = sessionStorage.getItem('qPIN_' + TRI); return sid && pin ? { sid, pin } : null; }
+  catch (e) { return null; }
+}
+const S = session();
+const db = S && window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+async function rpc(name, args) {
+  const { data, error } = await db.rpc(name, Object.assign({ p_student_id: S.sid, p_pin_hash: S.pin, p_trimester: TRI }, args || {}));
+  if (error) throw new Error(error.message || 'Something went wrong');
+  return data;
+}
+function toast(m) { const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 3500); }
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const AK = () => 'fe_ans_' + S.sid + '_' + TRI;
+const loadAns = () => { try { return JSON.parse(localStorage.getItem(AK()) || '{}'); } catch (e) { return {}; } };
+const saveAns = a => { try { localStorage.setItem(AK(), JSON.stringify(a)); } catch (e) {} };
+const clearAns = () => { try { localStorage.removeItem(AK()); } catch (e) {} };
+
+let ST = null, EX = null, RES = null;
+
+async function load() {
+  if (!S || !db) { app.innerHTML = '<div class="card"><h2>Sign in first</h2><p>Open the <a href="quest.html">Quest page</a> and sign in with your PIN, then come back here.</p></div>'; return; }
+  try { ST = await rpc('fe_status'); } catch (e) { app.innerHTML = '<div class="card"><h2>Sign in again</h2><p>' + esc(e.message) + ' <a href="quest.html">Go to the Quest page</a>.</p></div>'; return; }
+  draw();
+}
+
+function draw() {
+  if (EX) return drawExam();
+  if (!ST.open) { app.innerHTML = '<div class="card"><h2>Not open yet</h2><p>Mr. Dopp will open the Final Exam near the end of the trimester. Keep working on your Checklist and Classwork until then.</p></div>'; return; }
+  const left = ST.max - ST.tries;
+  const scores = (ST.scores || []).map((s, i) => `<div><small>Try ${i + 1}</small>${s.score}%</div>`).join('');
+  let h = `<div class="card">${ST.live ? '' : '<div class="banner b-test">Test mode: only class TEST can see this until Mr. Dopp turns it on.</div>'}
+    <h2>Final Exam</h2>
+    <ul>
+      <li><b>100 questions</b> from all of the course. Take your time and read every choice.</li>
+      <li><b>3 tries.</b> Your <b>best</b> score is the one that counts.</li>
+      <li>If you leave or lose your connection, your try stays open. Come back and press <b>Resume</b>. Your answers are saved on this device.</li>
+      <li>The right answers to missed questions show only after your last try.</li>
+    </ul>
+    ${ST.tries ? `<div class="grid3">${scores}</div><p>Best score: <b>${ST.best}%</b></p>` : ''}
+    <div class="row">${ST.in_progress ? '<button class="btn btn-gold" id="go">Resume my try</button>'
+      : left > 0 ? `<button class="btn btn-gold" id="go">${ST.tries ? 'Start try ' + (ST.tries + 1) + ' of ' + ST.max : 'Start the Final Exam'}</button>`
+      : '<div class="banner b-good" style="margin:0">You have used all 3 tries. Your best score, <b>' + ST.best + '%</b>, is the one that counts.</div>'}</div></div>`;
+  if (RES) h = resultCard() + h;
+  app.innerHTML = h;
+  if ($('go')) $('go').onclick = start;
+}
+
+function resultCard() {
+  const r = RES, m = r.misses || [];
+  return `<div class="card"><h2>Try ${r.tries} of ${r.max}: ${r.score}%</h2>
+    <div class="banner ${r.score >= 70 ? 'b-good' : 'b-mid'}">${r.right} of ${r.total} right. Best so far: <b>${r.best}%</b>.</div>
+    ${m.length ? '<h3>Questions you missed</h3>' + (r.reveal ? '' : '<p class="muted">The right answers show after your last try. Go back to the chapters and look these up before you try again.</p>') +
+      m.map(x => `<div class="q"><p>${esc(x.q)}</p>${x.picked ? `<div class="opt wrong">Your answer: ${esc(x.picked)}</div>` : '<div class="opt wrong">No answer</div>'}${x.correct ? `<div class="opt right">Correct: ${esc(x.correct)}</div>` : ''}</div>`).join('') : '<p>Perfect score! 🏆</p>'}</div>`;
+}
+
+async function start() {
+  $('go').disabled = true;
+  try {
+    const r = await rpc('fe_start');
+    const saved = loadAns();
+    EX = { tryN: r.try, max: r.max, qs: r.questions.map(q => ({ n: q.n, q: q.q, c: q.c, opts: q.c.length === 2 ? q.c.slice() : shuffle(q.c) })), ans: {} };
+    EX.qs.forEach(q => { if (saved[q.n] != null && q.c.includes(saved[q.n])) EX.ans[q.n] = saved[q.n]; });
+    RES = null; drawExam(); window.scrollTo(0, 0);
+  } catch (e) { toast(e.message); $('go').disabled = false; }
+}
+
+function drawExam() {
+  const done = () => EX.qs.filter(q => EX.ans[q.n] != null).length;
+  app.innerHTML = `<div class="prog"><span id="pc">${done()} / ${EX.qs.length} answered</span><span class="bar"><i id="pb" style="width:${100 * done() / EX.qs.length}%"></i></span><span>Try ${EX.tryN} of ${EX.max}</span></div>
+    <div class="card">` + EX.qs.map((q, i) => `<div class="q" id="q${q.n}"><p>${i + 1}. ${esc(q.q)}</p>` + q.opts.map((o, j) =>
+      `<label class="opt"><input type="radio" name="n${q.n}" value="${j}" ${EX.ans[q.n] === o ? 'checked' : ''}>${esc(o)}</label>`).join('') + '</div>').join('') +
+    `<div class="row" style="margin-top:14px"><button class="btn btn-gold" id="send">Turn in try ${EX.tryN}</button><span class="muted">Your answers are saved on this device as you go.</span></div></div>`;
+  app.querySelectorAll('input[type=radio]').forEach(r => r.onchange = () => {
+    const n = +r.name.slice(1), q = EX.qs.find(x => x.n === n); EX.ans[n] = q.opts[+r.value]; saveAns(EX.ans);
+    $('q' + n).classList.remove('blank'); const d = done(); $('pc').textContent = d + ' / ' + EX.qs.length + ' answered'; $('pb').style.width = (100 * d / EX.qs.length) + '%';
+  });
+  $('send').onclick = async () => {
+    const blank = EX.qs.filter(q => EX.ans[q.n] == null);
+    if (blank.length) { blank.forEach(q => $('q' + q.n).classList.add('blank'));
+      if (!confirm(blank.length + ' question(s) are not answered and will count as wrong. Turn in anyway?')) { $('q' + blank[0].n).scrollIntoView({ block: 'center' }); return; } }
+    if (!blank.length && !confirm('Turn in try ' + EX.tryN + ' of ' + EX.max + '?')) return;
+    $('send').disabled = true;
+    try {
+      RES = await rpc('fe_submit', { p_answers: EX.ans });
+      clearAns(); EX = null; ST = await rpc('fe_status'); draw(); window.scrollTo(0, 0);
+    } catch (e) { toast(e.message); $('send').disabled = false; }
+  };
+}
+
+try { const r = JSON.parse(localStorage.getItem('dopp_remember') || 'null'); $('who').textContent = S && r && r.name ? 'Signed in as ' + r.name : ''; } catch (e) {}
+load();
+})();
+</script>
+</body>
+</html>

@@ -260,6 +260,12 @@ const allStories = () => U.chapters.every(c => storiesDone(c) >= need(c));
 let clockSkew = 0;
 const waitLeft = k => { if (!W || !W.last_try || !W.last_try[k]) return 0; if (W.now) clockSkew = Date.parse(W.now) - Date.now();
   return Math.max(0, Math.ceil((Date.parse(W.last_try[k]) + (W.cooldown || 900) * 1000 - (Date.now() + clockSkew)) / 1000)); };
+// an open (started, not turned in) test comes back with the same questions; answers are kept on this device
+const testIsOpen = o => !!(W && W.test_open && (o.ch == null ? W.test_open === 'unit' : W.test_open === 'ch' && Number(W.test_ch) === o.ch));
+const ansKey = ids => 'cw_ans_' + (S && S.sid) + '_' + ids.join('').slice(0, 60);
+const loadAns = ids => { try { return JSON.parse(localStorage.getItem(ansKey(ids)) || 'null'); } catch (e) { return null; } };
+const saveAns = (ids, a) => { try { localStorage.setItem(ansKey(ids), JSON.stringify(a)); } catch (e) {} };
+const clearAns = ids => { try { localStorage.removeItem(ansKey(ids)); } catch (e) {} };
 const mmss = t => Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
 setInterval(() => document.querySelectorAll('[data-wait]').forEach(b => {
   const t = waitLeft(b.dataset.wait);
@@ -456,20 +462,21 @@ function renderTest(el, opts) {
     el.innerHTML = `<div class="card"><h2>${opts.title}</h2><p>${opts.intro}</p>
       ${res ? `<div class="banner ${res.passed ? 'b-good' : 'b-mid'}">Last try: <b>${res.score}%</b> (${res.right}/${res.total}).</div>` : ''}
       <p>Best: <b>${opts.best}%</b> · Tries: ${opts.tries}</p>
-      <div class="row"><button class="btn btn-gold" id="tgo" data-wait="${opts.wk}" data-label="${opts.tries ? 'Take it again' : 'Start'}" ${waitLeft(opts.wk) ? 'disabled' : ''}>${waitLeft(opts.wk) ? 'Retake in ' + mmss(waitLeft(opts.wk)) : opts.tries ? 'Take it again' : 'Start'}</button>${opts.after || ''}</div>
+      <div class="row">${testIsOpen(opts) ? '<button class="btn btn-gold" id="tgo">Resume test</button>' : `<button class="btn btn-gold" id="tgo" data-wait="${opts.wk}" data-label="${opts.tries ? 'Take it again' : 'Start'}" ${waitLeft(opts.wk) ? 'disabled' : ''}>${waitLeft(opts.wk) ? 'Retake in ' + mmss(waitLeft(opts.wk)) : opts.tries ? 'Take it again' : 'Start'}</button>`}${opts.after || ''}</div>
       ${res && res.review.length ? '<h3 style="margin-top:16px">Questions you missed</h3>' + (res.reveal ? '' : '<p class="muted">Right answers show after you score 80% or after 3 tries. Think-it-through questions never show the answer: go back to the chapter and work it out.</p>') + res.review.map(q => {
         const think = (res.no_answer || []).includes(q[0]);
         return `<div class="q"><p>${esc(q[3])}</p>
         ${q.picked ? `<div class="opt wrong">Your answer: ${esc(q.picked)}</div>` : '<div class="opt wrong">No answer</div>'}
         ${think ? '<p class="muted" style="font-weight:600;margin-top:6px">Think-it-through question: review the chapter and try it again.</p>'
-          : (q.correct ? `<div class="opt right">Correct: ${esc(q.correct)}</div>` : '') + (q[5] ? `<p class="muted" style="font-weight:600;margin-top:6px">${esc(q[5])}</p>` : '')}</div>`; }).join('') : ''}</div>`;
+          : (q.correct ? `<div class="opt right">Correct: ${esc(q.correct)}</div>` : '') + (res.reveal && q[5] ? `<p class="muted" style="font-weight:600;margin-top:6px">${esc(q[5])}</p>` : '')}</div>`; }).join('') : ''}</div>`;
     $('tgo').onclick = async () => {
       $('tgo').disabled = true;
       try {
         const r = await rpc('cw_test_start', { p_unit: U.unit, p_ch: opts.ch });
         const qs = r.ids.map(id => BANK[id]).filter(Boolean);
         if (qs.length !== r.ids.length) throw new Error('Some questions are missing. Reload the page and try again.');
-        test = { key: opts.key, qs: qs.map(q => ({ q, opts: shuffle(q[4].slice()) })), answers: qs.map(() => null) };
+        const saved = loadAns(r.ids);
+        test = { key: opts.key, ids: r.ids, qs: qs.map(q => ({ q, opts: shuffle(q[4].slice()) })), answers: qs.map((q, i) => saved && q[4].includes(saved[i]) ? saved[i] : null) };
         testResult = null; renderTest(el, opts);
       } catch (e) { toast(e.message); $('tgo').disabled = false; }
     };
@@ -481,7 +488,7 @@ function renderTest(el, opts) {
       `<label class="opt"><input type="radio" name="t${i}" value="${j}" ${test.answers[i] === o ? 'checked' : ''}>${esc(o)}</label>`).join('') + `</div>`).join('') +
     `<div class="row" style="margin-top:12px"><button class="btn btn-gold" id="tsend">Check my answers</button><span class="muted" id="tleft"></span></div></div>`;
   const left = () => { const n = test.answers.filter(a => a == null).length; $('tleft').textContent = n ? n + ' unanswered' : ''; };
-  el.querySelectorAll('input[type=radio]').forEach(r => r.onchange = () => { const i = +r.name.slice(1); test.answers[i] = test.qs[i].opts[+r.value]; left(); });
+  el.querySelectorAll('input[type=radio]').forEach(r => r.onchange = () => { const i = +r.name.slice(1); test.answers[i] = test.qs[i].opts[+r.value]; saveAns(test.ids, test.answers); left(); });
   left();
   $('tsend').onclick = async () => {
     const n = test.answers.filter(a => a == null).length;
@@ -492,7 +499,7 @@ function renderTest(el, opts) {
       const miss = new Set(r.misses);
       const keys = r.keys || {};
       testResult = Object.assign(r, { key: opts.key, review: test.qs.map((t, i) => Object.assign(t.q.slice(), { picked: test.answers[i], correct: keys[t.q[0]] ? t.q[4].find(o => keyOf(o) === keys[t.q[0]]) : null })).filter(q => miss.has(q[0])) });
-      W = r.work; test = null; draw(); window.scrollTo(0, 0);
+      clearAns(test.ids); W = r.work; test = null; draw(); window.scrollTo(0, 0);
     } catch (e) { toast(e.message); $('tsend').disabled = false; }
   };
 }
