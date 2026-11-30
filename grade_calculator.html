@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="local-guard.js"></script>
+<meta charset="UTF-8">
+<script src="dark_mode.js"></script>
+<script src="term.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="app/site-32.png">
+<title>My Grade — Dopp Health Class</title>
+<meta name="description" content="See your WELL 255 grade so far, what is coming up, and try what-if scores.">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --indigo:#140c2e; --indigo-2:#231650; --gold:#FFD700; --gold-deep:#8a6400;
+  --parch:#fbf5e6; --card:#fffdf7; --ink:#1C1A2E; --dim:#4f4a63; --line:rgba(28,26,46,.16);
+  --good:#0f7a4f; --good-bg:#e3f6ec; --bad:#b0243a; --bad-bg:#fde8eb; --mid:#8a5a00; --mid-bg:#fff2d6;
+  --sky:#2463c9; --sky-bg:#e6f0ff; --radius:14px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Nunito',system-ui,sans-serif;font-size:16px;line-height:1.55;color:var(--ink);background:var(--parch)}
+a{color:#3b2a8f}
+:focus-visible{outline:3px solid #5b8cff;outline-offset:2px;border-radius:6px}
+[hidden]{display:none!important}
+nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 24px;background:rgba(210,196,168,.98);border-bottom:1px solid var(--line)}
+.nav-logo{font-family:'Cinzel',serif;font-weight:700;color:#7a5c00;text-decoration:none;white-space:nowrap}
+.nav-logo span{color:var(--dim);font-weight:600}
+.nav-links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.nav-link{padding:6px 12px;border-radius:8px;font-weight:800;font-size:14px;color:var(--dim);text-decoration:none;white-space:nowrap}
+.hero{background:linear-gradient(160deg,var(--indigo),var(--indigo-2));color:#fff;padding:30px 20px 64px;text-align:center;position:relative}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:40px;background:var(--parch);clip-path:polygon(0 100%,100% 100%,100% 30%,50% 100%,0 30%)}
+.kicker{font-family:'Cinzel',serif;letter-spacing:3px;font-size:12px;color:var(--gold);text-transform:uppercase}
+.hero h1{font-family:'Cinzel',serif;font-weight:900;font-size:clamp(26px,5vw,42px);margin:8px 0 6px;color:var(--gold);text-shadow:0 2px 0 #000}
+.hero p{margin:0 auto;max-width:620px;color:#e7e2ff}
+.who{margin-top:10px;font-size:14px;color:#cfc8f5}
+main{max-width:920px;margin:-30px auto 60px;padding:0 16px;position:relative;z-index:2}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:0 6px 20px rgba(20,12,46,.08);margin-bottom:16px}
+.card h2{font-family:'Cinzel',serif;margin:0 0 6px;font-size:22px}
+.card h3{margin:0 0 6px}
+.muted{color:var(--dim);font-size:14px}
+.banner{border-radius:12px;padding:12px 14px;font-weight:700;margin-bottom:14px}
+.b-test{background:#fff4c2;border:2px dashed #b38600;color:#5a4300}
+.b-info{background:var(--sky-bg);border:1px solid var(--sky);color:#123a7a}
+.b-good{background:var(--good-bg);border:1px solid var(--good);color:#064a2f}
+.b-bad{background:var(--bad-bg);border:1px solid var(--bad);color:#6d1020}
+.b-mid{background:var(--mid-bg);border:1px solid #c58a00;color:#5a3a00}
+.btn{font:inherit;font-weight:900;font-size:15px;border-radius:12px;padding:10px 18px;border:2px solid transparent;cursor:pointer;text-decoration:none;display:inline-block}
+.btn-gold{background:var(--gold);color:var(--indigo);border-color:var(--gold-deep)}
+.btn-ink{background:var(--indigo);color:#fff}
+.btn-ghost{background:transparent;border-color:var(--line);color:var(--ink)}
+.btn-sm{font-size:13px;padding:6px 12px;border-radius:9px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+/* hub */
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.unit{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:0 4px 14px rgba(20,12,46,.07)}
+.unit:hover{border-color:#b38600}
+.unit b{font-family:'Cinzel',serif;font-size:18px;display:block}
+.pill{display:inline-block;font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;background:rgba(28,26,46,.07);margin:6px 4px 0 0}
+.pill.ok{background:var(--good-bg);color:var(--good)}.pill.go{background:var(--mid-bg);color:var(--mid)}
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+.step{font:inherit;font-weight:800;font-size:14px;padding:10px 6px;border-radius:10px;border:2px solid var(--line);background:var(--card);cursor:pointer;color:var(--ink)}
+.step.on{background:var(--indigo);color:var(--gold);border-color:var(--indigo)}
+.step.done::before{content:"✓ ";color:var(--good)}
+.step.on.done::before{color:var(--gold)}
+.step[disabled]{opacity:.45;cursor:not-allowed}
+.step[disabled]::before{content:"🔒 "}
+@media(max-width:560px){.steps{grid-template-columns:repeat(2,1fr)}}
+/* vocab */
+.words{display:grid;grid-template-columns:1fr;gap:6px;margin-top:10px}
+.w{padding:8px 12px;border-radius:10px;background:rgba(28,26,46,.035)}
+.w b{color:#123a7a}.w .x{font-size:11px;font-weight:800;background:#ffe9a6;color:#6a4b00;border-radius:5px;padding:0 5px;margin-left:6px}
+.chap{font-weight:900;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);margin:14px 0 2px}
+.flash{min-height:180px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:22px;font-weight:800;padding:24px;border-radius:16px;border:2px solid var(--indigo);background:#fff;cursor:pointer;user-select:none;margin:10px 0}
+.flash.back{font-size:17px;font-weight:600;background:var(--sky-bg)}
+.match{display:grid;grid-template-columns:1fr 1.6fr;gap:8px;margin-top:10px}
+.mi{font:inherit;text-align:left;padding:10px;border-radius:10px;border:2px solid var(--line);background:#fff;cursor:pointer;font-size:14px;color:var(--ink)}
+.mi.sel{border-color:var(--sky);background:var(--sky-bg)}.mi.ok{border-color:var(--good);background:var(--good-bg);opacity:.6;cursor:default}.mi.no{border-color:var(--bad);background:var(--bad-bg)}
+/* quiz */
+.q{padding:12px 0;border-top:1px solid var(--line)}
+.q p{margin:0 0 8px;font-weight:700}
+.opt{display:block;padding:8px 10px;border-radius:9px;border:1px solid var(--line);margin:5px 0;cursor:pointer;background:#fff}
+.opt input{margin-right:8px}
+.opt.right{border-color:var(--good);background:var(--good-bg)}.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+/* stories */
+.story{border:2px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px;background:#fff}
+.story.saved{border-color:var(--good)}
+.story h3 small{font-weight:700;color:var(--dim);font-size:13px;margin-left:6px}
+select,textarea,input[type=text]{font:inherit;font-size:15px;padding:8px 10px;border-radius:9px;border:1px solid #9a94ad;background:#fff;color:var(--ink);max-width:100%}
+select{min-width:200px}
+textarea{width:100%;min-height:130px;resize:vertical}
+.meter{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0;font-size:13px}
+.meter div{padding:6px 8px;border-radius:8px;background:rgba(28,26,46,.05);font-weight:700}
+.meter div.full{background:var(--good-bg);color:var(--good)}
+.hl{background:#fff1a8;border-radius:3px;padding:0 2px;font-weight:800}
+.preview{font-size:14px;color:var(--dim);margin-top:6px}
+.swapbox{margin-top:8px;padding:10px;border-radius:10px;background:var(--mid-bg);font-size:14px}
+/* certificate */
+.cert{text-align:center;border:6px double #b38600;border-radius:18px;padding:26px 18px;background:linear-gradient(#fffdf2,#fff6d8)}
+.cert h2{font-size:28px;color:#6a4b00}
+.big{font-size:44px;font-weight:900;font-family:'Cinzel',serif;color:var(--indigo)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.grid3 div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;font-weight:800}
+.grid3 small{display:block;color:var(--dim);font-weight:700}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--indigo);color:#fff;padding:10px 16px;border-radius:12px;font-weight:800;z-index:99;max-width:90vw}
+.big2{font-family:'Cinzel',serif;font-size:46px;font-weight:900;color:var(--indigo);line-height:1}
+table.g{width:100%;border-collapse:collapse;font-size:14px}table.g th,table.g td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.g th{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--dim)}
+table.g td.n{font-weight:700}table.g .site{font-size:12px;color:var(--good);font-weight:800}table.g .miss{font-size:12px;color:var(--bad);font-weight:800}
+table.g input{width:70px;padding:4px 6px;font:inherit;border:1px solid #9a94ad;border-radius:7px}
+.cat{font-size:11px;font-weight:800;padding:1px 7px;border-radius:99px;background:rgba(28,26,46,.07)}
+.sec{margin:18px 0 6px;font-family:'Cinzel',serif;font-size:18px}
+.wi{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.wi input[type=range]{flex:1;min-width:180px}
+</style>
+<!-- PWA --><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="app/site-180.png"><meta name="apple-mobile-web-app-title" content="Doppsclass"><meta name="theme-color" content="#140c2e"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><script src="pwa.js" defer></script><!-- /PWA -->
+</head>
+<body>
+<nav aria-label="Site">
+  <a class="nav-logo" href="index.html">⚔ <span>Legend of</span> Wellness</a>
+  <div class="nav-links">
+    <a class="nav-link" href="index.html">Home</a>
+    <a class="nav-link" href="classwork.html">📝 Classwork</a>
+    <a class="nav-link" href="quest.html">⚔ Quest</a>
+    <a class="nav-link" href="checklist.html" style="background:#FFD700;color:#1A1030;font-weight:900;border-radius:999px">📋 Checklist</a>
+  </div>
+</nav>
+<header class="hero">
+  <div class="kicker">WELL 255 · Grade Calculator</div>
+  <h1>My Grade</h1>
+  <p>Your grade so far, what's coming up, and what-if scores. Info only: Schoology has your official grade.</p>
+  <div class="who" id="who"></div>
+</header>
+<main id="app"><div class="card">Loading…</div></main>
+
+<script src="vendor/supabase.js"></script>
+<script src="checklist.js"></script>
+<script src="grades_t2.js"></script>
+<script>
+(function () {
+'use strict';
+// Grade Calculator (info only). Grades = cumulative points. Scores from doppsclass.com fill in automatically;
+// everything else the student can type from Schoology (saved on this device only).
+const SUPABASE_URL = 'https://gmeyamrlqfrabtslsweu.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_zClDCZZQEfC9DILpesPiHg_IcyRqW-c';
+const TRI = (window.TERM && TERM.id) || '2026-T2';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const app = $('app');
+const G = window.GRADES_T2;
+let S = null; try { const sid = localStorage.getItem('qSID_' + TRI), pin = sessionStorage.getItem('qPIN_' + TRI); if (sid && pin) S = { sid, pin }; } catch (e) {}
+const db = S && window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+const args = () => ({ p_student_id: S.sid, p_pin_hash: S.pin, p_trimester: TRI });
+const today = new Date(Date.now() - 7 * 3600e3).toISOString().slice(0, 10);   // Mountain time, close enough for due dates
+const fmt = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
+const LK = () => 'gc_mine_' + S.sid + '_' + TRI;
+let mine = {}; const loadMine = () => { try { mine = JSON.parse(localStorage.getItem(LK()) || '{}'); } catch (e) { mine = {}; } };
+const saveMine = () => { try { localStorage.setItem(LK(), JSON.stringify(mine)); } catch (e) {} };
+let SITE = {}, whatIf = 85;
+
+async function load() {
+  try { const r = JSON.parse(localStorage.getItem('dopp_remember') || 'null'); $('who').textContent = S && r && r.name ? 'Signed in as ' + r.name : ''; } catch (e) {}
+  if (!S || !db) { app.innerHTML = '<div class="card"><h2>Sign in first</h2><p>Open the <a href="quest.html">Quest page</a> and sign in with your PIN, then come back here.</p></div>'; return; }
+  if (!G || G.term !== TRI) { app.innerHTML = '<div class="card"><h2>Not set up yet</h2><p>The grade list for this trimester is coming soon.</p></div>'; return; }
+  loadMine();
+  const [cl, cw, fe] = await Promise.all([db.rpc('cl_student', args()), db.rpc('cw_status', args()), db.rpc('fe_status', args())]);
+  if (cl.error && cw.error) { app.innerHTML = '<div class="card"><h2>Can\'t load right now</h2><p>Sign in again on the <a href="quest.html">Quest page</a> and try again.</p></div>'; return; }
+  // site scores as a percent per source
+  if (cl.data) { try { const cfg = Checklist.config(cl.data.config, TRI); const v = Checklist.build(cl.data.evidence || {}, cfg); SITE.cl = v.summary.pct; const t = (cl.data.evidence || {}).cwtests || {}; Object.keys(t.ch || {}).forEach(c => SITE['ch:' + c] = t.ch[c]); Object.keys(t.unit || {}).forEach(u => SITE['ut:' + u] = t.unit[u]); } catch (e) {} }
+  if (cw.data && cw.data.units) cw.data.units.forEach(u => {
+    if (u.status === 'submitted' && u.final_score != null) SITE['cw:' + u.unit] = u.final_score;
+    if (u.unit_best != null && (u.unit_tries || u.unit_best)) SITE['ut:' + u.unit] = u.unit_best;
+    Object.keys(u.ch_test || {}).forEach(c => { if (u.ch_test[c] && u.ch_test[c].best != null) SITE['ch:' + c] = u.ch_test[c].best; });
+  });
+  if (fe.data && fe.data.tries) SITE.fe = fe.data.best;
+  draw();
+}
+
+function scoreOf(it) {   // { pts: earned or null, how: 'site' | 'mine' | null }
+  if (it.src && SITE[it.src] != null) return { pts: Math.round(SITE[it.src] * it.pts / 100), how: 'site' };
+  const m = mine[it.n]; if (m !== undefined && m !== '' && !isNaN(m)) return { pts: Math.max(0, Math.min(it.pts, Number(m))), how: 'mine' };
+  return { pts: null, how: null };
+}
+
+function draw() {
+  const rows = G.items.map(it => Object.assign({ it }, scoreOf(it), { past: it.due < today }));
+  // so far: every item with a score, plus every past-due item (no score = 0, like Schoology after the due date)
+  let earned = 0, possible = 0, missing = 0;
+  rows.forEach(r => { if (r.pts != null) { earned += r.pts; possible += r.it.pts; } else if (r.past) { possible += r.it.pts; missing++; } });
+  const pct = possible ? Math.round(1000 * earned / possible) / 10 : null;
+  const total = G.items.reduce((t, it) => t + it.pts, 0);
+  const left = rows.filter(r => r.pts == null && !r.past).reduce((t, r) => t + r.it.pts, 0);
+  const proj = Math.round(1000 * (earned + left * whatIf / 100) / total) / 10;
+  const soon = rows.filter(r => r.pts == null && !r.past && r.it.due <= addDays(today, 14));
+  const row = r => `<tr><td class="n">${esc(r.it.n)}<br><span class="cat">${r.it.cat}</span></td><td>${fmt(r.it.due)}</td><td>${r.it.pts}</td>
+    <td>${r.how === 'site' ? `<b>${r.pts}</b> <span class="site">from doppsclass</span>`
+      : r.it.src ? (r.past ? '<span class="miss">0 · not done</span>' : '<span class="muted">—</span>')
+      : `<input type="number" min="0" max="${r.it.pts}" step="1" data-n="${esc(r.it.n)}" value="${r.how === 'mine' ? r.pts : ''}" placeholder="${r.past ? 'score' : '—'}">${r.past && r.pts == null ? ' <span class="miss">counts as 0</span>' : ''}`}</td></tr>`;
+  const table = list => list.length ? `<table class="g"><thead><tr><th>Assignment</th><th>Due</th><th>Points</th><th>Your score</th></tr></thead><tbody>${list.map(row).join('')}</tbody></table>` : '<p class="muted">Nothing here.</p>';
+  app.innerHTML = `<div class="card" style="text-align:center">
+      <div class="muted">Your grade so far</div><div class="big2">${pct == null ? '—' : pct + '%'}</div>
+      <div class="muted">${earned} of ${possible} points${missing ? ` · <b style="color:var(--bad)">${missing} past-due item${missing === 1 ? '' : 's'} counting as 0</b>` : ''}</div>
+      <p class="muted" style="margin-top:10px">Info only. Your official grade is in Schoology. doppsclass.com scores reach Schoology on grading day, so Schoology can be a few days behind.</p></div>
+    <div class="card"><h2>What if?</h2><p class="muted">If you average this much on everything still ahead (${left} points):</p>
+      <div class="wi"><input type="range" id="wi" min="0" max="100" value="${whatIf}"><b id="wiv">${whatIf}%</b> → final grade about <b id="wip" style="font-size:20px">${proj}%</b></div></div>
+    <div class="card"><h2 class="sec" style="margin-top:0">⏰ Coming up (next 2 weeks)</h2>${table(soon)}</div>
+    <div class="card"><h2 class="sec" style="margin-top:0">Every assignment</h2>
+      <p class="muted">Green scores come from doppsclass.com on their own. For the rest, type the score Schoology shows you (saved on this device only).</p>${table(rows)}</div>`;
+  app.querySelectorAll('input[data-n]').forEach(i => i.onchange = () => { const v = i.value.trim(); if (v === '') delete mine[i.dataset.n]; else mine[i.dataset.n] = Number(v); saveMine(); draw(); });
+  $('wi').oninput = e => { whatIf = +e.target.value; $('wiv').textContent = whatIf + '%'; $('wip').textContent = (Math.round(1000 * (earned + left * whatIf / 100) / total) / 10) + '%'; };
+}
+function addDays(d, n) { return new Date(Date.parse(d + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10); }
+load();
+})();
+</script>
+</body>
+</html>
