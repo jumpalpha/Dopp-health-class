@@ -309,6 +309,7 @@ input, select, textarea { color: var(--text); }
     <button class="sb-btn" onclick="showPage('briefing',this)"><span class="sb-btn-icon">📣</span>Daily Briefing</button>
     <button class="sb-btn" onclick="showPage('ask',this)"><span class="sb-btn-icon">🙋</span>Ask Mr. Dopp <span id="ak-badge" style="display:none;background:#FF3B5C;color:#fff;border-radius:999px;font-size:11px;font-weight:900;padding:1px 7px;margin-left:4px"></span></button>
     <button class="sb-btn" onclick="showPage('reading',this)"><span class="sb-btn-icon">📖</span>Reading Levels 🔒</button>
+    <button class="sb-btn" onclick="showPage('hallway',this)"><span class="sb-btn-icon">🧭</span>Hallway Quest</button>
     <button class="sb-btn" onclick="showPage('exitsurvey',this)"><span class="sb-btn-icon">🚪</span>Exit Survey</button>
     <button class="sb-btn" onclick="showPage('checklist',this)"><span class="sb-btn-icon">✅</span>Student Checklist Draft</button>
     <button class="sb-btn" onclick="showPage('finance',this)"><span class="sb-btn-icon">💰</span>Cost of Your Future</button>
@@ -599,6 +600,15 @@ input, select, textarea { color: var(--text); }
       <div class="page-sub">Private Reading Check results. Only you and each student can see their own level — never the class.</div>
     </div>
     <div id="rt-root"></div>
+  </div>
+
+  <!-- ── HALLWAY QUEST (restroom / drink / walk time bank) ── -->
+  <div class="page" id="page-hallway">
+    <div class="page-hdr">
+      <div class="page-title">Hallway Quest 🧭</div>
+      <div class="page-sub">Who is out right now, and each student's 60-minute bank and bonus points.</div>
+    </div>
+    <div id="hq-root"></div>
   </div>
 
   <!-- ── EXIT SURVEY (end-of-trimester feedback, with names) ── -->
@@ -1540,6 +1550,7 @@ function renderPage(id) {
   else if(id==='ask' && window.renderAsk) renderAsk();
   else if(id==='reading' && window.renderReadingTeacher) renderReadingTeacher();
   else if(id==='exitsurvey' && window.renderExitSurveyTeacher) renderExitSurveyTeacher();
+  else if(id==='hallway' && window.renderHallwayTeacher) renderHallwayTeacher();
   else if(id==='finance' && window.renderFinanceTeacher) renderFinanceTeacher();
   else if(id==='classwork' && window.renderClassworkTeacher) renderClassworkTeacher();
   else if(id==='finalexam' && window.renderFinalExamTeacher) renderFinalExamTeacher();
@@ -2168,6 +2179,7 @@ renderOverview();
 <script src="reading_teacher.js"></script>
 <script src="exit_survey_data.js"></script>
 <script src="exit_survey_teacher.js"></script>
+<script src="hallway_teacher.js"></script>
 <script src="wcq_recipes.js"></script>
 <script src="recipes_teacher.js"></script>
 <script src="finance_calc.js"></script>
