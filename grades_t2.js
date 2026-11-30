@@ -12,7 +12,7 @@ window.GRADES_T2 = {
     { n: '00a - Part 1: CSI Sign-up (proof)', cat: 'Classwork', pts: 10, due: '2026-12-10', src: 'pf:csi' },
     { n: '00b - Part 2: Advanced Opportunities Sign-up (proof)', cat: 'Classwork', pts: 10, due: '2026-12-10', src: 'pf:ao' },
     { n: 'Magic School - Image Maker', cat: 'Classwork', pts: 10, due: '2026-12-10', src: 'pf:imagemaker' },
-    { n: '01 - 16 Personalities', cat: 'Projects', pts: 50, due: '2026-12-10' },
+    { n: '01 - 16 Personalities', cat: 'Projects', pts: 50, due: '2026-12-10', src: 'pf:personalities' },
     { n: 'Chapter 1 Test (doppsclass)', cat: 'Tests', pts: 100, due: '2026-12-10', src: 'ch:1' },
     { n: '02 - 25 Things About Me', cat: 'Classwork', pts: 50, due: '2026-12-15' },
     { n: 'Chapter 2 Test (doppsclass)', cat: 'Tests', pts: 100, due: '2026-12-15', src: 'ch:2' },

@@ -95,6 +95,33 @@ a.btn { text-decoration:none; display:inline-block; margin-top:12px; }
     : esc(m));
   const howto = (k, openIt) => HOWTO[k] ? `<details class="how"${openIt ? ' open' : ''}><summary><b>How to get this screenshot</b></summary><ol style="margin:6px 0 0 20px">${HOWTO[k].map(x => '<li>' + x + '</li>').join('')}</ol></details>` : '';
   function has(t, ...ws) { return ws.every(w => t.includes(w)); }
+  // 16 Personalities (Orion 2026-11-30): the result screen must show "Your personality type is", the type name,
+  // the letters (e.g. ESFP-A) and the character picture. Name and letters must belong together.
+  const P16 = { architect: 'intj', logician: 'intp', commander: 'entj', debater: 'entp', advocate: 'infj', mediator: 'infp', protagonist: 'enfj', campaigner: 'enfp',
+    logistician: 'istj', defender: 'isfj', executive: 'estj', consul: 'esfj', virtuoso: 'istp', adventurer: 'isfp', entrepreneur: 'estp', entertainer: 'esfp' };
+  RULES.personalities = [['the words Your personality type is', t => has(t, 'personality', 'type')],
+    ['your personality type name (like Entertainer)', t => Object.keys(P16).some(n => t.includes(n))],
+    ['your 4 letters (like ESFP-A)', t => /\b[ie][ns][tf][jp]\s*-\s*[at]\b/.test(t)]];
+  HOWTO.personalities = ['Go to <b>16personalities.com</b> and take the free test (about 10 minutes). Answer honestly.',
+    'On your results page, find the top banner: <b>Your personality type is</b>, your type name, your 4 letters and the cartoon characters.',
+    'Take a screenshot of that whole banner. Chromebook: <b>Ctrl + Shift + Show windows</b>, then drag around it.',
+    'Choose it below and turn it in.'];
+  Object.assign(FIX, {
+    'the words Your personality type is': 'Your screenshot must show the words “Your personality type is”. Screenshot the top banner of your results page.',
+    'your personality type name (like Entertainer)': 'Your type name (like Entertainer or Architect) must show.',
+    'your 4 letters (like ESFP-A)': 'Your 4 letters with the -A or -T (like ESFP-A) must show under the type name.',
+    'the character picture': 'The cartoon picture of your type must show. Screenshot the whole banner, not just the words.',
+    'a type name that matches the letters': 'Your type name and letters don’t match. Use the screenshot of your own results page, not someone else’s or a search result.',
+  });
+  // colourful picture area = the character art (text-only screenshots are mostly white/grey)
+  function colourShare(url) {
+    return new Promise(res => { const im = new Image(); im.onload = () => {
+      const sc = Math.min(1, 600 / Math.max(im.width, im.height)), w = Math.round(im.width * sc), h = Math.round(im.height * sc);
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const cx = cv.getContext('2d'); cx.drawImage(im, 0, 0, w, h);
+      const d = cx.getImageData(0, 0, w, h).data; let n = 0;
+      for (let i = 0; i < d.length; i += 4) { const mx = Math.max(d[i], d[i + 1], d[i + 2]), mn = Math.min(d[i], d[i + 1], d[i + 2]); if (mx - mn > 70) n++; }
+      res(n / (w * h)); }; im.onerror = () => res(0); im.src = url; });
+  }
   const NEEDS_DATE = { ao: 'a submitted date in this trimester' }, NEEDS_GREEN = { ao: 'the green dot' };
   let ocrLib = null;
   function loadOcr() {
@@ -128,6 +155,12 @@ a.btn { text-decoration:none; display:inline-block; margin-top:12px; }
         .map(x => ({ t: String(x.text || '').toLowerCase(), y: (x.bbox.y0 + x.bbox.y1) / 2 / f, x: x.bbox.x0 / f }));
       const text = (r.data.text || '').toLowerCase().replace(/\s+/g, ' ');
       RULES[k].forEach(([label, test]) => (test(text) ? out.found : out.missing).push(label));
+      if (k === 'personalities') {
+        const name = Object.keys(P16).find(n => text.includes(n)), m = text.match(/\b([ie][ns][tf][jp])\s*-\s*[at]\b/);
+        if (name && m) (P16[name] === m[1] ? out.found : out.missing).push('a type name that matches the letters');
+        out.colour = Math.round(await colourShare(url) * 1000) / 1000;
+        (out.colour >= 0.03 ? out.found : out.missing).push('the character picture');
+      }
       if (NEEDS_DATE[k]) {
         // Only the WELL 255 row counts (a screenshot can list other courses). Find that cell's words, take its
         // height as the row, and read the date in that row. Tested on Mr. Dopp's two AO examples.
@@ -208,7 +241,7 @@ a.btn { text-decoration:none; display:inline-block; margin-top:12px; }
 
   function draw(msg) {
     $('app').innerHTML = `<h1>Turn in Proof</h1>
-      <p class="sub">Image Maker and the Poster happen outside doppsclass.com. Upload a screenshot or photo here as proof. Mr. Dopp checks it, and the score goes into Schoology on grading day.</p>
+      <p class="sub">16 Personalities, Image Maker and the Poster happen outside doppsclass.com. Upload a screenshot or photo here as proof. Mr. Dopp checks it, and the score goes into Schoology on grading day.</p>
       ${msg ? `<div class="card note ok">${msg}</div>` : ''}
       ${D.items.some(i => SIGNUP.includes(i.key)) ? '<div class="card">🚀 <b>CSI and Advanced Opportunities sign-up</b> proofs are turned in on your <a href="quest.html" style="color:var(--gold)">Quest page</a>, in the <b>Start Here</b> section.</div>' : ''}
       ${D.items.filter(i => !SIGNUP.includes(i.key)).map(card).join('') || '<div class="card">Nothing else to turn in this trimester.</div>'}`;

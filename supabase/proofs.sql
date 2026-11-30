@@ -155,3 +155,6 @@ alter table public.proofs add column if not exists precheck jsonb, add column if
 -- 2026-11-30 (later): CSI also needs a passing on-device check (pf_submit: p_item in ('ao', 'csi')). CSI check
 -- (proof_signup.js): WELL 255, this trimester's term ("Trimester 2"), "Registered", and no pending step such as
 -- "Parent Consent Needed". Tested on mock DualEnroll Status screens; Grading Time also cross-checks CSI's list.
+-- 2026-11-30 (later): item 'personalities' (01 - 16 Personalities, 50 pts, due 2026-12-10, Schoology 8664748217) added
+-- to _pf_items; pf_submit requires a passing check for it too. Check (proof.html): "Your personality type is", one of
+-- the 16 type names, the letters (e.g. ESFP-A) matching that name, and the colourful character picture (>= 3% colour).
