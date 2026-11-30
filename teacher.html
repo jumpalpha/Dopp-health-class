@@ -1293,6 +1293,7 @@ function mgRender(){
         <span style="font-size:13px;color:var(--dim)">Last name to keep:</span>
         <input id="mglast${p.i}" value="${escapeHtml(p.last)}" maxlength="30" style="width:150px;padding:5px 8px;border:1px solid var(--border);border-radius:8px;font-family:inherit">
         <button onclick="mgMerge(${p.i})" style="font:800 12px 'Nunito',sans-serif;background:#00b37d;color:#fff;border:none;border-radius:8px;padding:6px 12px;cursor:pointer">Merge into one</button>
+        <button onclick="mgNotDup(${p.i})" style="font:800 12px 'Nunito',sans-serif;background:transparent;color:var(--dim);border:1px solid var(--border);border-radius:8px;padding:6px 12px;cursor:pointer">Not the same person</button>
         <span id="mgmsg${p.i}" style="font-weight:800;font-size:13px"></span>
       </div></div>`).join('');
 }
@@ -1311,6 +1312,15 @@ async function mgMerge(i){
   const { data, error } = await mgDo(p);
   if (error){ msg.style.color = 'var(--crimson)'; msg.textContent = error.message; return; }
   msg.style.color = '#0a7a55'; msg.textContent = '✓ Merged: ' + data.name + ' ' + data.last_name;
+  setTimeout(mgLoad, 900);
+}
+async function mgNotDup(i){
+  const p = mgPairs[i]; if (!p) return;
+  const [a, b] = p.accounts;
+  const msg = document.getElementById('mgmsg' + i); msg.style.color = 'var(--dim)'; msg.textContent = 'Saving…';
+  const { error } = await db.rpc('teacher_mark_not_dup', { p_teacher_pass: teacherPass(), p_a: a.id, p_b: b.id });
+  if (error){ msg.style.color = 'var(--crimson)'; msg.textContent = /does not exist|schema cache|Could not find/i.test(error.message) ? 'Not set up yet (run supabase/student_not_dup.sql).' : error.message; return; }
+  msg.style.color = '#0a7a55'; msg.textContent = '✓ Kept separate. This pair won\'t show again.';
   setTimeout(mgLoad, 900);
 }
 async function mgMergeAll(){
