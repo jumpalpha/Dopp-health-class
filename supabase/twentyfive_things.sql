@@ -169,3 +169,8 @@ grant execute on function public.tt_classmate(uuid, text, text, uuid) to anon, a
 grant execute on function public.tt_note(uuid, text, text, uuid, text) to anon, authenticated;
 grant execute on function public.tt_teacher_list(text, text) to anon, authenticated;
 grant execute on function public.tt_teacher_student(text, text, uuid) to anon, authenticated;
+
+-- 2026-11-30 (later), migration "tt_other_notes": "Other (classmate not listed)" in the speed round.
+-- tt_other_notes(id, author_id, trimester, name, note); tt_others() lists them; tt_other_save(id|null, name, note)
+-- adds/edits (empty name+note deletes). Each one with a name and a note counts toward the notes score
+-- (_tt_score.noted). tt_teacher_student shows them as "Name (other)".

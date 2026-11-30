@@ -75,7 +75,7 @@ h1 { font:900 34px 'Cinzel',serif; color:var(--gold); margin-top:8px; }
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const day = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-  let ses = null, D = null, tab = 1, items = [], timer = null, noteTimer = null, cur = null, ideasFor = null;
+  let OTH = [], ses = null, D = null, tab = 1, items = [], timer = null, noteTimer = null, cur = null, ideasFor = null;
 
   const STARTERS = ['A place I’ve been that I’ll never forget…', 'Something I’m really proud of…', 'A cool adventure I’ve had…',
     'Something unique or odd about me…', 'My favorite food (or the weirdest food I’ve tried)…', 'A talent most people don’t know I have…',
@@ -179,13 +179,43 @@ h1 { font:900 34px 'Cinzel',serif; color:var(--gold); margin-top:8px; }
     const m = D.mates || [];
     $('pane').innerHTML = `<section class="card"><h2>Speed Round</h2>
       <p class="dim">When a classmate shares their 25 things, pick their name, read along, and write a few notes, just enough to remember them. Notes save as you type. You need notes on at least <b>${(D.score || {}).need || '?'}</b> classmates (half your class) for full credit.</p>
-      <select class="pick" id="who"><option value="">Choose a classmate…</option>${m.map(x => `<option value="${esc(x.id)}"${cur === x.id ? ' selected' : ''}>${x.noted ? '✓ ' : ''}${esc(x.first)} ${esc(x.last)}${x.shared ? '' : ' (hasn’t shared yet)'}</option>`).join('')}</select>
+      <select class="pick" id="who"><option value="">Choose a classmate…</option>${m.map(x => `<option value="${esc(x.id)}"${cur === x.id ? ' selected' : ''}>${x.noted ? '✓ ' : ''}${esc(x.first)} ${esc(x.last)}${x.shared ? '' : ' (hasn’t shared yet)'}</option>`).join('')}
+        ${OTH.map(o => `<option value="o:${esc(o.id)}"${cur === 'o:' + o.id ? ' selected' : ''}>✓ Other: ${esc(o.name || '(no name yet)')}</option>`).join('')}
+        <option value="new"${cur === 'new' ? ' selected' : ''}>➕ Other (classmate not listed)</option></select>
       <div id="mate"></div></section>`;
     $('who').onchange = e => { cur = e.target.value || null; mate(); };
     if (cur) mate();
   }
+  // "Other (classmate not listed)": type their name, take notes. Can be used as many times as needed (Orion).
+  function other() {
+    const o = cur === 'new' ? { id: null, name: '', note: '' } : OTH.find(x => 'o:' + x.id === cur) || { id: null, name: '', note: '' };
+    $('mate').innerHTML = `<div class="notes" style="margin-top:14px"><h3>A classmate who isn’t on the list</h3>
+      <input id="oname" maxlength="60" placeholder="Their name" value="${esc(o.name)}" style="width:100%;margin:6px 0 10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--text);font:inherit">
+      <textarea id="note" maxlength="800" placeholder="A few things to remember about them…">${esc(o.note)}</textarea>
+      <div class="dim" id="nsv">Type their name and your notes. It saves as you type and counts like any other classmate.</div>
+      ${o.id ? '<button class="stuck" type="button" id="odel" style="margin-top:8px">🗑 Remove this one</button>' : ''}</div>`;
+    let oid = o.id;
+    const go = () => { $('nsv').textContent = 'Saving…'; clearTimeout(noteTimer); noteTimer = setTimeout(async () => {
+      const name = $('oname').value, note = $('note').value;
+      if (!oid && !name.trim() && !note.trim()) { $('nsv').textContent = ''; return; }
+      const { data, error } = await db.rpc('tt_other_save', Object.assign(args(), { p_id: oid, p_name: name, p_note: note }));
+      if (error) { $('nsv').textContent = 'Not saved: ' + error.message; return; }
+      const wasNew = !oid; oid = data.id; OTH = data.others || []; D.score = data.score;
+      $('nsv').textContent = name.trim() ? 'Saved ✓' : 'Saved. Add their name so it counts.';
+      const t = document.querySelector('.tab[data-tab="2"] small'); if (t) t.textContent = 'notes on ' + (data.score.noted || 0) + ' classmates';
+      if (wasNew && oid) { cur = 'o:' + oid; const sel = $('who'); const opt = document.createElement('option'); opt.value = cur; opt.textContent = '✓ Other: ' + (name || '(no name yet)'); sel.insertBefore(opt, sel.querySelector('option[value="new"]')); sel.value = cur; }
+      else { const opt = document.querySelector(`#who option[value="o:${oid}"]`); if (opt) opt.textContent = '✓ Other: ' + (name || '(no name yet)'); }
+    }, 900); };
+    $('oname').oninput = go; $('note').oninput = go;
+    if ($('odel')) $('odel').onclick = async () => {
+      const { data, error } = await db.rpc('tt_other_save', Object.assign(args(), { p_id: oid, p_name: '', p_note: '' }));
+      if (error) { $('nsv').textContent = error.message; return; }
+      OTH = data.others || []; D.score = data.score; cur = null; draw();
+    };
+  }
   async function mate() {
     const box = $('mate'); if (!cur) { box.innerHTML = ''; return; }
+    if (cur === 'new' || /^o:/.test(cur)) return other();
     box.innerHTML = '<p class="dim" style="margin-top:12px">Loading…</p>';
     const { data, error } = await db.rpc('tt_classmate', Object.assign(args(), { p_subject: cur }));
     if (error) { box.innerHTML = `<div class="warn">${esc(error.message)}</div>`; return; }
@@ -213,6 +243,7 @@ h1 { font:900 34px 'Cinzel',serif; color:var(--gold); margin-top:8px; }
       $('app').innerHTML = `<h1>25 Things About Me</h1><div class="card">Couldn’t load: ${esc(error.message)}</div>`; return;
     }
     D = data; items = (D.items || []).slice();
+    try { const o = await db.rpc('tt_others', args()); OTH = o.data || []; } catch (e) {}
     if (!D.due) { $('app').innerHTML = '<h1>25 Things About Me</h1><div class="card">25 Things isn’t part of this trimester.</div>'; return; }
     draw();
   }
