@@ -158,3 +158,6 @@ alter table public.proofs add column if not exists precheck jsonb, add column if
 -- 2026-11-30 (later): item 'personalities' (01 - 16 Personalities, 50 pts, due 2026-12-10, Schoology 8664748217) added
 -- to _pf_items; pf_submit requires a passing check for it too. Check (proof.html): "Your personality type is", one of
 -- the 16 type names, the letters (e.g. ESFP-A) matching that name, and the colourful character picture (>= 3% colour).
+-- 2026-11-30 (later): link turn-ins. proofs.link; item 'psa' (kind "link", 20 - P.S.A. Video, 100 pts, due 2027-02-09,
+-- Schoology 8664748860); pf_submit_link(sid, pin, tri, item, link, note) accepts YouTube links only; pf_status and
+-- pf_teacher_list return link. Mr. Dopp watches and scores it on Proof Check (approve with a score out of 100).

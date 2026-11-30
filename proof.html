@@ -231,7 +231,11 @@ a.btn { text-decoration:none; display:inline-block; margin-top:12px; }
       <p class="how">${esc(it.how)}</p>
       ${howto(it.key, st === 'returned')}
       ${it.teacher_note ? `<div class="note${st === 'approved' ? ' ok' : ''}"><b>${st === 'returned' ? 'Why it was returned' : 'Mr. Dopp'}:</b> ${esc(it.teacher_note)}${st === 'returned' ? '<br>Upload a new screenshot that fixes this.' : ''}</div>` : ''}
-      ${canSend ? `<div class="row"><input type="file" accept="image/png,image/jpeg,image/webp" data-f="${esc(it.key)}"></div>
+      ${it.link && !canSend ? `<p class="meta">Your link: <a href="${esc(it.link)}" target="_blank" rel="noopener" style="color:var(--sky)">${esc(it.link)}</a></p>` : ''}
+      ${canSend && it.kind === 'link' ? `<input type="url" data-link="${esc(it.key)}" maxlength="300" value="${esc(it.link || '')}" placeholder="https://youtu.be/..." style="width:100%;margin-top:10px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.25);color:var(--text);font:inherit">
+        <p class="meta" style="margin-top:6px">On YouTube: open your video → <b>Share</b> → <b>Copy</b>, then paste it here. Set it to <b>Public</b> or <b>Unlisted</b>, not Private, so Mr. Dopp can watch it.</p>
+        <div class="row"><button class="btn" data-sendlink="${esc(it.key)}">${st === 'pending' || st === 'returned' ? 'Replace my link' : 'Turn in my link'}</button></div><div class="err" id="er-${esc(it.key)}"></div>`
+      : canSend ? `<div class="row"><input type="file" accept="image/png,image/jpeg,image/webp" data-f="${esc(it.key)}"></div>
         <img class="prev" id="pv-${esc(it.key)}" hidden alt="your proof"><div id="ck-${esc(it.key)}"></div>
         <textarea rows="2" maxlength="500" id="nt-${esc(it.key)}" placeholder="Note for Mr. Dopp (optional)">${esc(it.note || '')}</textarea>
         <div class="row"><button class="btn" data-send="${esc(it.key)}" disabled>${st === 'pending' || st === 'returned' ? 'Replace my proof' : 'Turn in'}</button></div>
@@ -241,7 +245,7 @@ a.btn { text-decoration:none; display:inline-block; margin-top:12px; }
 
   function draw(msg) {
     $('app').innerHTML = `<h1>Turn in Proof</h1>
-      <p class="sub">16 Personalities, Image Maker and the Poster happen outside doppsclass.com. Upload a screenshot or photo here as proof. Mr. Dopp checks it, and the score goes into Schoology on grading day.</p>
+      <p class="sub">16 Personalities, Image Maker, the PSA video and the Poster happen outside doppsclass.com. Upload a screenshot or photo here as proof. Mr. Dopp checks it, and the score goes into Schoology on grading day.</p>
       ${msg ? `<div class="card note ok">${msg}</div>` : ''}
       ${D.items.some(i => SIGNUP.includes(i.key)) ? '<div class="card">🚀 <b>CSI and Advanced Opportunities sign-up</b> proofs are turned in on your <a href="quest.html" style="color:var(--gold)">Quest page</a>, in the <b>Start Here</b> section.</div>' : ''}
       ${D.items.filter(i => !SIGNUP.includes(i.key)).map(card).join('') || '<div class="card">Nothing else to turn in this trimester.</div>'}`;
@@ -259,6 +263,13 @@ a.btn { text-decoration:none; display:inline-block; margin-top:12px; }
         if (c && !c.ok) { const d = document.querySelector(`[data-k="${k}"] details.how`); if (d) d.open = true; }
         if (!c || !c.ok) { btn.disabled = true; return; } }   // Orion: no turn-in until it passes (the server checks too)
       btn.disabled = false;
+    });
+    document.querySelectorAll('[data-sendlink]').forEach(b => b.onclick = async () => {
+      const k = b.dataset.sendlink, v = document.querySelector(`[data-link="${k}"]`).value.trim(); $('er-' + k).textContent = '';
+      b.disabled = true;
+      const { data, error } = await db.rpc('pf_submit_link', Object.assign(args(), { p_item: k, p_link: v, p_note: null }));
+      if (error) { b.disabled = false; $('er-' + k).textContent = error.message; return; }
+      D = data; draw('✅ Link turned in. Mr. Dopp will watch it.');
     });
     document.querySelectorAll('[data-send]').forEach(b => b.onclick = async () => {
       const k = b.dataset.send; if (!picked[k]) return;

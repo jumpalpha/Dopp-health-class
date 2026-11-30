@@ -38,7 +38,7 @@ window.GRADES_T2 = {
     { n: 'Chapter 12 Test (doppsclass)', cat: 'Tests', pts: 100, due: '2027-02-09', src: 'ch:12' },
     { n: '15 - Unit 4 (Chapters 10, 11, &12) - Classwork', cat: 'Classwork', pts: 150, due: '2027-02-09', src: 'cw:4' },
     { n: 'Unit 4 Test (doppsclass)', cat: 'Tests', pts: 200, due: '2027-02-09', src: 'ut:4' },
-    { n: '20 - P.S.A. Video', cat: 'Projects', pts: 100, due: '2027-02-09' },
+    { n: '20 - P.S.A. Video', cat: 'Projects', pts: 100, due: '2027-02-09', src: 'pf:psa' },
     { n: '21 - Financial Health Planning', cat: 'Projects', pts: 100, due: '2027-02-09' },
     { n: 'Chapter 13 Test (doppsclass)', cat: 'Tests', pts: 100, due: '2027-02-12', src: 'ch:13' },
     { n: 'Chapter 14 Test (doppsclass)', cat: 'Tests', pts: 100, due: '2027-02-18', src: 'ch:14' },

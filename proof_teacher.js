@@ -37,7 +37,8 @@
         ${list.map(p => `<tr class="pf-row" data-k="${esc(key(p))}"><td><b>${esc(p.first)} ${esc(p.last)}</b></td><td>${esc(per(p.class_code))}</td><td>${esc(name(p.item))}</td>
           <td>${esc(when(p.submitted_at))}</td><td>${chk(p)}</td><td>${p.status === 'approved' ? '✓ ' + p.score + '/' + pts(p.item) + (p.posted_score === p.score ? ' · in Schoology' : '') : esc(p.status)}</td></tr>
           ${open === key(p) ? `<tr><td colspan="6"><div class="pf-open">
-            ${imgs[key(p)] ? `<a href="#" data-pf="big" data-k="${esc(key(p))}"><img src="${imgs[key(p)]}" alt="proof"></a>` : '<p class="bt-note">Loading picture…</p>'}
+            ${p.link ? `<p><b>Video:</b> <a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.link)}</a></p>` : ''}
+            ${p.link ? '' : imgs[key(p)] ? `<a href="#" data-pf="big" data-k="${esc(key(p))}"><img src="${imgs[key(p)]}" alt="proof"></a>` : '<p class="bt-note">Loading picture…</p>'}
             ${p.precheck && p.precheck.found ? `<p><b>Upload check:</b> ${p.precheck.found.map(f => '✓ ' + esc(f)).concat((p.precheck.missing || []).map(m => '✗ ' + esc(m))).join(' · ')}</p>` : ''}
             ${p.check_note ? `<p><b>Grading Time check:</b> ${esc(p.check_note)}${p.reviewed_by === 'auto' ? ' (decided automatically)' : ''}</p>` : ''}
             ${p.note ? `<p><b>Student note:</b> ${esc(p.note)}</p>` : ''}
@@ -57,8 +58,8 @@
   }
   async function openRow(k) {
     open = open === k ? null : k; draw();
-    if (!open || imgs[k]) return;
     const p = P.find(x => key(x) === k);
+    if (!open || imgs[k] || (p && p.link)) return;
     const { data, error } = await db.rpc('pf_teacher_img', { p_teacher_pass: teacherPass(), p_student_id: p.student_id, p_trimester: TRIMESTER, p_item: p.item });
     imgs[k] = error ? '' : data; if (open === k) draw();
   }
