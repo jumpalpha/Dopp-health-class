@@ -4,7 +4,7 @@
 //   cw:N  Unit N Classwork (turned in) -> final % x points     ch:N  Chapter N Test best % x points
 //   ut:N  Unit N Test best % x points                          fe    Final Exam best % x points
 //   cl    Checklist % x points (3 x %)                         none  the student types their Schoology score
-//   pf:K  approved proof (proof.html) % x points               tt    25 Things score (list 35 + notes 15) % x points    wc    Weight Control certificate turned in: 100%, stamped half points 50%
+//   pf:K  approved proof (proof.html) % x points               gc    Goal Writing (turned in) coach estimate %    tt    25 Things score (list 35 + notes 15) % x points    wc    Weight Control certificate turned in: 100%, stamped half points 50%
 window.GRADES_T2 = {
   term: '2026-T2',
   updated: '2026-11-30 (dates moved: 1-week start period)',
@@ -19,7 +19,7 @@ window.GRADES_T2 = {
     { n: '04 - Unit 1 (Chapter 1 & 2) - Classwork', cat: 'Classwork', pts: 100, due: '2026-12-15', src: 'cw:1' },
     { n: 'Unit 1 Test (doppsclass)', cat: 'Tests', pts: 200, due: '2026-12-15', src: 'ut:1' },
     { n: 'Chapter 3 Test (doppsclass)', cat: 'Tests', pts: 100, due: '2026-12-18', src: 'ch:3' },
-    { n: '09 - Goal Writing', cat: 'Classwork', pts: 100, due: '2026-12-18' },
+    { n: '09 - Goal Writing', cat: 'Classwork', pts: 100, due: '2026-12-18', src: 'gc' },
     { n: 'Chapter 4 Test (doppsclass)', cat: 'Tests', pts: 100, due: '2027-01-06', src: 'ch:4' },
     { n: 'Chapter 5 Test (doppsclass)', cat: 'Tests', pts: 100, due: '2027-01-11', src: 'ch:5' },
     { n: '8 - Unit 2 (Chapter 3, 4 & 5) - Classwork', cat: 'Classwork', pts: 150, due: '2027-01-11', src: 'cw:2' },

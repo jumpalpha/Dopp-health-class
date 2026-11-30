@@ -164,9 +164,10 @@ async function load() {
   if (!S || !db) { app.innerHTML = '<div class="card"><h2>Sign in first</h2><p>Open the <a href="quest.html">Quest page</a> and sign in with your PIN, then come back here.</p></div>'; return; }
   if (!G || G.term !== TRI) { app.innerHTML = '<div class="card"><h2>Not set up yet</h2><p>The grade list for this trimester is coming soon.</p></div>'; return; }
   loadMine();
-  const [cl, cw, fe, hq, pf, wc, tt] = await Promise.all([db.rpc('cl_student', args()), db.rpc('cw_status', args()), db.rpc('fe_status', args()), db.rpc('hq_status', args()), db.rpc('pf_status', args()), db.rpc('get_weight_control_quest_progress', args()), db.rpc('tt_get', args())]);
+  const [cl, cw, fe, hq, pf, wc, tt, gc] = await Promise.all([db.rpc('cl_student', args()), db.rpc('cw_status', args()), db.rpc('fe_status', args()), db.rpc('hq_status', args()), db.rpc('pf_status', args()), db.rpc('get_weight_control_quest_progress', args()), db.rpc('tt_get', args()), db.rpc('gc_get', args())]);
   if (pf.data) (pf.data.items || []).forEach(i => { if (i.status === 'approved' && i.score != null) SITE['pf:' + i.key] = i.score * 100 / i.pts; });
   const w = wc.data && wc.data[0]; if (w && w.is_submitted) SITE.wc = w.draft_data && w.draft_data.body && w.draft_data.body.hwChanged ? 50 : 100;   // certificate turned in = 100; stamped (height/weight changed) = half. Same rule as Grading Time
+  if (gc.data && gc.data.status === 'submitted' && gc.data.est) SITE.gc = gc.data.posted_score != null ? gc.data.posted_score : gc.data.est.score;   // Goal Writing: graded score, else the coach's estimate
   if (tt.data && tt.data.score && (tt.data.score.filled || tt.data.score.noted)) SITE.tt = tt.data.score.score * 100 / 50;   // 25 Things: 35 list + 15 notes
   if (hq.data && hq.data.left != null) SITE.hq = hq.data.left * 1.5;   // Hallway Quest bank: extra credit, posted at the end of the trimester
   if (cl.error && cw.error) { app.innerHTML = '<div class="card"><h2>Can\'t load right now</h2><p>Sign in again on the <a href="quest.html">Quest page</a> and try again.</p></div>'; return; }

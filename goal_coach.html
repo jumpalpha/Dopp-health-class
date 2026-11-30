@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="local-guard.js"></script>
+<meta charset="UTF-8">
+<script src="term.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="app/site-32.png">
+<title>Goal Writing Coach — Legend of Wellness</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Goal Writing Coach (2026-11-30): teaches S.M.A.R.T. while students build 1 main goal, 3 supporting goals, 9 action goals. */
+:root { --gold:#FFD700; --emerald:#00E5A0; --crimson:#FF3B5C; --sky:#38BFFF; --amber:#ffb703; --ink:#120b26; --card:#1f1640; --text:#f5f2ff; --dim:rgba(245,242,255,.72); --line:rgba(255,255,255,.14); }
+* { box-sizing:border-box; margin:0; padding:0; }
+[hidden] { display:none !important; }
+body { font:17px/1.55 'Nunito',sans-serif; background:radial-gradient(ellipse at top,#1d3a5e,#120b26 60%); color:var(--text); min-height:100vh; }
+nav { display:flex; justify-content:space-between; padding:14px 20px; font-weight:800; }
+nav a { color:var(--gold); text-decoration:none; margin-left:14px; }
+.wrap { max-width:1000px; margin:0 auto; padding:10px 18px 70px; }
+h1 { font:900 34px 'Cinzel',serif; color:var(--gold); margin-top:8px; }
+h2 { font-size:21px; margin-bottom:6px; } h3 { font-size:17px; }
+.sub { color:var(--dim); margin-top:6px; }
+.card { background:var(--card); border:1px solid rgba(255,215,0,.22); border-radius:18px; padding:18px; margin-top:16px; }
+.dim { color:var(--dim); font-size:14px; }
+.rules li { margin:4px 0 4px 20px; }
+.pts { display:flex; gap:12px; flex-wrap:wrap; margin-top:10px; }
+.pt { flex:1; min-width:170px; background:rgba(0,0,0,.25); border-radius:12px; padding:10px 12px; } .pt b { font-size:22px; color:var(--gold); }
+.letters { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-top:12px; }
+@media (max-width:760px) { .letters { grid-template-columns:1fr 1fr; } }
+.lt { border:1px solid var(--line); border-radius:14px; padding:12px; background:rgba(0,0,0,.2); }
+.lt .L { font:900 34px 'Cinzel',serif; color:var(--gold); line-height:1; } .lt b { display:block; margin-top:2px; } .lt p { font-size:14px; color:var(--dim); margin-top:4px; }
+.ex { margin-top:10px; padding:10px 12px; border-radius:12px; font-size:15px; } .ex.bad { background:rgba(255,59,92,.12); } .ex.good { background:rgba(0,229,160,.1); }
+.btn { border:0; border-radius:14px; padding:13px 22px; font:900 17px 'Nunito',sans-serif; cursor:pointer; background:linear-gradient(180deg,#FFE34D,#FFC400); color:#1c1400; }
+.btn.ghost { background:rgba(255,255,255,.1); color:var(--text); }
+.btn:disabled { opacity:.4; cursor:default; }
+/* tree */
+.tree { display:grid; gap:10px; margin-top:10px; }
+.node { text-align:left; width:100%; border:2px solid var(--line); background:rgba(0,0,0,.22); color:var(--text); border-radius:12px; padding:9px 12px; cursor:pointer; font:700 15px 'Nunito',sans-serif; display:flex; gap:10px; align-items:center; }
+.node.on { border-color:var(--gold); background:rgba(255,215,0,.08); }
+.node .tag { flex:none; font:900 11px 'Nunito',sans-serif; letter-spacing:.05em; text-transform:uppercase; padding:2px 8px; border-radius:99px; background:rgba(255,255,255,.1); }
+.node .sm { margin-left:auto; flex:none; font:900 13px 'Nunito',sans-serif; letter-spacing:2px; }
+.node .t { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.lvl2 { margin-left:22px; } .lvl3 { margin-left:44px; }
+.ok5 { border-color:rgba(0,229,160,.6); }
+/* editor */
+.ed { display:grid; grid-template-columns:1.35fr 1fr; gap:16px; margin-top:12px; }
+@media (max-width:820px) { .ed { grid-template-columns:1fr; } }
+.parent { padding:10px 12px; border-radius:12px; background:rgba(56,191,255,.08); border:1px solid rgba(56,191,255,.3); font-size:15px; margin-bottom:10px; }
+label.f { display:block; font-weight:800; margin-top:10px; } label.f small { display:block; font-weight:600; color:var(--dim); font-size:13px; }
+textarea, input.tx { width:100%; margin-top:4px; border-radius:12px; border:1px solid var(--line); background:rgba(0,0,0,.28); color:var(--text); padding:10px 12px; font:inherit; font-size:16px; }
+textarea:focus, input.tx:focus { outline:2px solid var(--gold); }
+.meter { display:flex; gap:6px; margin-top:6px; }
+.chip { flex:1; text-align:center; border-radius:10px; padding:8px 4px; font:900 18px 'Cinzel',serif; background:rgba(255,255,255,.08); color:var(--dim); border:2px solid transparent; }
+.chip.ok { background:rgba(0,229,160,.18); color:var(--emerald); border-color:rgba(0,229,160,.5); }
+.chip small { display:block; font:800 10.5px 'Nunito',sans-serif; letter-spacing:.03em; }
+.coach { margin-top:10px; padding:12px 14px; border-radius:14px; background:#eef6fc; color:#14233a; font-size:15px; }
+.coach .who { display:block; font:900 11px 'Nunito',sans-serif; letter-spacing:.06em; text-transform:uppercase; color:#1f4f7a; margin-bottom:4px; }
+.coach.warn { background:#fff4d6; } .coach.win { background:#dcfbef; }
+.coach ul { margin:6px 0 0 18px; } .coach li { margin:4px 0; }
+.row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:14px; }
+.save { color:var(--dim); font-size:14px; }
+.okbox { padding:12px 14px; border-radius:12px; background:rgba(0,229,160,.12); border:1px solid rgba(0,229,160,.45); margin-top:12px; font-weight:700; }
+.plan li { margin:6px 0; } .plan ol ol { margin-left:22px; } .plan ol { margin-left:22px; }
+@media print { nav, .noprint { display:none !important; } body { background:#fff; color:#000; } .card { border:0; background:#fff; } }
+</style>
+<!-- PWA --><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="app/site-180.png"><meta name="theme-color" content="#140c2e"><script src="pwa.js" defer></script><!-- /PWA -->
+</head>
+<body>
+<nav><a href="index.html" style="margin:0">⚔ Legend of Wellness</a><span><a href="quest.html">Quest</a><a href="checklist.html">Checklist</a><a href="grade_calculator.html">My Grade</a></span></nav>
+<main class="wrap" id="app"><div class="card">Loading…</div></main>
+<script src="vendor/supabase.js"></script>
+<script>
+/*
+ * Goal Writing Coach (added 2026-11-30, T2 on). Schoology "09 - Goal Writing", 100 points, due Dec 18.
+ * Builds a goal tree: 1 Main Goal → 3 Supporting Goals → 3 Action Goals under each (13 goals), and teaches
+ * S.M.A.R.T. along the way. Each goal is checked: S (specific action), M (a number), T (a time frame) from the
+ * goal itself; A (how it's realistic) and R (why it matters / how it helps the goal above) from two short answers.
+ * Grading (Orion): Main Goal 50%, 3 Supporting Goals 30%, 9 Action Goals 20%, each goal = its share x SMART parts met / 5.
+ * Students can turn it in under 100%. The page's score is an estimate; Grading Time reads the goals and makes the call.
+ * Server: supabase/goal_coach.sql.
+ */
+{
+  const db = window.supabase.createClient('https://gmeyamrlqfrabtslsweu.supabase.co', 'sb_publishable_zClDCZZQEfC9DILpesPiHg_IcyRqW-c');
+  const TRI = (window.TERM && TERM.id) || '2026-T1';
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const words = s => String(s || '').trim().split(/\s+/).filter(Boolean).length;
+  let ses = null, S = null, D = { goals: {}, learned: false }, cur = 'main', timer = null, checked = {};
+
+  // ───────── the tree ─────────
+  const KEYS = ['main', 's1', 's2', 's3', 's1a', 's1b', 's1c', 's2a', 's2b', 's2c', 's3a', 's3b', 's3c'];
+  const parentOf = k => k === 'main' ? null : k.length === 2 ? 'main' : k.slice(0, 2);
+  const levelOf = k => k === 'main' ? 1 : k.length === 2 ? 2 : 3;
+  const labelOf = k => k === 'main' ? 'Main Goal' : k.length === 2 ? 'Supporting Goal ' + k[1] : 'Action Goal ' + k[1] + '.' + ('abc'.indexOf(k[2]) + 1);
+  const WEIGHT = k => levelOf(k) === 1 ? 50 : levelOf(k) === 2 ? 10 : 20 / 9;
+  const order = ['main', 's1', 's1a', 's1b', 's1c', 's2', 's2a', 's2b', 's2c', 's3', 's3a', 's3b', 's3c'];
+  const g = k => D.goals[k] || (D.goals[k] = { text: '', how: '', why: '' });
+
+  // ───────── S.M.A.R.T. lessons ─────────
+  const LESSON = {
+    S: { name: 'Specific', short: 'Say exactly WHAT you will do.', tip: 'Name the action. “Be healthier” is a wish. “Walk around my neighborhood” is a goal.',
+         bad: 'I want to get in shape.', good: 'I will jog around my neighborhood…' },
+    M: { name: 'Measurable', short: 'Use a NUMBER so you can tell if you did it.', tip: 'How many minutes, times, days, pages, dollars, pounds or points?',
+         bad: 'I will read more.', good: 'I will read 20 pages…' },
+    A: { name: 'Achievable', short: 'Make it REALISTIC for your life.', tip: 'Could you really do this with your schedule, money and skills? What will you need?',
+         bad: 'I will run 10 miles every day (I don’t run now).', good: 'I will run 1 mile 3 times a week, then add a little each week.' },
+    R: { name: 'Relevant', short: 'It should MATTER to you.', tip: 'Why do you care? For supporting goals: how does it help the goal above it?',
+         bad: 'I’ll learn juggling (my goal is better grades).', good: 'I’ll study 30 minutes a night because I want a B in math.' },
+    T: { name: 'Time-bound', short: 'Give it a DEADLINE or schedule.', tip: 'By when? How often? Use a date, “every week”, or “by the end of the trimester”.',
+         bad: 'I will save money someday.', good: 'I will save $20 a week until March 5.' },
+  };
+  const LEVEL_HELP = {
+    1: 'Your <b>Main Goal</b> is the big thing you want to reach this trimester or this year. It can be about health, school, money, sports, family, a job, anything that matters to you.',
+    2: 'A <b>Supporting Goal</b> is a smaller goal that helps your Main Goal happen. Think: “To reach my main goal, I also need to…”',
+    3: 'An <b>Action Goal</b> is a step you will actually do, often each day or week, that makes this Supporting Goal happen.',
+  };
+
+  // ───────── the checker (Specific, Measurable, Time-bound from the goal; Achievable, Relevant from the answers) ─────────
+  const VERBS = /\b(will|going to|plan to)?\s*(walk|run|jog|swim|bike|ride|lift|train|practice|stretch|exercise|work ?out|play|eat|drink|cook|prepare|pack|cut|limit|avoid|stop|quit|replace|add|sleep|go to bed|wake|read|study|review|finish|complete|turn in|submit|pass|earn|get|raise|keep|save|spend|budget|pay|apply|join|attend|volunteer|call|text|visit|talk|ask|meet|write|journal|meditate|pray|clean|organize|learn|teach|build|make|create|track|log|record|lose|gain|reach|score|improve|increase|decrease|reduce|drop|use|put|set|schedule|plan|take|do|help|spend|try out|sign up|register)\b/i;
+  const VAGUE = /\b(be healthier|get healthier|be healthy|get better|do better|be better|be happier|be happy|get in shape|be more|try to|try harder|work harder|be successful|be nicer|be good|do good|improve myself|eat better|eat healthier|sleep better|be fit)\b/i;
+  const NUM = /\b\d+(\.\d+)?\b|\$\d|\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|hundred|half|once|twice|a dozen)\b|\b(an? [a-d][+-]?)\b(?= in| on| grade| average)/i;
+  const TIME = /\b(by|before|until|till|within|for the next|starting|from now|deadline|end of|this (week|month|year|trimester|semester|season|summer|spring|winter|fall)|next (week|month|year|trimester|semester|season|summer|spring)|every (day|night|morning|evening|week|weekday|weekend|month|monday|tuesday|wednesday|thursday|friday|saturday|sunday|school day)|each (day|night|morning|week|month)|(per|a) (day|night|week|month)|daily|nightly|weekly|monthly|tomorrow|tonight|after school|before school|lunch|weekends?|january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec|graduation|spring break|summer break|christmas|thanksgiving|days?|weeks?|months?)\b|\b\d{1,2}\/\d{1,2}\b|\b20\d\d\b/i;
+  function check(k) {
+    const x = g(k), t = String(x.text || '').trim(), out = {}, tips = [];
+    const vague = VAGUE.test(t);   // “eat better”, “try to”… is vague even with a number
+    out.S = words(t) >= 7 && VERBS.test(t) && !vague;
+    if (!out.S) tips.push(['S', words(t) < 7 ? 'Your goal is too short to be specific. Write a full sentence: “I will [action] [what] …”.'
+      : vague ? 'Words like “' + esc((t.match(VAGUE) || [''])[0]) + '” are too vague. What will you actually DO? Name the action.'
+      : 'I can’t find the action. Start with “I will…” and name exactly what you will do (walk, study, save, practice…).']);
+    out.M = NUM.test(t);
+    if (!out.M) tips.push(['M', 'Add a number so you can measure it: how many minutes, times, pages, dollars, days or pounds?']);
+    out.T = TIME.test(t);
+    if (!out.T) tips.push(['T', 'Add a time: a deadline (“by March 5”) or a schedule (“3 times a week”, “every night”).']);
+    const how = String(x.how || '').trim(), why = String(x.why || '').trim();
+    out.A = words(how) >= 6 && !/\b(i don'?t know|idk|nothing|no idea|because|just because)\b$/i.test(how);
+    if (!out.A) tips.push(['A', words(how) < 6 ? 'Tell me why this is realistic for you, and what you’ll need (time, money, help, gear). At least a full sentence.' : 'Give a real reason it’s doable for you.']);
+    const pk = parentOf(k), pt = pk ? String(g(pk).text || '') : '';
+    out.R = words(why) >= 6;
+    if (!out.R) tips.push(['R', pk ? 'Explain how this helps your ' + (levelOf(k) === 2 ? 'Main Goal' : 'Supporting Goal') + ' above it. Use a full sentence.' : 'Tell me why this goal matters to you. Use a full sentence.']);
+    if (/\b(every single|never|always|perfect|100%|24\/7)\b/i.test(t)) tips.push(['A', 'Words like “never”, “always” or “perfect” make a goal hard to keep. Could you make it a little more realistic?']);
+    out.n = ['S', 'M', 'A', 'R', 'T'].filter(L => out[L]).length;
+    return { parts: out, tips };
+  }
+  function estimate() {
+    const per = {}; let score = 0;
+    KEYS.forEach(k => { const c = check(k).parts; per[k] = c.n; score += WEIGHT(k) * c.n / 5; });
+    const lvl = n => KEYS.filter(k => levelOf(k) === n);
+    return { v: 1, score: Math.round(score), main: Math.round(50 * per.main / 5),
+      supporting: Math.round(lvl(2).reduce((a, k) => a + 10 * per[k] / 5, 0)), actions: Math.round(lvl(3).reduce((a, k) => a + (20 / 9) * per[k] / 5, 0)),
+      parts: per, well: KEYS.filter(k => per[k] === 5).length };
+  }
+
+  // ───────── session + save ─────────
+  function session() {
+    try { const r = window.DoppRemember && DoppRemember.get();
+      const id = localStorage.getItem('qSID_' + TRI) || (r && r.sid), pin = sessionStorage.getItem('qPIN_' + TRI) || (r && r.pin);
+      return id && pin ? { id, pin } : null; } catch (e) { return null; }
+  }
+  const args = () => ({ p_student_id: ses.id, p_pin_hash: ses.pin, p_trimester: TRI });
+  function queueSave() { clearTimeout(timer); if ($('sv')) $('sv').textContent = 'Saving…'; timer = setTimeout(() => save(false), 1000); }
+  async function save(submit) {
+    clearTimeout(timer);
+    const { data, error } = await db.rpc('gc_save', Object.assign(args(), { p_data: D, p_est: estimate(), p_submit: !!submit }));
+    if ($('sv')) $('sv').textContent = error ? 'Not saved: ' + error.message : 'Saved ✓';
+    if (error) return false;
+    S = data; return true;
+  }
+
+  // ───────── screens ─────────
+  function scoreCard() {
+    const e = estimate();
+    return `<section class="card"><h2>How it’s graded (100 points)</h2>
+      <ul class="rules"><li><b>Main Goal: 50%.</b> One well-written S.M.A.R.T. goal.</li>
+        <li><b>3 Supporting Goals: 30%</b> (10 each). Each one helps your Main Goal.</li>
+        <li><b>9 Action Goals: 20%</b> (3 under each Supporting Goal).</li>
+        <li>Each goal earns its share for every S.M.A.R.T. part it meets (5 parts). You can turn it in under 100%, and it’s graded on what you have.</li></ul>
+      <div class="pts"><div class="pt">Main Goal<br><b>${e.main}</b> / 50</div><div class="pt">Supporting<br><b>${e.supporting}</b> / 30</div><div class="pt">Action Goals<br><b>${e.actions}</b> / 20</div><div class="pt">Estimated total<br><b>${e.score}</b> / 100</div></div>
+      <p class="dim" style="margin-top:8px">The score here is the coach’s estimate. Mr. Dopp reads your goals and gives the final grade.</p></section>`;
+  }
+  function learn() {
+    $('app').innerHTML = `<h1>Goal Writing Coach</h1><p class="sub">You’ll build a goal plan: 1 Main Goal, 3 Supporting Goals, and 3 Action Goals under each one. First, the secret to a goal that actually works:</p>
+      <section class="card"><h2>Every goal must be S.M.A.R.T.</h2>
+        <div class="letters">${Object.entries(LESSON).map(([L, x]) => `<div class="lt"><div class="L">${L}</div><b>${x.name}</b><p>${x.short}</p></div>`).join('')}</div>
+        <div class="ex bad">❌ <b>Not SMART:</b> “I want to be healthier.” (What will you do? How much? By when?)</div>
+        <div class="ex good">✅ <b>SMART:</b> “I will walk 30 minutes after school, 5 days a week, until spring break.” <span class="dim">Specific action · a number · realistic · it matters to me · a schedule and an end date.</span></div>
+        <p style="margin-top:12px">As you write, the coach checks each letter and lights it up. When a letter is missing, it tells you how to fix it.</p>
+        <div class="row"><button class="btn" id="start">Got it. Let’s write my goals ▶</button></div></section>${scoreCard()}`;
+    $('start').onclick = () => { D.learned = true; queueSave(); main(); };
+  }
+  function nodeBtn(k) {
+    const c = check(k).parts, t = String(g(k).text || '').trim();
+    return `<button class="node lvl${levelOf(k)}${cur === k ? ' on' : ''}${c.n === 5 ? ' ok5' : ''}" data-k="${k}"><span class="tag">${esc(labelOf(k))}</span>
+      <span class="t">${t ? esc(t) : '<span class="dim">not written yet</span>'}</span>
+      <span class="sm">${['S', 'M', 'A', 'R', 'T'].map(L => `<span style="color:${c[L] ? 'var(--emerald)' : 'rgba(255,255,255,.3)'}">${L}</span>`).join('')}</span></button>`;
+  }
+  function main() {
+    const e = estimate(), submitted = S && S.status === 'submitted';
+    $('app').innerHTML = `<h1>Goal Writing Coach</h1>
+      <p class="sub">Click any goal to write or fix it. Green letters = that S.M.A.R.T. part is met. <a href="#" id="relearn" style="color:var(--gold)">Review S.M.A.R.T.</a></p>
+      ${scoreCard()}
+      <section class="card"><h2>My goal plan · ${e.well} of 13 goals fully S.M.A.R.T.</h2><div class="tree">${order.map(nodeBtn).join('')}</div></section>
+      <section class="card" id="edit"></section>
+      <section class="card noprint"><h2>Turn it in</h2>
+        ${submitted ? `<div class="okbox">✅ Turned in ${new Date(S.submitted_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}. You can still improve your goals and turn it in again.</div>` : ''}
+        <p>Estimated score: <b>${e.score}/100</b>. You can turn it in now or keep improving it. Mr. Dopp grades what you turn in.</p>
+        <div class="row"><button class="btn" id="sub">${submitted ? 'Turn in my updated goals' : 'Turn in my goals'}</button><button class="btn ghost" id="plan">📄 See my goal plan</button><span class="save" id="sv"></span></div>
+        <div id="confirm"></div></section>`;
+    $('relearn').onclick = ev => { ev.preventDefault(); learn(); };
+    document.querySelectorAll('.node').forEach(b => b.onclick = () => { cur = b.dataset.k; main(); $('edit').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    $('sub').onclick = () => {
+      const left = 13 - e.well;
+      $('confirm').innerHTML = `<div class="coach ${left ? 'warn' : 'win'}"><span class="who">Coach</span>${left ? `${left} of your 13 goals aren’t fully S.M.A.R.T. yet, so your estimate is ${e.score}/100. You can fix them first, or turn it in as it is.` : 'Every goal is S.M.A.R.T. Nice work!'}
+        <div class="row"><button class="btn" id="yes">Yes, turn it in</button><button class="btn ghost" id="no">Keep working</button></div></div>`;
+      $('yes').onclick = async () => { if (await save(true)) main(); };
+      $('no').onclick = () => { $('confirm').innerHTML = ''; };
+    };
+    $('plan').onclick = plan;
+    editor();
+  }
+  function editor() {
+    const k = cur, x = g(k), pk = parentOf(k), lvl = levelOf(k);
+    const first = !checked[k];
+    $('edit').innerHTML = `<h2>${esc(labelOf(k))}</h2>
+      <div class="ed"><div>
+        ${pk ? `<div class="parent">⬆ This helps your <b>${esc(labelOf(pk))}</b>: ${String(g(pk).text || '').trim() ? esc(g(pk).text) : '<i>write that goal first</i>'}</div>` : ''}
+        <p class="dim">${LEVEL_HELP[lvl]}</p>
+        <label class="f">My goal <small>Start with “I will…”. Include what, how much, and by when.</small>
+          <textarea id="gt" rows="3" maxlength="400" placeholder="${lvl === 1 ? 'I will walk 30 minutes after school, 5 days a week, until spring break.' : lvl === 2 ? 'I will drink 6 cups of water every day for the next 8 weeks.' : 'I will fill my water bottle before school and refill it at lunch, every school day.'}">${esc(x.text)}</textarea></label>
+        <label class="f">A · Why is this realistic for me? What will I need? <small>Time, money, help, gear, a plan.</small>
+          <input class="tx" id="gh" maxlength="300" value="${esc(x.how)}" placeholder="I have time after school and my shoes. My friend will walk with me."></label>
+        <label class="f">R · ${pk ? 'How does this help the goal above it?' : 'Why does this goal matter to me?'} <small>One or two full sentences.</small>
+          <input class="tx" id="gw" maxlength="300" value="${esc(x.why)}" placeholder="${pk ? 'Drinking water helps me have energy to keep walking.' : 'I want more energy and to feel good for track season.'}"></label>
+        <div class="row"><button class="btn" id="chk">Check my goal ✔</button>${next(k) ? `<button class="btn ghost" id="nx">Next: ${esc(labelOf(next(k)))} ▶</button>` : ''}</div>
+      </div>
+      <div><h3>S.M.A.R.T. check</h3><div class="meter" id="meter"></div><div id="fb"></div></div></div>`;
+    const upd = () => { const c = check(k); $('meter').innerHTML = ['S', 'M', 'A', 'R', 'T'].map(L => `<div class="chip${c.parts[L] ? ' ok' : ''}">${L}<small>${LESSON[L].name}</small></div>`).join('');
+      if (checked[k]) feedback(c); };
+    $('gt').oninput = () => { x.text = $('gt').value; upd(); queueSave(); };
+    $('gh').oninput = () => { x.how = $('gh').value; upd(); queueSave(); };
+    $('gw').oninput = () => { x.why = $('gw').value; upd(); queueSave(); };
+    $('chk').onclick = () => { checked[k] = true; feedback(check(k)); const n = document.querySelector(`.node[data-k="${k}"]`); if (n) n.outerHTML = nodeBtn(k); rewire(); };
+    if ($('nx')) $('nx').onclick = () => { cur = next(k); main(); $('edit').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    upd();
+    if (first) $('fb').innerHTML = `<div class="coach"><span class="who">Coach</span>${lvl === 1 ? 'Each letter lights up as your goal meets it. When you think it’s ready, click <b>Check my goal</b> and I’ll tell you what to fix.' : 'Same S.M.A.R.T. rules for this one. Keep it smaller and more “do-able” than the goal above it.'}</div>`;
+  }
+  function rewire() { document.querySelectorAll('.node').forEach(b => b.onclick = () => { cur = b.dataset.k; main(); $('edit').scrollIntoView({ behavior: 'smooth', block: 'start' }); }); }
+  const next = k => order[order.indexOf(k) + 1] || null;
+  function feedback(c) {
+    if (!c.tips.length) { $('fb').innerHTML = `<div class="coach win"><span class="who">Coach</span>🎯 That’s a S.M.A.R.T. goal! It’s specific, measurable, realistic, it matters, and it has a time frame.${next(cur) ? ' On to the next one.' : ' That was the last one. Check your plan and turn it in.'}</div>`; return; }
+    const seen = new Set(), list = c.tips.filter(([L]) => !seen.has(L) && seen.add(L));
+    $('fb').innerHTML = `<div class="coach warn"><span class="who">Coach</span>Almost! ${list.length === 1 ? 'One thing to fix:' : list.length + ' things to fix:'}
+      <ul>${list.map(([L, tip]) => `<li><b>${L} · ${LESSON[L].name}:</b> ${tip}<br><span style="font-size:13.5px">❌ “${esc(LESSON[L].bad)}” → ✅ “${esc(LESSON[L].good)}”</span></li>`).join('')}</ul></div>`;
+  }
+  function plan() {
+    const t = k => esc(String(g(k).text || '').trim() || '(not written yet)');
+    $('app').innerHTML = `<h1>My Goal Plan</h1><section class="card plan">
+      <h2>🎯 Main Goal</h2><p>${t('main')}</p><p class="dim">Why it matters: ${esc(g('main').why || '')}</p>
+      <ol>${['s1', 's2', 's3'].map(s => `<li><b>${t(s)}</b><ol>${['a', 'b', 'c'].map(a => `<li>${t(s + a)}</li>`).join('')}</ol></li>`).join('')}</ol></section>
+      <div class="row noprint"><button class="btn" id="back">◀ Back to my goals</button><button class="btn ghost" onclick="window.print()">🖨 Print / Save PDF</button></div>`;
+    $('back').onclick = main;
+  }
+  async function load() {
+    ses = session();
+    if (!ses) { $('app').innerHTML = `<h1>Goal Writing Coach</h1><div class="card"><b>Sign in first.</b><br>Sign in on the Quest page, then come back.<br><a class="btn" style="display:inline-block;margin-top:12px;text-decoration:none" href="quest.html">⚔ Sign in on the Quest page</a></div>`; return; }
+    const { data, error } = await db.rpc('gc_get', args());
+    if (error) { if (/not signed in/i.test(error.message || '')) { if (window.DoppRemember) DoppRemember.clear(); return load(); }
+      $('app').innerHTML = `<h1>Goal Writing Coach</h1><div class="card">Couldn’t load: ${esc(error.message)}</div>`; return; }
+    S = data; D = Object.assign({ goals: {}, learned: false }, data.data || {});
+    if (!S.due) { $('app').innerHTML = '<h1>Goal Writing Coach</h1><div class="card">Goal Writing isn’t part of this trimester.</div>'; return; }
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Denver' });
+    if (!S.test && today < S.opens) { $('app').innerHTML = `<h1>Goal Writing Coach</h1><div class="card">🔒 Goal Writing opens ${new Date(S.opens + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })} (3 weeks before it’s due).</div>`; return; }
+    D.learned ? main() : learn();
+  }
+  load();
+}
+</script>
+</body>
+</html>

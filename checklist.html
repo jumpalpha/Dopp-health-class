@@ -76,6 +76,9 @@ nav { position:sticky; top:0; z-index:10; display:flex; align-items:center; just
   <a class="msg" id="tt-card" href="25things.html" style="display:none;margin-top:14px;text-decoration:none;color:inherit;border:2px solid #b38600">
     <b style="font-size:17px">📝 25 Things About Me</b> · 50 points<br>Write 25 things about yourself, then take notes on classmates in the speed round<br>
     <span id="tt-state" style="font-weight:800">Not started</span></a>
+  <a class="msg" id="gc-card" href="goal_coach.html" style="display:none;margin-top:14px;text-decoration:none;color:inherit;border:2px solid #b38600">
+    <b style="font-size:17px">🎯 Goal Writing Coach</b> · 100 points<br>1 Main Goal, 3 Supporting Goals, 9 Action Goals, all S.M.A.R.T.<br>
+    <span id="gc-state" style="font-weight:800">Not started</span></a>
   <a class="msg" href="grade_calculator.html" style="display:block;margin-top:14px;text-decoration:none;color:inherit">
     <b style="font-size:17px">📊 My Grade</b><br>Your grade so far, what's due next, and what-if scores</a>
   <a class="msg" href="proof.html" style="display:block;margin-top:14px;text-decoration:none;color:inherit">
@@ -94,6 +97,13 @@ nav { position:sticky; top:0; z-index:10; display:flex; align-items:center; just
       const el = document.getElementById('fe-state'); if (!el || !data || !data.open) return;
       el.textContent = data.in_progress ? 'Try in progress · tap to resume' : data.tries ? 'Best ' + data.best + '% · ' + data.tries + ' of ' + data.max + ' tries used'
         : data.live ? '🔓 Unlocked · tap to start' : 'Test mode (TEST class only)';
+    });
+    db.rpc('gc_get', { p_student_id: sid, p_pin_hash: pin, p_trimester: TRI }).then(({ data }) => {   // Goal Writing card (T2 on)
+      if (!data || !data.due) return;
+      const e = data.est || {}; document.getElementById('gc-card').style.display = 'block';
+      document.getElementById('gc-state').textContent = (data.status === 'submitted' ? '✅ Turned in' : e.well ? 'Working' : 'Not started') +
+        (e.well != null ? ' · ' + e.well + ' of 13 goals S.M.A.R.T. · estimate ' + e.score + '/100' : '') + ' · due ' +
+        new Date(data.due + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     });
     db.rpc('tt_get', { p_student_id: sid, p_pin_hash: pin, p_trimester: TRI }).then(({ data }) => {   // 25 Things card (T2 on)
       if (!data || !data.due) return;
