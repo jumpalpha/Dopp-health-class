@@ -3,6 +3,7 @@
 -- Closes the "peek and restart" hole on Chapter and Unit Tests:
 --  * An open (started, not turned in) test is RESUMED with the same questions instead of re-rolled.
 --  * Starting a test now starts the 15-minute retake wait too (before, only turning it in did).
+-- * Unit Tests are 40 questions (2x a Chapter Test: about 16 reasoning + 24 recall). Chapter Tests stay 20.
 -- Rollback: re-run the cw_test_start function from supabase/classwork_v4.sql.
 create or replace function public.cw_test_start(p_student_id uuid, p_pin_hash text, p_trimester text, p_unit int, p_ch int)
 returns jsonb language plpgsql security definer set search_path = public as $$
@@ -12,6 +13,7 @@ begin
   if not public._cw_ok(p_student_id, p_pin_hash, p_trimester) then raise exception 'Classwork is not open yet'; end if;
   r := public._cw_row(p_student_id, p_trimester, p_unit);
   if p_ch is null then
+    nr := nr * 2; n := n * 2;   -- Unit Test: 40 questions, worth twice a Chapter Test
     if r.status <> 'submitted' and (not public._cw_all_learned(p_unit, r.learn_best) or public._cw_avg2(p_unit, r.ch_stories) is null) then
       raise exception 'Finish Learn and the stories in every chapter first';
     end if;

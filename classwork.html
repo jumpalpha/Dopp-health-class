@@ -462,7 +462,7 @@ function matching(el, words) {
   });
 }
 
-// 3. CHAPTER TEST / UNIT TEST — 20 questions (about 8 reasoning + 12 recall), graded by the database
+// 3. CHAPTER TEST (20 questions: about 8 reasoning + 12 recall) / UNIT TEST (40 questions, worth 2x), graded by the database
 let test = null, testResult = null;
 function renderTest(el, opts) {
   const res = testResult && testResult.key === opts.key ? testResult : null;
@@ -519,7 +519,7 @@ function stepChapterTest(c, el) {
 }
 function paneUnitTest() {
   renderTest($('pane'), { key: 'unit', wk: 'U', ch: null, best: W.unit_best || 0, tries: W.unit_tries || 0, title: `Unit ${U.unit} Test`,
-    intro: `20 questions from every chapter in this unit (Chapters ${U.chapters.join(', ')}). You need <b>${R.unitPass}%</b> to pass. Retake it as often as you want, 15 minutes apart: your best score is your Unit Test grade, separate from your Classwork grade.`,
+    intro: `40 questions from every chapter in this unit (Chapters ${U.chapters.join(', ')}; worth twice a Chapter Test). You need <b>${R.unitPass}%</b> to pass. Retake it as often as you want, 15 minutes apart: your best score is your Unit Test grade, separate from your Classwork grade.`,
     after: W.unit_best >= R.unitPass ? '<span class="pill ok">✓ Passed</span>' : '' });
 }
 
