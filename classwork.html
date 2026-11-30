@@ -317,6 +317,7 @@ function hub(st, banner) {
   const by = {}; (st.units || []).forEach(w => { by[w.unit] = w; });
   app.innerHTML = banner + `<div class="card"><h2>Your Units</h2>
     <p class="muted">Each unit is split into chapters. In every chapter: <b>Learn</b> the words (80% to move on), <b>Practice</b>, take the <b>Chapter Test</b>, and write <b>3 short true stories</b> (fewer in a couple of short chapters). Then take the <b>Unit Test</b> and turn the unit in. Only Mr. Dopp reads your stories.</p>
+    <p class="muted" style="margin-top:8px">🔒 <b>Graded work opens 3 weeks before it's due.</b> Reading, vocab games and practice are always open, so read ahead any time.</p>
     <p class="muted" style="margin-top:8px">📌 <b>Unit 5 includes Chapter 27 (First Aid)</b>, to match Schoology. ⚡ <b>Units 6–9 (Chapters 17–26 and 28) are a light track:</b> they're open from day one, in any order. For your Checklist you only need <b>Learn (80%)</b> in each chapter, plus reading and Mastery. Tests and stories there are optional practice.</p></div>
     <div class="units">` + UNITS.map(u => {
       const w = by[u.unit];
@@ -328,8 +329,16 @@ function hub(st, banner) {
         const st3 = u.chapters.reduce((t, c) => t + (cs[c] || []).filter(Boolean).length, 0);
         pills = `<span class="pill ${learned === u.chapters.length ? 'ok' : 'go'}">Learned ${learned}/${u.chapters.length} chapters</span><span class="pill">Stories ${st3}/${u.chapters.reduce((t, c) => t + Math.min(3, Math.floor(u.terms.filter(x => x.c === c && x.s).length / 2)), 0)}</span>`;
       }
-      return `<a class="unit" href="classwork.html?unit=${u.unit}"><b>Unit ${u.unit}</b>${esc(u.title)}<div class="muted">Chapters ${u.chapters.join(', ')} · ${u.terms.length} words</div>${pills}</a>`;
+      return `<a class="unit" href="classwork.html?unit=${u.unit}"><b>Unit ${u.unit}</b>${esc(u.title)}<div class="muted">Chapters ${u.chapters.join(', ')} · ${u.terms.length} words</div>${pills}<span class="pill" data-opens="${u.chapters.join(',')}" hidden></span></a>`;
     }).join('') + `<a class="unit" id="fe-tile" href="final_exam.html" style="border:2px solid #b38600"><b>🏁 Final Exam</b>The whole course<div class="muted">100 questions · 3 tries · best score counts</div><span class="pill" id="fe-pill">…</span></a></div>`;
+  // 3-week window (2026-11-30): graded work opens 3 weeks before it's due; show when a unit's first chapter opens
+  db.rpc('cw_windows', { p_trimester: TRI }).then(({ data }) => {
+    if (!data || !data.ch) return; const today = new Date(Date.now() - 7 * 3600e3).toISOString().slice(0, 10);
+    document.querySelectorAll('[data-opens]').forEach(el => {
+      const ds = el.dataset.opens.split(',').map(c => data.ch[c]).filter(Boolean).sort(); if (!ds.length || ds[0] <= today) return;
+      el.hidden = false; el.textContent = '🔒 Opens ' + new Date(ds[0] + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+    });
+  });
   // Final Exam is always listed; it stays locked until Mr. Dopp unlocks it (Teacher Dashboard → Final Exam)
   db.rpc('fe_status', { p_student_id: S.sid, p_pin_hash: S.pin, p_trimester: TRI }).then(({ data, error }) => {
     const pill = $('fe-pill'); if (!pill) return;
