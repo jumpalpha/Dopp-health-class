@@ -140,7 +140,7 @@ a.btn { text-decoration:none; display:inline-block; margin-top:12px; }
         const rowDates = out.rows.length ? all.filter(x => out.rows.some(([y0, y1]) => x.y >= y0 && x.y <= y1)) : all;
         out.dates = rowDates.map(x => x.d);
         const inTerm = out.dates.some(d => d >= a && d <= b);
-        (inTerm ? out.found : out.missing).push(NEEDS_DATE[k] + (out.dates.length && !inTerm ? ' (WELL 255 shows ' + out.dates.join(', ') + ')' : ''));
+        (inTerm ? out.found : out.missing).push(NEEDS_DATE[k] + (out.dates.length && !inTerm ? ' (WELL 255 shows ' + out.dates.map(d => { const [y, m, dd] = d.split('-'); return +m + '/' + +dd + '/' + y; }).join(', ') + ')' : ''));
       }
     } catch (e) { out.ocr_failed = true; }
     if (NEEDS_GREEN[k]) { out.green = await greenPixels(url, out.rows); (out.green >= 40 ? out.found : out.missing).push(NEEDS_GREEN[k]); }

@@ -100,6 +100,20 @@ main { position:relative; z-index:10; }
 .sec-head h2 { font-family:var(--display); font-size:clamp(24px,3.2vw,32px); font-weight:800; letter-spacing:-.02em; line-height:1.1; margin-top:8px; }
 .sec-note { font-size:14px; color:var(--muted); }
 .signed-out .only-in, .signed-in .only-out { display:none !important; }
+/* START HERE sign-up (2026-11-30) */
+.su { border-radius:24px; padding:22px; margin:18px auto 0; max-width:1100px; border-color:rgba(255,209,102,.35); }
+.su-head h2 { font:800 24px var(--display); margin:4px 0 6px; } .su-head p { color:var(--muted); }
+.su-part { margin-top:14px; border:1px solid var(--line); border-radius:16px; background:rgba(0,0,0,.18); }
+.su-part summary { cursor:pointer; padding:14px 16px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-size:17px; list-style:none; }
+.su-part summary::-webkit-details-marker { display:none; }
+.su-n { width:28px; height:28px; border-radius:50%; display:grid; place-items:center; background:var(--gold); color:var(--ink); font-weight:900; }
+.su-pill { margin-left:auto; border-radius:99px; padding:2px 10px; font-size:13px; font-weight:800; background:rgba(255,255,255,.1); }
+.su-pill.ok { background:var(--emerald); color:#05261b; } .su-pill.wait { background:var(--sky); color:#071a2b; } .su-pill.bad { background:var(--crimson); color:#fff; }
+.su-body { padding:0 18px 16px; } .su-body h3 { font-size:16px; margin:14px 0 4px; color:var(--gold); }
+.su-body ol { margin:0 0 0 22px; } .su-body li { margin:3px 0; } .su-body a { color:var(--sky); }
+.su-tip { margin:8px 0; padding:8px 12px; border-radius:10px; background:rgba(56,191,255,.08); border:1px solid rgba(56,191,255,.25); font-size:15px; }
+.su-help { color:var(--muted); font-size:14px; margin-top:10px; }
+
 
 /* SIGNED-OUT HERO */
 .signin-hero { margin-top:112px; padding:clamp(28px,5vw,56px); border-radius:28px; overflow:hidden; position:relative; display:grid; gap:28px; align-items:center; }
@@ -570,6 +584,60 @@ main { position:relative; z-index:10; }
       </a>
     </div>
   </section>
+
+   <!-- START HERE: class + Advanced Opportunities sign-up (2026-11-30). First thing every trimester.
+        Detailed steps from wellness-255-signup-guide.html; each part ends with its proof upload on proof.html. -->
+   <section class="su glass only-in" id="signup" hidden aria-labelledby="su-h">
+     <div class="su-head"><span class="eyebrow">Start here · do this first</span>
+       <h2 id="su-h">🚀 Sign up for WELL 255 and get it paid for</h2>
+       <p>Two parts, in order. Part 1 registers you for the college class through CSI. Part 2 has the state pay the $225 through Advanced Opportunities. Each part ends with a screenshot you turn in as proof (10 points each).</p></div>
+
+     <details class="su-part" id="su-csi" open>
+       <summary><span class="su-n">1</span><b>Register for the class through CSI (DualEnroll)</b> <span class="su-pill" data-pf="csi">…</span></summary>
+       <div class="su-body">
+         <p class="su-tip">Before you start: you're taking <b>WELL 255 Wellness Through Healthy Living</b> (3 college credits) through the <b>College of Southern Idaho (CSI)</b>, taught by Mr. Dopp at <b>Thunder Ridge High School</b>. If more than one section shows up online, ask Mr. Dopp which one is his.</p>
+         <h3>Step 1: Create your DualEnroll account</h3>
+         <ol><li>Go to <a href="https://csi.dualenroll.com" target="_blank" rel="noopener"><b>csi.dualenroll.com</b></a>.</li>
+           <li>Click <b>Create My DualEnroll Account</b>.</li>
+           <li>Fill in your name, birthdate and email, and choose <b>Thunder Ridge High School</b>. Click <b>Create Account</b>.</li>
+           <li>Check your email for a message from <b>noreply@dualenroll.com</b> and click <b>Confirm my account</b>.</li>
+           <li>Log back in and fill out the <b>Student Application</b> (basic info about you and your school).</li></ol>
+         <p class="su-tip">Confirming your email does <b>not</b> register you for the class yet. Do Step 2.</p>
+         <h3>Step 2: Register for WELL 255</h3>
+         <ol><li>Log in to DualEnroll and click the <b>Courses</b> tab.</li>
+           <li>Search for <b>WELL 255</b> or <b>Wellness Through Healthy Living</b>.</li>
+           <li>Use the filters to find the section at <b>Thunder Ridge High School</b> taught by <b>Alan Dopp</b>.</li>
+           <li>Click the course title to open the <b>Course Detail</b> page.</li>
+           <li>Under <b>Available Sections</b>, pick Mr. Dopp's section and click <b>Register</b>.</li></ol>
+         <p class="su-tip">Registration can take up to <b>two business days</b>. You'll get an email or text when it's done, plus a <b>CSI Student ID</b> and a <b>CSI student email</b>. Save both. Your schedule is at <b>my.csi.edu</b>.</p>
+         <h3>Step 3: Turn in your proof</h3>
+         <ol><li>Take a screenshot that shows you are registered for WELL 255. Chromebook: <b>Ctrl + Shift + Show windows</b>, then drag around it.</li>
+           <li>Upload it on <a href="proof.html"><b>📎 Turn in Proof</b></a> under <b>00a - Part 1: CSI Sign-up</b>.</li></ol>
+         <p class="su-help">Problems with DualEnroll? CSI Early College: <b>dualcredit@csi.edu</b> · 208-933-2320.</p>
+       </div>
+     </details>
+
+     <details class="su-part" id="su-ao" open>
+       <summary><span class="su-n">2</span><b>Get it paid for: Advanced Opportunities</b> <span class="su-pill" data-pf="ao">…</span></summary>
+       <div class="su-body">
+         <p class="su-tip">Idaho gives every public school student in grades 7–12 money for classes like this one through <b>Advanced Opportunities (AO)</b>. WELL 255 is 3 credits at $75 each, <b>$225</b>. Do Part 1 first: you can't request funding for a class you aren't registered for.</p>
+         <h3>Step 1: Create your Advanced Opportunities account</h3>
+         <ol><li>Go to <a href="https://advancedops.sde.idaho.gov" target="_blank" rel="noopener"><b>advancedops.sde.idaho.gov</b></a>.</li>
+           <li>Click <b>Create an Account</b> and fill in your information. (Already have one? Click <b>Login</b>.)</li>
+           <li>Your school has to activate the account. If it isn't active yet, see the counseling office.</li></ol>
+         <h3>Step 2: Request funding for WELL 255</h3>
+         <ol><li>Log in and choose <b>Request Funding</b>.</li>
+           <li>Request <b>WELL 255 Wellness Through Healthy Living</b>, provider <b>College of Southern Idaho</b>, school <b>Thunder Ridge High School</b>, for this school year.</li>
+           <li>Not sure how Thunder Ridge does it? Ask the counseling office for your <b>AO designee</b>. Sometimes the counselor submits the request for you.</li></ol>
+         <h3>Step 3: Check that it's approved</h3>
+         <ol><li>Open the page that lists your <b>funding requests</b>: the table with School Year, Provider, Course Name, Submitted Date and a colored dot.</li>
+           <li>Find your <b>WELL 255</b> row. Its <b>Submitted Date</b> must be from this trimester, and it needs a <b>green dot</b>. Purple, yellow or red dot? See your AO designee.</li></ol>
+         <h3>Step 4: Turn in your proof</h3>
+         <ol><li>Take a screenshot of the whole table so the WELL 255 row shows: course name, <b>Thunder Ridge High School</b>, <b>College of Southern Idaho</b>, the <b>Submitted Date</b> and the <b>green dot</b>.</li>
+           <li>Upload it on <a href="proof.html"><b>📎 Turn in Proof</b></a> under <b>00b - Part 2: Advanced Opportunities Sign-up</b>. It checks your screenshot right away and tells you if anything is missing.</li></ol>
+       </div>
+     </details>
+   </section>
 
   <!-- NEXT UP -->
   <section class="next-up accent-card only-in" id="next-up" aria-live="polite"></section>
@@ -1535,6 +1603,37 @@ function showToast(msg) {
 // INIT
 // ═══════════════════════════════════════════════════════════
 init();
+</script>
+
+<script>
+/* START HERE status (2026-11-30): show each part's proof status; collapse a part once it's approved.
+   Hidden when this trimester has no CSI/AO proof items (T1). Server: supabase/proofs.sql (pf_status). */
+(function () {
+  const TRI = (window.TERM && TERM.id) || '2026-T1';
+  let done = false, busy = false;
+  async function run() {
+    if (done || busy || !window.supabase) return;
+    let id, pin; try { const r = window.DoppRemember && DoppRemember.get(); id = localStorage.getItem('qSID_' + TRI) || (r && r.sid); pin = sessionStorage.getItem('qPIN_' + TRI) || (r && r.pin); } catch (e) {}
+    if (!id || !pin) return;
+    busy = true;
+    try {
+      const db = window.supabase.createClient('https://gmeyamrlqfrabtslsweu.supabase.co', 'sb_publishable_zClDCZZQEfC9DILpesPiHg_IcyRqW-c');
+      const { data, error } = await db.rpc('pf_status', { p_student_id: id, p_pin_hash: pin, p_trimester: TRI });
+      if (error || !data) return;
+      const items = {}; (data.items || []).forEach(i => items[i.key] = i);
+      if (!items.csi && !items.ao) return;
+      document.getElementById('signup').hidden = false; done = true;
+      ['csi', 'ao'].forEach(k => {
+        const it = items[k], pill = document.querySelector(`.su-pill[data-pf="${k}"]`); if (!it || !pill) return;
+        const st = it.status;
+        pill.textContent = st === 'approved' ? '✓ Done' : st === 'pending' ? 'Proof waiting for Mr. Dopp' : st === 'returned' ? 'Proof returned, fix it' : 'Not done yet';
+        pill.className = 'su-pill' + (st === 'approved' ? ' ok' : st === 'pending' ? ' wait' : st === 'returned' ? ' bad' : '');
+        if (st === 'approved') document.getElementById('su-' + k).open = false;
+      });
+    } catch (e) {} finally { busy = false; }
+  }
+  const t = setInterval(() => { run(); if (done) clearInterval(t); }, 2000); run();
+})();
 </script>
 </body>
 </html>
