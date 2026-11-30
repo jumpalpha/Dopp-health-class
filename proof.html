@@ -62,7 +62,8 @@ a.btn { text-decoration:none; display:inline-block; margin-top:12px; }
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const day = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
   let ses = null, D = null;
-  const picked = {}, checks = {};   // item key -> shrunk JPEG data URL / instant check result
+  const picked = {}, checks = {};
+  const SIGNUP = ['csi', 'ao'];   // turned in on quest.html (Start Here), not here — proof_signup.js   // item key -> shrunk JPEG data URL / instant check result
 
   // ───────── instant check on upload (2026-11-30) ─────────
   // Reads the screenshot on the student's own device (Tesseract OCR, loaded only when needed) and
@@ -207,9 +208,10 @@ a.btn { text-decoration:none; display:inline-block; margin-top:12px; }
 
   function draw(msg) {
     $('app').innerHTML = `<h1>Turn in Proof</h1>
-      <p class="sub">Some assignments happen outside doppsclass.com. Upload a screenshot or photo here as proof. Mr. Dopp checks it, and the score goes into Schoology on grading day.</p>
+      <p class="sub">Image Maker and the Poster happen outside doppsclass.com. Upload a screenshot or photo here as proof. Mr. Dopp checks it, and the score goes into Schoology on grading day.</p>
       ${msg ? `<div class="card note ok">${msg}</div>` : ''}
-      ${D.items.length ? D.items.map(card).join('') : '<div class="card">Nothing to turn in this trimester.</div>'}`;
+      ${D.items.some(i => SIGNUP.includes(i.key)) ? '<div class="card">🚀 <b>CSI and Advanced Opportunities sign-up</b> proofs are turned in on your <a href="quest.html" style="color:var(--gold)">Quest page</a>, in the <b>Start Here</b> section.</div>' : ''}
+      ${D.items.filter(i => !SIGNUP.includes(i.key)).map(card).join('') || '<div class="card">Nothing else to turn in this trimester.</div>'}`;
     document.querySelectorAll('[data-f]').forEach(inp => inp.onchange = async () => {
       const k = inp.dataset.f, f = inp.files && inp.files[0]; $('er-' + k).textContent = '';
       if (!f) return;

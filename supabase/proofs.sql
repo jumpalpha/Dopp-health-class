@@ -149,3 +149,6 @@ grant execute on function public.pf_teacher_review(text, uuid, text, text, text,
 alter table public.proofs add column if not exists precheck jsonb, add column if not exists check_note text, add column if not exists reviewed_by text;
 -- 2026-11-30 (later): pf_submit refuses item 'ao' unless p_check->>'ok' = 'true' (the screenshot passed the
 -- on-device check). Orion: "Do not allow submissions until it passes the tests needed." Patched live.
+-- 2026-11-30 (later): status 'exempt' + pf_exempt(p_teacher_pass, p_student_id, p_trimester, p_items text[]).
+-- Mr. Dopp types the dashboard password on the student's Quest page (Start Here → "Mr. Dopp only: exempt this
+-- student"). CSI/AO proofs are turned in only in the Start Here section on quest.html (proof_signup.js).

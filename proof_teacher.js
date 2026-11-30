@@ -27,7 +27,7 @@
       <div class="card"><p class="bt-note" style="margin:0">📎 Students turn in proof on <b>Turn in Proof</b> (linked on their Quest page and Checklist).
         Approve gives full points unless you type a lower score. Return sends your note back so they can upload again. Grading Time posts approved scores to Schoology.</p></div>
       <div class="rt-bar">
-        <select id="pf-show">${[['pending', 'Waiting (' + counts('pending') + ')'], ['approved', 'Approved (' + counts('approved') + ')'], ['returned', 'Returned (' + counts('returned') + ')'], ['all', 'All (' + P.length + ')']]
+        <select id="pf-show">${[['pending', 'Waiting (' + counts('pending') + ')'], ['approved', 'Approved (' + counts('approved') + ')'], ['returned', 'Returned (' + counts('returned') + ')'], ['exempt', 'Exempt (' + counts('exempt') + ')'], ['all', 'All (' + P.length + ')']]
           .map(([v, t]) => `<option value="${v}"${v === show ? ' selected' : ''}>${t}</option>`).join('')}</select>
         <select id="pf-item"><option value="all">All assignments</option>${ITEMS.map(i => `<option value="${esc(i.key)}"${i.key === item ? ' selected' : ''}>${esc(i.name)}</option>`).join('')}</select>
         <button class="btn btn-sm" data-pf="refresh">↻ Refresh</button>
