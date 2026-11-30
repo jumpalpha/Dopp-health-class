@@ -1,0 +1,9 @@
+-- college_ao_check.sql — "College AO Check" (added 2026-11-30). Applied live as migration "college_ao_check".
+-- Per student: (1) CSI DualEnroll registration, (2) Advanced Opportunities money (live: proofs item 'ao'),
+-- (3) the outside sign-up spreadsheet (link pasted on the dashboard page; someone else builds the sheet).
+-- cao_settings: sheet_url, last_run_at, last_run_note (per trimester).
+-- cao_rows: one row per class student (student_id) or per unmatched name found on CSI's list / the sheet
+--   (student_id null, shown as "not in class"): csi_student_id, csi jsonb, sheet jsonb, issues text[].
+-- Teacher RPCs: cao_teacher_list(pass, tri), cao_set_sheet(pass, tri, url). The run itself writes with SQL
+-- (no passphrase) from the "College AO check" procedure. Page: cao_teacher.js.
+-- (Full DDL: see the migration; kept here as the reference.)
