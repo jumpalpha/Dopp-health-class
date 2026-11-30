@@ -200,7 +200,7 @@ nav { position:sticky; top:0; z-index:10; display:flex; align-items:center; just
         <li><b>Most items check themselves off</b> when you really do them while signed in on the Quest page. Just opening a page doesn't count.</li>
         <li><b>Reading:</b> scroll through each lesson in the chapter reader and actually read it.</li>
         <li><b>Vocab games:</b> play a whole round. Skipping words doesn't count.</li>
-        <li><b>Only two boxes are yours to tick:</b> Schoology homework and tests taken in class. They're reminders, not grades, and give no XP.</li>
+        ${cfg.self_report ? `<li><b>Only two boxes are yours to tick:</b> Schoology homework and tests taken in class. They're reminders, not grades, and give no XP.</li>` : `<li><b>Nothing to tick yourself:</b> tests, Classwork and projects done on DoppsClass all check themselves off.</li>`}
         <li>Tap a chapter to open it. Tap an item's name to go do it.</li></ul></details>`;
     $('app').innerHTML =
       Checklist.render(v, { manualEnabled: true, title: (name ? name + '’s' : 'My') + ' Trimester Checklist',

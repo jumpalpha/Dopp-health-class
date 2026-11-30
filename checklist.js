@@ -133,6 +133,7 @@
       min_override: {},                      // item id → minutes (teacher override for one item)
       excuse_before: tri === '2026-T1' || !TERM_DATES[tri] ? 5 : 1,   // class-wide: everything for chapters below this is excused (T1 started before tracking)
       cw_required: tri !== '2026-T1',       // Unit Classwork: optional + counted as done in T1 (new, gathering feedback); required from T2
+      self_report: tri === '2026-T1',       // 2026-11-30: student-ticked boxes (Schoology homework, outside tests, Unit 3 project) are T1 only; from T2 the site tracks all of it
       light_required: tri !== '2026-T1'     // 2026-11-18: chapters 17–28 required as a LIGHT track from T2 (read + Learn 80% + Mastery), any order, any time
     };
   }
@@ -142,6 +143,7 @@
     ['hw', 'acts', 'boss', 'minutes', 'min_override'].forEach(k => { out[k] = Object.assign({}, base[k], s[k] || {}); });
     if (!Array.isArray(out.tests)) out.tests = base.tests;
     if (!Array.isArray(out.off)) out.off = [];
+    out.self_report = base.self_report;    // not overridable by a saved config
     return out;
   }
 
@@ -242,13 +244,13 @@
         href: 'mastery.html?ch=' + c });
       if (!required) return items.map(it => finish(it));
       if (TESTED.indexOf(c) >= 0) items.push(chTestItem(c));
-      if (cfg.hw[c] !== false) {
+      if (cfg.self_report && cfg.hw[c] !== false) {
         const mk = 'hw:ch' + c;
         items.push({ id: mk, kind: 'manual', label: 'Homework done in Schoology',
           status: manual[mk] && manual[mk].on ? 'reported' : 'not_started', key: mk,
           detail: 'Tick this yourself once it\'s turned in on Schoology' });
       }
-      cfg.tests.forEach(t => {
+      (cfg.self_report ? cfg.tests : []).forEach(t => {
         const chs = (t.chapters || []).map(Number);
         if (!chs.length || Math.max.apply(null, chs) !== c) return;     // show a test on its last chapter
         const mk = 'test:' + t.id;
@@ -256,7 +258,7 @@
           status: manual[mk] && manual[mk].on ? 'reported' : 'not_started', key: mk,
           detail: 'Tick this yourself after you take it in class' });
       });
-      if (c === 9) {   // Unit 3 project (chapters 6–9): sits at the end of Ch 9, before Ch 10
+      if (c === 9 && cfg.self_report) {   // Unit 3 project (T1 only; T2+ uses the site-tracked Family Chart + Four Generations cards) (chapters 6–9): sits at the end of Ch 9, before Ch 10
         const mk = 'test:unit3-roots';   // manual key reuses the server's allowed test: pattern
         items.push({ id: 'proj:roots', kind: 'manual', label: 'Unit 3 Project: Roots & Branches',
           status: manual[mk] && manual[mk].on ? 'reported' : 'not_started', key: mk, href: 'family_quest.html',

@@ -142,10 +142,10 @@
       <div class="clt-row"><label class="clt-num">Start <input type="date" data-date="start" value="${esc(c.start)}"></label>
       <label class="clt-num">End <input type="date" data-date="end" value="${esc(c.end)}"></label></div>
       <p class="cl-detail">Chapters 1–16 get target dates spread evenly from start to 5 days before the end (a review week). School-year defaults: T1 Sep 2–Nov 20, T2 Dec 1–Mar 5, T3 Mar 8–Jun 3.</p></div>
-      <div class="card"><div class="card-title">Schoology homework — untick chapters with no separate homework</div><div class="clt-wrapchk">${hw}</div></div>
+      ${c.self_report ? `<div class="card"><div class="card-title">Schoology homework — untick chapters with no separate homework</div><div class="clt-wrapchk">${hw}</div></div>
       <div class="card"><div class="card-title">Formal tests (taken outside DoppsClass)</div>
         <p class="cl-detail">One test per group, separated by semicolons. Example: <code>1,2; 3,4,5; 6,7,8,9</code> = 3 tests. A chapter in no group has no test box. Leave empty for no test boxes.</p>
-        <input type="text" id="clt-tests" value="${esc(tests)}" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border)"></div>
+        <input type="text" id="clt-tests" value="${esc(tests)}" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border)"></div>` : `<div class="card"><div class="card-title">Student-ticked boxes</div><p class="cl-detail">None this trimester. Chapter/Unit Tests, Classwork and the Roots &amp; Branches projects are all tracked by the site.</p></div>`}
       <div class="card"><div class="card-title">Minimums</div><div class="clt-row" style="flex-wrap:wrap">
         ${num('trail_days', 'Wellness Trail play days', 1, 30)}${num('sprite_days', 'Sprite care days', 1, 80)}${num('sprite_quiz', 'Sprite chapter questions', 0, 500)}
         ${num('live_min', 'Live games', 0, 30)}${num('review_min', 'Weak-area reviews', 0, 30)}
@@ -193,8 +193,8 @@
       ['Read chapter lessons (Ch 1–16)', 'Each lesson section in the chapter reader must be scrolled to its end AND on screen at least 15 seconds while the tab is open. Students see these instructions above the reader. Opening the page or the PDF alone does not count.', 'checklist_events (kind read), via checklist_track.js'],
       ['Vocab: Flashcard Flip, Speed Quiz, Word Builder, Concept Map', 'A full round reaches the results screen with 80%+ of terms really answered (flipped cards; picked answers; typed answers; placed + checked chips). Skips, reveals and timeouts do not count; ~1.2 s per answer minimum.', 'checklist_events (kind vocab)'],
       ['Chapter Mastery practice', 'A saved passing attempt (8/10). Separate from formal tests.', 'mastery_attempts (existing)'],
-      ['Homework in Schoology', 'Student ticks/unticks the box. Student reported; no XP; Schoology is the record.', 'checklist_manual'],
-      ['Test outside DoppsClass', 'Student ticks/unticks per test group you set. Student reported; no XP.', 'checklist_manual'],
+      ['Homework in Schoology (T1 only)', 'Student ticks/unticks the box. Student reported; no XP; Schoology is the record.', 'checklist_manual'],
+      ['Test outside DoppsClass (T1 only)', 'Student ticks/unticks per test group you set. Student reported; no XP.', 'checklist_manual'],
       ['Hatch sprite', 'A sprite exists for the student this trimester.', 'student_pets (existing)'],
       ['Sprite care over time', 'Distinct days with at least one healthy habit logged. Habits are self-logged in the game.', 'pet_care_days (new trigger; backfilled from current streaks)'],
       ['Feed sprite knowledge', 'Total chapter questions answered right in the Sprite page (checked on the student\'s device).', 'pet_care_days.quiz'],
@@ -270,8 +270,10 @@
     if (rel && !S.cfg.released && !confirm('Open the checklist to ALL students now? They will see a checklist button on their Quest page.')) return;
     c.released = rel;
     c.off = [...document.querySelectorAll('[data-off]')].filter(i => i.checked).map(i => i.dataset.off);
-    const groups = $('clt-tests').value.split(';').map(g => g.split(/[ ,]+/).map(Number).filter(n => n >= 1 && n <= 16)).filter(g => g.length);
-    c.tests = groups.map((g, i) => ({ id: 't' + (i + 1), label: 'Test ' + (i + 1), chapters: [...new Set(g)].sort((a, b) => a - b) }));
+    if ($('clt-tests')) {   // only shown when student-ticked boxes are on (T1)
+      const groups = $('clt-tests').value.split(';').map(g => g.split(/[ ,]+/).map(Number).filter(n => n >= 1 && n <= 16)).filter(g => g.length);
+      c.tests = groups.map((g, i) => ({ id: 't' + (i + 1), label: 'Test ' + (i + 1), chapters: [...new Set(g)].sort((a, b) => a - b) }));
+    }
     if (c.end <= c.start) return alert('End date must be after the start date.');
     try { await rpc('cl_teacher_config_set', { p_config: c }); S.cfg = C.config(c, TRIMESTER); $('clt-saved').textContent = 'Saved ✓'; }
     catch (err) { alert(missingDb(err) ? 'The database is not set up yet, so settings cannot be saved.' : 'Could not save: ' + err.message); }
