@@ -4,13 +4,14 @@
 //   cw:N  Unit N Classwork (turned in) -> final % x points     ch:N  Chapter N Test best % x points
 //   ut:N  Unit N Test best % x points                          fe    Final Exam best % x points
 //   cl    Checklist % x points (3 x %)                         none  the student types their Schoology score
-//   pf:K  approved proof (proof.html) % x points               op    Outcomes Paper (turned in) prescreen expected %    fin   Financial submitted on the site = 100% until graded    fg    Four Generations (turned in) estimate %    fc    Family Chart (turned in) estimate %    gc    Goal Writing (turned in) coach estimate %    tt    25 Things score (list 35 + notes 15) % x points    wc    Weight Control certificate turned in: 100%, stamped half points 50%
+//   pf:K  approved proof (proof.html) % x points               op    Outcomes Paper (turned in) prescreen expected %    fin   Financial submitted on the site = 100% until graded    fg    Four Generations (turned in) estimate %    fc    Family Chart (turned in) estimate %    gc    Goal Writing (turned in) coach estimate %    tt    25 Things score (list 35 + notes 15) % x points    wc    Weight Control certificate turned in: 100%, stamped half points 50%    rc    Reading Check certificate turned in: 100% (level/speed never count)
 window.GRADES_T2 = {
   term: '2026-T2',
   updated: '2026-11-30 (dates moved: 1-week start period)',
   items: [
     { n: '00a - Part 1: CSI Sign-up (proof)', cat: 'Classwork', pts: 10, due: '2026-12-10', src: 'pf:csi' },
     { n: '00b - Part 2: Advanced Opportunities Sign-up (proof)', cat: 'Classwork', pts: 10, due: '2026-12-10', src: 'pf:ao' },
+    { n: '00c - Reading Check', cat: 'Classwork', pts: 5, due: '2026-12-10', src: 'rc' },
     { n: 'Magic School - Image Maker', cat: 'Classwork', pts: 10, due: '2026-12-10', src: 'pf:imagemaker' },
     { n: '01 - 16 Personalities', cat: 'Projects', pts: 50, due: '2026-12-10', src: 'pf:personalities' },
     { n: 'Chapter 1 Test (doppsclass)', cat: 'Tests', pts: 100, due: '2026-12-10', src: 'ch:1' },

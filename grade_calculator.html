@@ -164,10 +164,11 @@ async function load() {
   if (!S || !db) { app.innerHTML = '<div class="card"><h2>Sign in first</h2><p>Open the <a href="quest.html">Quest page</a> and sign in with your PIN, then come back here.</p></div>'; return; }
   if (!G || G.term !== TRI) { app.innerHTML = '<div class="card"><h2>Not set up yet</h2><p>The grade list for this trimester is coming soon.</p></div>'; return; }
   loadMine();
-  const [cl, cw, fe, hq, pf, wc, tt, gc, fc, fg, fin, op] = await Promise.all([db.rpc('cl_student', args()), db.rpc('cw_status', args()), db.rpc('fe_status', args()), db.rpc('hq_status', args()), db.rpc('pf_status', args()), db.rpc('get_weight_control_quest_progress', args()), db.rpc('tt_get', args()), db.rpc('gc_get', args()), db.rpc('fc_get', args()), db.rpc('fg_get', args()), db.rpc('fin_get', args()), db.rpc('op_get', args())]);
+  const [cl, cw, fe, hq, pf, wc, tt, gc, fc, fg, fin, op, rc] = await Promise.all([db.rpc('cl_student', args()), db.rpc('cw_status', args()), db.rpc('fe_status', args()), db.rpc('hq_status', args()), db.rpc('pf_status', args()), db.rpc('get_weight_control_quest_progress', args()), db.rpc('tt_get', args()), db.rpc('gc_get', args()), db.rpc('fc_get', args()), db.rpc('fg_get', args()), db.rpc('fin_get', args()), db.rpc('op_get', args()), db.rpc('reading_status', args())]);
   if (pf.data) (pf.data.items || []).forEach(i => { if (i.status === 'approved' && i.score != null) SITE['pf:' + i.key] = i.score * 100 / i.pts; });
   const w = wc.data && wc.data[0]; if (w && w.is_submitted) SITE.wc = w.draft_data && w.draft_data.body && w.draft_data.body.hwChanged ? 50 : 100;   // certificate turned in = 100; stamped (height/weight changed) = half. Same rule as Grading Time
   if (op.data && op.data.status === 'submitted' && op.data.report) SITE.op = (op.data.posted_score != null ? op.data.posted_score : op.data.report.expected) * 100 / 200;   // Outcomes Paper /200
+  if (rc.data && rc.data.turned_in_at) SITE.rc = 100;   // 00c Reading Check: finished + certificate turned in = 5/5 (level/speed never count)
   if (fin.data && fin.data.status === 'submitted') SITE.fin = 100;   // Financial: turned in on the site (Grading Time may give 80 for a brief reflection)
   if (fg.data && fg.data.status === 'submitted' && fg.data.est) SITE.fg = fg.data.posted_score != null ? fg.data.posted_score : fg.data.est.score;   // Four Generations
   if (fc.data && fc.data.status === 'submitted' && fc.data.est) SITE.fc = fc.data.posted_score != null ? fc.data.posted_score : fc.data.est.score;   // Family Chart

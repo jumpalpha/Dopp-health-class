@@ -1292,8 +1292,9 @@ async function readingLink() {
   const { data, error } = await db.rpc('reading_status', { p_student_id: student.id, p_pin_hash: studentPinHash, p_trimester: TRIMESTER });
   if (error || !data || !student) return;
   const a = document.getElementById('rc-link');
-  a.innerHTML = data.attempts ? '📖 My Reading Check <small>🔒 private</small>'
-    : '📖 Reading Check <small>new · ~7 min · 🔒 private</small>';
+  a.innerHTML = data.turned_in_at ? '📖 My Reading Check <small>✔ turned in · 🔒 private</small>'
+    : data.attempts ? '📖 My Reading Check <small>turn in for 5 pts · 🔒 private</small>'
+    : '📖 My Reading Check <small>new · ~7 min · 5 pts · 🔒 private</small>';
   a.style.display = 'inline-flex';
 }
 async function checklistLink() {

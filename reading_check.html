@@ -60,6 +60,18 @@ nav { position:sticky; top:0; z-index:10; display:flex; align-items:center; just
 .veil { filter:blur(14px); user-select:none; }
 .msg { background:#fff; border:1px solid var(--border); border-radius:16px; padding:26px 20px; text-align:center; font-size:15px; line-height:1.6; margin-top:16px; }
 .err { color:#B4123A; font-weight:800; margin-top:10px; }
+/* Certificate of completion (00c - Reading Check, 5 pts, 2026-12-01). Shows name + date only, never level/speed. */
+.cert { position:relative; margin-top:16px; text-align:center; background:#fffdf3; border:6px double #c9a227; border-radius:18px; padding:26px 18px 22px; color:#1C1A2E; }
+.cert .ck { font:800 12.5px 'Nunito',sans-serif; letter-spacing:2px; text-transform:uppercase; color:var(--gold-text); }
+.cert h2 { font:700 clamp(22px,6vw,30px) 'Cinzel',serif; color:#1C1A2E; margin:6px 0 2px; }
+.cert .nm { font:700 clamp(24px,7vw,34px) 'Cinzel',serif; color:var(--gold-text); border-bottom:2px solid #e2c56a; display:inline-block; padding:4px 18px; margin:10px 0 6px; }
+.cert p { font-size:15px; line-height:1.55; margin-top:6px; }
+.cert .sig { display:flex; justify-content:space-between; gap:12px; margin-top:18px; font-size:13px; color:var(--dim); }
+.cert .sig b { display:block; font:700 17px 'Cinzel',serif; color:#1C1A2E; }
+.cert .stamp { display:inline-block; margin-top:14px; font:900 15px 'Nunito',sans-serif; color:var(--emerald-text); border:3px solid var(--emerald-text); border-radius:10px; padding:5px 12px; transform:rotate(-3deg); }
+.pts { display:inline-block; font:900 13px 'Nunito',sans-serif; background:var(--gold); color:#1C1A2E; border-radius:999px; padding:4px 10px; margin-top:8px; }
+html.dark .cert { background:#fffdf3; color:#1C1A2E; }
+@media print { nav, .btn, #reveal, .hint, .result, .hero { display:none !important; } .cert { border-width:8px; } }
 html.dark .passage, html.dark .sent { background:#1d1b2e; }
 @media (max-width:480px) { .passage { font-size:17.5px; padding:14px 12px; } .sent { font-size:21px; } }
 </style>
@@ -98,7 +110,7 @@ html.dark .passage, html.dark .sent { background:#1d1b2e; }
   const MIN = 3, MAX = 13, START = 8, MAX_PASSAGES = 7, PASS = 5, SPEED_SECS = 60;
   const label = L => L <= 2 ? 'Below Grade 3' : L >= 13 ? 'College level' : 'Grade ' + L;
 
-  let ses = null, status = null, form = 'A', t0 = 0, busy = false, finished = false;
+  let ses = null, status = null, turnedIn = null, demoTurn = false, form = 'A', t0 = 0, busy = false, finished = false;
   const ok = s => s.right >= Math.min(PASS, s.of - 1);   // 5 of 6 (or all but one) = read comfortably
   let steps = [], cur = START, step = 2, lastDir = 0;
   let sre = { right: 0, wrong: 0, order: [], i: 0, end: 0, timer: null };
@@ -120,7 +132,8 @@ html.dark .passage, html.dark .sent { background:#1d1b2e; }
   function intro() {
     view(`<section class="hero"><h1>📖 Reading Check</h1>
         <p>A quick check (about 7 minutes) that shows the reading level where you read comfortably.
-        It is <b>not graded</b> and gives no XP — just do your honest best.</p>
+        Finish it and turn in your certificate for <b>5 points</b> (Schoology: 00c - Reading Check).
+        Your reading level and speed <b>don't</b> count for points, so just do your honest best.</p>
         <div class="lock">🔒 Private — only you and Mr. Dopp ever see your result</div></section>
       <section class="sec"><h2>How it works</h2>
         <ul><li><b>Part 1 · Passages (about 5 min).</b> Read a short passage. Some words are missing — pick the word that makes sense in each blue box. Passages get harder or easier based on how you do.</li>
@@ -144,9 +157,46 @@ html.dark .passage, html.dark .sent { background:#1d1b2e; }
         <p class="hint" style="margin-top:14px">Reading level grows with practice — reading anything you enjoy for 20 minutes a day really helps.
           Your result is never posted, ranked or shown to classmates. You can retake it any time — every try is saved privately for Mr. Dopp.</p>
         <button class="btn btn-dark btn-wide" id="again">🔁 Take it again</button>
-        <a class="btn btn-wide" href="quest.html">⚔ Back to Quest</a></section>`);
+        <a class="btn btn-wide" href="quest.html">⚔ Back to Quest</a></section>
+      ${certHTML()}`);
+    wireCert();
     $('again').onclick = () => { location.href = 'reading_check.html?again=1'; };
     $('reveal').onclick = () => { const v = $('veil').classList.toggle('veil'); $('reveal').textContent = v ? '👁 Tap to show' : '🙈 Hide'; };
+  }
+
+  // ───────── Certificate of completion + turn in (00c - Reading Check, 5 pts) ─────────
+  // Points are for finishing and turning in. Level and speed never count, and never appear on the certificate.
+  function studentName() { try { const r = window.DoppRemember && DoppRemember.get(); return (r && r.name) || ''; } catch (e) { return ''; } }
+  const day = d => new Date(d).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  function certHTML() {
+    const done = (status && status.first_done_at) || new Date().toISOString();
+    return `<section class="cert" id="cert">
+        <div class="ck">Legend of Wellness · WELL 255</div>
+        <h2>Certificate of Completion</h2>
+        <p>This certifies that</p>
+        <div class="nm">${esc(studentName() || 'Health Hero')}</div>
+        <p>has completed <b>My Reading Check</b><br>for Mr. Dopp's Health class.</p>
+        <div class="sig"><span><b>${esc(day(done))}</b>Date completed</span><span><b>Mr. Dopp</b>Teacher</span></div>
+        <div id="cert-state">${turnedIn ? `<div class="stamp">✔ TURNED IN · ${esc(day(turnedIn))}</div>` : '<div class="pts">⭐ Worth 5 points once turned in</div>'}</div>
+      </section>
+      <section class="sec" style="text-align:center" id="turnbox">
+        ${turnedIn
+          ? `<p><b>✅ Turned in!</b> Your 5 points go to Schoology (<b>00c - Reading Check</b>) on grading day.</p>`
+          : `<p>Finished! Turn in your certificate to get your <b>5 points</b>. Your level and speed stay private and don't count.</p>
+             <button class="btn btn-wide" id="turnin">📤 Turn in my certificate (5 pts)</button>`}
+        <div class="err" id="turnerr"></div></section>`;
+  }
+  function wireCert() {
+    const b = $('turnin'); if (!b) return;
+    b.onclick = async () => {
+      b.disabled = true; b.textContent = 'Turning in…'; $('turnerr').textContent = '';
+      const { data, error } = await db.rpc('reading_turn_in', { p_student_id: ses.id, p_pin_hash: ses.pin, p_trimester: TRIMESTER });
+      if (error) { b.disabled = false; b.textContent = '📤 Turn in my certificate (5 pts)'; $('turnerr').textContent = "Couldn't turn it in: " + error.message + '. Try again.'; return; }
+      turnedIn = (data && data.turned_in_at) || new Date().toISOString();
+      if (data && data.saved === false) demoTurn = true;
+      $('cert-state').innerHTML = `<div class="stamp">✔ TURNED IN · ${esc(day(turnedIn))}</div>`;
+      $('turnbox').innerHTML = `<p><b>✅ Turned in!</b> Your 5 points go to Schoology (<b>00c - Reading Check</b>) on grading day.${demoTurn ? ' <i>(Demo account: nothing was saved.)</i>' : ''}</p>`;
+    };
   }
 
   // ───────── Part 1: adaptive maze ─────────
@@ -286,6 +336,7 @@ html.dark .passage, html.dark .sent { background:#1d1b2e; }
       $('retry').onclick = () => { finished = false; finish(); }; return;
     }
     busy = false;
+    status = status || {}; if (!status.first_done_at) status.first_done_at = new Date().toISOString();
     showResult(lv, payload.sre_net, new Date().toISOString(), false);
   }
 
@@ -298,6 +349,7 @@ html.dark .passage, html.dark .sent { background:#1d1b2e; }
       return view('<div class="msg">Couldn\'t load the Reading Check right now. Try again in a minute.</div>');
     }
     status = data || {};
+    turnedIn = status.turned_in_at || null;
     form = (status.attempts || 0) % 2 ? 'B' : 'A';              // a retake gets the other set of passages
     if (status.latest && !/[?&]again\b/.test(location.search)) return showResult(status.latest.level, status.latest.sre_net, status.latest.taken_at, true);
     intro();

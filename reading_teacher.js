@@ -38,7 +38,7 @@
       <div class="card"><p class="bt-note" style="margin:0">🔒 <b>Private.</b> Students take the Reading Check from the Quest page (about 7 minutes).
         Only you and that student can see a result — nothing goes on boards, badges, XP or the demo account.
         <b>Level</b> = highest passage level read comfortably (5 of 6 words right) just below a level that was too hard (adaptive maze, grade 3 → college).
-        Students can retake any time; every try is kept and the newest is shown. <b>Speed</b> = sentences right minus wrong in 60 seconds (silent reading efficiency); the % is compared with this list only, not national norms.
+        Students can retake any time; every try is kept and the newest is shown. <b>00c - Reading Check (5 pts)</b> = finished + certificate turned in (📤 next to the name); level and speed never count. Grading Time posts it. <b>Speed</b> = sentences right minus wrong in 60 seconds (silent reading efficiency); the % is compared with this list only, not national norms.
         Treat it as a screener: a flag or a surprising score is a reason to check in with the student, not a diagnosis.</p></div>
       <div class="rt-bar">
         <select id="rt-cls"><option value="all">All classes</option>${codes.map(c => `<option${c === cls ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>
@@ -52,7 +52,7 @@
         <tbody>${rows.map(s => {
           const l = s.latest, n = (s.history || []).length;
           const hist = n > 1 ? `<div class="rt-sm">${n} tries: ${s.history.map(h => label(h.level)).join(' → ')}</div>` : '';
-          return `<tr data-id="${esc(s.id)}"><td><b>${esc(s.name)}</b>${hist}</td><td>${esc(s.class_code)}</td>
+          return `<tr data-id="${esc(s.id)}"><td><b>${esc(s.name)}</b>${s.turned_in_at ? ` <span class="rt-sm" title="00c - Reading Check turned in ${esc(new Date(s.turned_in_at).toLocaleDateString('en-US'))}">📤 00c ${s.posted_at ? '· posted' : 'turned in'}</span>` : ''}${hist}</td><td>${esc(s.class_code)}</td>
             ${l ? `<td><span class="rt-lv ${band(l.level)}">${label(l.level)}</span></td>
               <td>${esc(l.sre_net)}<span class="rt-sm"> · ${pctile(l.sre_net, speeds)}%</span></td>
               <td>${esc(l.maze_pct)}%</td><td>${esc(l.minutes)} min</td>
