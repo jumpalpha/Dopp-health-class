@@ -33,6 +33,11 @@
   RULES.csi = [['WELL 255 Wellness Through Healthy Living', t => has(t, 'well', '255') || has(t, 'wellness', 'through')],
     ['this trimester\u2019s term (' + ((TERM_WORDS[TRI] || [])[1] || 'this trimester') + ')', t => !TERM_WORDS[TRI] || TERM_WORDS[TRI][0].test(t)],
     ['the word Registered (your registration is finished)', t => /\bregistered\b|\benrolled\b|\bcomplete\b/.test(t)]];
+  // CSI is forgiving (Orion 2026-12-01): Grading Time confirms every CSI proof against CSI's own registration list,
+  // so the screenshot only has to look like the right screen. One sign below is enough to turn it in; the RULES.csi
+  // items above become notes ("Mr. Dopp will confirm"), never blockers.
+  const CSI_SIGNS = t => has(t, 'well', '255') || has(t, 'wellness', 'through') || has(t, 'healthy', 'living')
+    || /\b255\b|dual\s*enroll|southern\s*idaho|\bcsi\b|registered|trimester|enrolled/.test(t);
   const NEEDS_DATE = { ao: 'a submitted date in this trimester' }, NEEDS_GREEN = { ao: 'the green dot' };
   const FIX = {
     'WELL 255 Wellness Through Healthy Living': 'The course name WELL 255 Wellness Through Healthy Living must show in the row.',
@@ -102,6 +107,7 @@
       const text = (r.data.text || '').toLowerCase().replace(/\s+/g, ' ');
       RULES[k].forEach(([label, test]) => (test(text) ? out.found : out.missing).push(label));
       if (k === 'csi' && !/\bregistered\b/.test(text)) { const p = PENDING.find(w => text.includes(w)); if (p) out.missing.push('pending step: ' + p); }
+      if (k === 'csi') { out.forgiving = true; out.sign = CSI_SIGNS(text); }
       if (NEEDS_DATE[k]) {
         const [a, b] = TERM_DATES[TRI] || ['0000', '9999'];
         const iso = t => { const m = t.match(/^(\d{1,2})\/(\d{1,2})\/(20\d\d)$/); return m ? `${m[3]}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}` : null; };
@@ -117,11 +123,15 @@
       }
     } catch (e) { out.ocr_failed = true; }
     if (NEEDS_GREEN[k]) { out.green = await greenPixels(url, out.rows); (out.green >= 40 ? out.found : out.missing).push(NEEDS_GREEN[k]); }
-    out.ok = !out.missing.length && !out.ocr_failed;
+    out.ok = out.forgiving ? !!out.sign : !out.missing.length && !out.ocr_failed;
     return out;
   }
   function checkBox(c) {
     if (!c) return '';
+    if (c.forgiving && c.ok) return `<div class="ti-chk ok"><b>✅ Looks like your CSI screen. You can turn it in.</b>
+      ${c.found.length ? `<div>${c.found.map(f => '✓ ' + esc(f)).join('<br>')}</div>` : ''}
+      ${c.missing.length ? `<div><b>Couldn’t spot these, so Mr. Dopp will confirm them on CSI’s list:</b><ul>${c.missing.map(m => '<li>' + fixFor(m) + '</li>').join('')}</ul></div>` : ''}</div>`;
+    if (c.forgiving && !c.ocr_failed) return '<div class="ti-chk bad"><b>⚠ This doesn’t look like your CSI DualEnroll screen.</b><div>Screenshot the DualEnroll page that shows your WELL 255 class (not cropped or blurry) and upload it again.</div><div class="ti-fix">Fix it! You can’t turn it in until it passes.</div></div>';
     if (c.ocr_failed && !c.found.length) return '<div class="ti-chk bad"><b>⚠ Couldn’t read this screenshot.</b><div>Take a clearer screenshot (the whole table, not cropped or blurry) and upload it again. Check your internet if this keeps happening.</div><div class="ti-fix">Fix it! You can’t turn it in until it passes.</div></div>';
     if (c.ok) return `<div class="ti-chk ok"><b>✅ Looks good. Everything Mr. Dopp needs is showing.</b><div>${c.found.map(f => '✓ ' + esc(f)).join('<br>')}</div></div>`;
     return `<div class="ti-chk bad"><b>⚠ This screenshot won’t pass.</b>
