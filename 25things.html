@@ -125,10 +125,57 @@ h1 { font:900 34px 'Cinzel',serif; color:var(--gold); margin-top:8px; }
       <p class="sub">Share 25 interesting things about yourself, then get to know your classmates in a speed round.</p>
       ${rulesCard()}
       <div class="tabs"><button class="tab${tab === 1 ? ' on' : ''}" data-tab="1">1 · My 25 Things<small>${filled()} of 25 written${D.status === 'shared' ? ' · shared ✓' : ''}</small></button>
-        <button class="tab${tab === 2 ? ' on' : ''}" data-tab="2">2 · Speed Round<small>notes on ${(D.score || {}).noted || 0} classmates</small></button></div>
+        <button class="tab${tab === 2 ? ' on' : ''}" data-tab="2">2 · Speed Round<small>notes on ${(D.score || {}).noted || 0} classmates</small></button>
+        <button class="tab${tab === 3 ? ' on' : ''}" data-tab="3">Dopp’s 25 Things<small>Mr. Dopp is a human too</small></button></div>
       <div id="pane"></div>`;
     document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = +b.dataset.tab; draw(); });
-    tab === 1 ? mine() : speed();
+    tab === 1 ? mine() : tab === 2 ? speed() : dopp();
+  }
+
+  // ───────── Mr. Dopp's list (from his original "Dopps List" sheet tab; added 2026-12-01) ─────────
+  const DOPP = ['I can whistle almost any tune right after I hear it.',
+    'I broke my leg in a long jump pit in Los Angeles while training for the Olympic Trials in the decathlon after college.',
+    'I was the best high jumper in the country, ranked #1 in the United States in 1990 as a senior in high school.',
+    'I started dating my wife on her 16th birthday.',
+    'I’ve been a student, teacher, coach, janitor, principal, and superintendent in Idaho schools.',
+    'I’ve been married one time, to the same person, since August 1991. Before that we dated for 2½ years.',
+    'I’ve been to 48 of the 50 United States. I’m missing Maine and Alaska.',
+    'I have 7 children and 8 grandchildren.',
+    'I have held the 3A Idaho State Record in the high jump since 1989, at 6′ 10¾″.',
+    'I was a long-haul truck driver for 3 months.',
+    'I was not allowed to join the military because of a risk of espionage.',
+    'I went on a date with Miss America.',
+    'I regularly compete in the Scottish Games! I have never placed lower than 3rd. EVER.',
+    'I have won many medals at the World Senior Games in St. George, Utah.',
+    'I built my own house.',
+    'The farthest I have ever run without stopping is 11 miles.',
+    'I power cleaned 305 pounds while weighing 175 pounds.',
+    'I’ve climbed the highest mountain in Idaho, Mount Borah.',
+    'I’ve been in Utah, New Mexico, Colorado, and Arizona at the same time.',
+    'I was a personal trainer.',
+    'I started and ran my own gym for 10 years.',
+    'My friend Todd and I started Idaho surfing in 5th grade. We found a fast canal, a bridge, a rope, and a 4×8 sheet of plywood.',
+    'I’ve coached football, basketball, track, and soccer in high school.',
+    'I once got kicked out of the stadium as a head soccer coach.',
+    'I was Adam Pontipee in Seven Brides for Seven Brothers, and Lumière in Beauty and the Beast.'];
+  const DOPP_MORE = ['I’ve been teaching since August 1997.',
+    'I still compete in masters javelin and shot put.',
+    'I still train for sprint speed and jumping.',
+    'I run The Burland, an event venue in St. Anthony, with my wife Milly.',
+    'I created the Worst Song Ever series.',
+    'I built doppsclass.com.',
+    'I’m an active member of The Church of Jesus Christ of Latter-day Saints.',
+    'I love geometry, math, astronomy, and philosophy.',
+    'I designed a 13-month calendar with 28-day months.',
+    'My life is about family. Teaching is a byproduct.',
+    'I love the scriptures and Church history.'];
+  function dopp() {
+    const li = a => a.map(t => `<li>${esc(t)}</li>`).join('');
+    $('pane').innerHTML = `<section class="card their"><h2>Mr. Dopp’s 25 Things</h2>
+      <p class="dim">Yes, your teacher is a human too. Here’s my list. Write yours the same way: true, interesting, and school-appropriate.</p>
+      <ol style="margin-top:10px">${li(DOPP)}</ol>
+      ${DOPP_MORE.length ? `<h2 style="margin-top:18px">…and ${DOPP_MORE.length} more</h2><ol start="26">${li(DOPP_MORE)}</ol>` : ''}
+    </section>`;
   }
 
   // ───────── Part 1: my list ─────────
