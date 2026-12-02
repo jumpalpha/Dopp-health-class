@@ -452,6 +452,19 @@ main { position:relative; z-index:10; }
 </header>
 
 <!-- LOGIN MODAL (3 steps) -->
+<!-- Change my hero (signed-in students; saves students.avatar via set_student_avatar) -->
+<div class="modal-bg" id="hero-modal" role="dialog" aria-modal="true" aria-label="Change my hero">
+  <div class="modal-box">
+    <button class="modal-x" type="button" aria-label="Close" onclick="closeHeroPicker()">✕</button>
+    <div class="modal-title">Change Your Hero</div>
+    <div class="modal-sub">Pick a new hero. Your XP, badges and progress stay the same.</div>
+    <div class="modal-avatars" id="hero-opts"></div>
+    <div class="modal-error" id="hero-err"></div>
+    <button class="modal-btn" id="hero-save" type="button" onclick="saveHero()">Save My Hero</button>
+    <button class="modal-back" type="button" onclick="closeHeroPicker(); showModal()">Log out instead</button>
+  </div>
+</div>
+
 <div class="modal-bg" id="modal" role="dialog" aria-modal="true" aria-label="Sign in to your quest">
   <div class="modal-box">
     <button class="modal-x" type="button" aria-label="Close" onclick="closeModal()">✕</button>
@@ -618,7 +631,7 @@ main { position:relative; z-index:10; }
     <div class="hero-main glass">
       <h1 class="sr-only">Your Quest</h1>
       <div class="hero-id">
-        <button class="hero-avatar" id="hero-avatar" type="button" onclick="showModal()" title="Log out" aria-label="Log out">⚔</button>
+        <button class="hero-avatar" id="hero-avatar" type="button" onclick="openHeroPicker()" title="Change my hero" aria-label="Change my hero">⚔</button>
         <div class="hero-who">
           <span class="eyebrow">Your Quest</span>
           <div class="hero-name" id="hero-name">Health Hero</div>
@@ -643,6 +656,7 @@ main { position:relative; z-index:10; }
         <button class="mini-link" type="button" onclick="showModal()">Log out</button>
       </div>
       <div id="nm-box" style="display:none;margin-top:12px">
+        <a href="#" onclick="openHeroPicker();return false" style="margin-right:14px">🦸 Change my hero</a>
         <a href="#" id="nm-open">✏️ Change my name</a>
         <span id="nm-status"></span>
         <div id="nm-form" style="display:none">
@@ -1610,6 +1624,55 @@ function showModal() {
   }
 }
 function closeModal() { document.getElementById('modal').classList.remove('show'); }
+
+// ── change my hero (students.avatar; no approval needed) ──
+const HEROES = ['⚔', '🛡', '🏹', '🧙', '🦸', '🧝', '🦊', '🐉'];
+let heroPick = null;
+function openHeroPicker() {
+  if (!student) { showModal(); return; }
+  const cur = String(student.avatar || '⚔').replace(/️/g, '');
+  heroPick = HEROES.includes(cur) ? cur : null;
+  const box = document.getElementById('hero-opts');
+  box.innerHTML = '';
+  HEROES.forEach(e => {
+    const o = document.createElement('div');
+    o.className = 'av-opt' + (e === heroPick ? ' sel' : '');
+    o.setAttribute('role', 'button'); o.tabIndex = 0;
+    if (window.DoppHero) DoppHero.fill(o, e); else o.textContent = e;
+    const img = o.querySelector('img'), name = img ? img.alt : e;
+    o.setAttribute('aria-label', name);
+    const pick = () => { box.querySelectorAll('.av-opt').forEach(x => x.classList.remove('sel')); o.classList.add('sel'); heroPick = e; };
+    o.onclick = pick; o.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(); } };
+    const w = document.createElement('div'); w.className = 'av-wrap'; w.appendChild(o);
+    const n = document.createElement('span'); n.className = 'av-name'; n.textContent = img ? name : ''; n.onclick = pick; w.appendChild(n);
+    box.appendChild(w);
+  });
+  document.getElementById('hero-err').textContent = '';
+  document.getElementById('hero-save').disabled = false;
+  document.getElementById('hero-modal').classList.add('show');
+}
+function closeHeroPicker() { document.getElementById('hero-modal').classList.remove('show'); }
+async function saveHero() {
+  const err = document.getElementById('hero-err'), btn = document.getElementById('hero-save');
+  err.textContent = '';
+  if (!student || !studentPinHash) { closeHeroPicker(); showModal(); return; }
+  if (!heroPick) { err.textContent = 'Tap a hero first.'; return; }
+  const cur = String(student.avatar || '').replace(/️/g, '');
+  if (heroPick === cur) { closeHeroPicker(); return; }
+  if (!(window.DoppDemo && DoppDemo.on)) {   // demo account: change shows on screen but nothing saves
+    btn.disabled = true;
+    const { data, error } = await db.rpc('set_student_avatar', { p_student_id: student.id, p_pin_hash: studentPinHash, p_trimester: TRIMESTER, p_avatar: heroPick });
+    btn.disabled = false;
+    if (error || !data || !data.ok) { err.textContent = (data && data.error) || 'Couldn’t save right now. Try again in a minute.'; return; }
+  }
+  student.avatar = heroPick;
+  if (window.DoppRemember) DoppRemember.save(student.id, studentPinHash, student.display_name, student.avatar, student.class_code);
+  render();
+  closeHeroPicker();
+  showToast('New hero chosen! 🦸');
+}
+document.getElementById('hero-modal').addEventListener('click', e => { if (e.target.id === 'hero-modal') closeHeroPicker(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeHeroPicker(); });
 document.getElementById('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
