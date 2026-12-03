@@ -113,6 +113,23 @@ main { position:relative; z-index:10; }
 .su-body ol { margin:0 0 0 22px; } .su-body li { margin:3px 0; } .su-body a { color:var(--sky); }
 .su-tip { margin:8px 0; padding:8px 12px; border-radius:10px; background:rgba(56,191,255,.08); border:1px solid rgba(56,191,255,.25); font-size:15px; }
 .su-help { color:var(--muted); font-size:14px; margin-top:10px; }
+/* 2026-12-03: Part 1 (CSI DualEnroll) = light yellow, Part 2 (Advanced Opportunities) = blue. Same in light and dark mode. */
+#su-ao { background:#1d4f8f !important; border-color:#38BFFF !important; color:#f2f7ff !important; }
+#su-ao .su-body h3 { color:#ffe08a !important; } #su-ao .su-body a { color:#bfe6ff !important; }
+#su-ao .su-tip { background:rgba(255,255,255,.12) !important; border-color:rgba(255,255,255,.3) !important; color:#f2f7ff !important; }
+#su-ao .su-help { color:#d6e6ff !important; } #su-ao summary, #su-ao summary b { color:#fff !important; }
+#su-ao .ti { background:rgba(0,0,0,.2) !important; }
+#su-csi { background:#fff6c7 !important; border-color:#e6c84a !important; color:#2a2000 !important; }
+#su-csi * { color:inherit; }
+#su-csi .su-n { color:#1c1400 !important; }
+#su-csi .su-body h3 { color:#8a5a00 !important; } #su-csi .su-body a { color:#0b56a8 !important; }
+#su-csi .su-tip { background:rgba(56,191,255,.14) !important; border-color:rgba(11,86,168,.35) !important; color:#2a2000 !important; }
+#su-csi .ti { background:rgba(255,255,255,.55) !important; border-color:#d9a400 !important; }
+#su-csi .ti-h { color:#8a5a00 !important; } #su-csi .ti-h.ok { color:#00704D !important; }
+#su-csi .ti-pick { background:#fff !important; border-color:#d9a400 !important; color:#2a2000 !important; }
+#su-csi .ti-go { color:#1c1400 !important; }
+#su-csi .ti-chk { color:#2a2000 !important; } #su-csi .ti-fix, #su-csi .ti-err { color:#c4002a !important; }
+#su-csi .su-pill:not(.ok):not(.wait):not(.bad) { background:rgba(0,0,0,.1) !important; }
 .ti { margin:14px 0 4px; padding:18px; border-radius:18px; border:3px solid var(--gold); background:rgba(255,209,102,.08); }
 .ti-h { font:900 26px var(--display); letter-spacing:.5px; color:var(--gold); } .ti-h.ok { color:var(--emerald); }
 .ti-msg { margin-top:6px; font-size:16px; font-weight:700; }
