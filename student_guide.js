@@ -164,7 +164,7 @@
   }
 
   var queued = false;
-  function runAll() { queued = false; addCss(); navLink(); classworkLink(); helpButton(); banner(); }
+  function runAll() { queued = false; addCss(); helpButton(); banner(); }   // menu links moved to nav_menu.js (2026-12-03)
   function schedule() { if (!queued) { queued = true; setTimeout(runAll, 60); } }
   function start() {
     runAll();

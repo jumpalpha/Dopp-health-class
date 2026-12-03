@@ -11,7 +11,7 @@
   var STOPS = [
     { id: 'home', icon: '🏠', title: 'The Home page', href: '/',
       why: 'Your front door. Every page has the same top menu, so you can always get back here.',
-      look: ['The top menu: My Quest, My Sprite, Arcade, then Home, Today, Chapters, ✏️ Classwork, Realms, Hall', 'The gold Checklist button (top right) is your to-do list', 'The 🔍 magnifying glass searches the whole site'] },
+      look: ['The top menu: My Quest, My Sprite, Arcade, Today, Units ▾ (Realms and Chapters), Classwork, Leaderboards ▾', 'The ⚔ logo (top left) takes you Home', 'The gold Checklist button (top right) is your to-do list', 'The 🔍 magnifying glass searches the whole site'] },
     { id: 'quest', icon: '⚔', title: 'Sign in on the Quest page', href: '/quest.html',
       why: 'Day one, you sign in here with the class code Mr. Dopp gives your period. Your device remembers you until the trimester ends. Your realms and badges fill in as you finish your Checklist.',
       look: ['Gold "Sign in with my class code" button', 'New? Create your hero with your REAL first and last name and a 4-digit PIN', 'Write your PIN down somewhere safe'] },

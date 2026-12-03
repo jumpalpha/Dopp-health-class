@@ -373,7 +373,8 @@
     }
   }
   var queued = false;
-  function run() { queued = false; addCss(); navLinks(); arcadePage(); }
+  // navLinks() retired 2026-12-03: the Arcade Leaderboard now lives in the Leaderboards ▾ menu (nav_menu.js).
+  function run() { queued = false; addCss(); arcadePage(); }
   function schedule() { if (!queued) { queued = true; setTimeout(run, 60); } }
   function start() {
     // Next.js pages only (classic pages get the link from next_skin.js)
@@ -501,3 +502,9 @@ document.addEventListener('click', function (e) {
   if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
   e.preventDefault(); e.stopPropagation(); location.href = '/dopp_spin.html';
 }, true);
+// Top menu extras (2026-12-03): Today, Units ▾, Classwork, Leaderboards ▾. See nav_menu.js.
+(function () {
+  if (window.DoppNavMenu || document.querySelector('script[src="/nav_menu.js"]')) return;
+  var s = document.createElement('script'); s.src = '/nav_menu.js'; s.defer = true;
+  (document.head || document.documentElement).appendChild(s);
+})();

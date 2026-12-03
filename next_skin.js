@@ -169,8 +169,8 @@
     document.head.appendChild(st);
 
     // 2026-12-03: My Quest, My Sprite, Arcade first (Orion's order), then the rest.
-    var LINKS = [['My Quest', '/quest.html'], ['My Sprite', '/pet.html'], ['Arcade', '/arcade'], ['🏆 Leaderboard', '/arcade_leaderboard.html'],
-                 ['Home', '/'], ['Chapters', '/chapters'], ['Realms', '/realms'], ['Hall', '/leaderboard.html']];
+    // nav_menu.js adds Today, Units ▾ (Realms, Chapters), Classwork and Leaderboards ▾ after these (2026-12-03).
+    var LINKS = [['My Quest', '/quest.html'], ['My Sprite', '/pet.html'], ['Arcade', '/arcade']];
     var current = /^chapter\d/.test(file) ? 'Chapters' : file === 'quest' ? 'My Quest' : /^pets?$/.test(file) ? 'My Sprite' : file === 'leaderboard' ? 'Hall' : file === 'arcade_leaderboard' ? '🏆 Leaderboard' : '';
 
     function nav() {
