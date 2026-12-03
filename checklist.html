@@ -67,6 +67,11 @@ nav { position:sticky; top:0; z-index:10; display:flex; align-items:center; just
 </nav>
 
 <div class="wrap">
+  <!-- 16 Personalities (2026-12-03): early-class assignment (Schoology "01 - 16 Personalities", 50 pts), at the top so it isn't missed -->
+  <a class="msg" id="p16-card" href="proof.html#personalities" style="display:block;margin:22px 0 14px;text-decoration:none;color:inherit;border:2px solid #b38600">
+    <b style="font-size:17px">🧩 16 Personalities</b> · 50 points<br>Take the free test at 16personalities.com, then turn in a screenshot of your results banner
+    <span style="display:block;margin-top:8px"><span id="p16-test" style="display:inline-block;background:#FFD700;color:#1A1030;font-weight:900;border-radius:999px;padding:6px 14px;margin-right:8px">🧪 Take the test ↗</span><span style="display:inline-block;border:1px solid #b38600;font-weight:900;border-radius:999px;padding:6px 14px">📎 Turn in my screenshot</span></span>
+    <span id="p16-state" style="display:block;margin-top:8px;font-weight:800">Due Dec 10</span></a>
   <div id="app"><div class="msg">Loading your checklist…</div></div>
   <!-- Final Exam: always listed; locked until Mr. Dopp unlocks it (Teacher Dashboard → Final Exam) -->
   <a class="msg" href="final_exam.html" style="display:block;margin-top:14px;text-decoration:none;color:inherit;border:2px solid #b38600">
@@ -106,6 +111,14 @@ nav { position:sticky; top:0; z-index:10; display:flex; align-items:center; just
       const el = document.getElementById('fe-state'); if (!el || !data || !data.open) return;
       el.textContent = data.in_progress ? 'Try in progress · tap to resume' : data.tries ? 'Best ' + data.best + '% · ' + data.tries + ' of ' + data.max + ' tries used'
         : data.live ? '🔓 Unlocked · tap to start' : 'Test mode (TEST class only)';
+    });
+    db.rpc('pf_status', { p_student_id: sid, p_pin_hash: pin, p_trimester: TRI }).then(({ data }) => {   // 16 Personalities card
+      const it = data && (data.items || []).find(i => i.key === 'personalities'), card = document.getElementById('p16-card');
+      if (!it || !card) return;
+      const due = new Date(it.due + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      document.getElementById('p16-state').textContent = ({ approved: '✅ Approved · ' + it.score + '/' + it.pts, pending: '⏳ Turned in · waiting for Mr. Dopp',
+        returned: '↩️ Returned · tap to fix it' }[it.status] || 'Not turned in yet') + ' · due ' + due;
+      if (it.status === 'approved') { card.style.borderColor = 'rgba(0,200,120,.6)'; card.parentNode.insertBefore(card, document.getElementById('fe-state').closest('a')); }   // done: move it down with the other cards
     });
     db.rpc('op_get', { p_student_id: sid, p_pin_hash: pin, p_trimester: TRI }).then(({ data }) => {   // Outcomes Paper card (T2 on)
       if (!data || !data.due) return;
@@ -233,6 +246,7 @@ nav { position:sticky; top:0; z-index:10; display:flex; align-items:center; just
   Checklist.injectCSS();
   load();
 })();
+document.getElementById('p16-test').addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); window.open('https://www.16personalities.com/free-personality-test', '_blank', 'noopener'); });
 </script>
 </body>
 </html>

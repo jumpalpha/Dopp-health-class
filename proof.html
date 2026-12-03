@@ -289,6 +289,8 @@ a.btn { text-decoration:none; display:inline-block; margin-top:12px; }
       $('app').innerHTML = `<h1>Turn in Proof</h1><div class="card">Couldn’t reach the server. Check your internet and try again.<div class="err">${esc(error.message)}</div></div>`; return;
     }
     D = data; draw();
+    const jump = location.hash && document.querySelector('[data-k="' + location.hash.slice(1).replace(/[^a-z0-9_]/gi, '') + '"]');   // checklist.html links here with #personalities
+    if (jump) { jump.scrollIntoView({ behavior: 'smooth', block: 'start' }); jump.style.outline = '3px solid #FFD700'; }
   }
   load();
 }
