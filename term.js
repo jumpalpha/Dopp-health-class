@@ -8,7 +8,7 @@
   var cached = null;
   try { cached = JSON.parse(localStorage.getItem('dopp_term') || 'null'); } catch (e) {}
   var T = cached && cached.id ? cached : FALLBACK;
-  window.TERM = { id: T.id, label: T.label || T.id, prefix: T.prefix || '' };
+  window.TERM = { id: T.id, label: T.label || T.id, prefix: String(T.prefix || '').replace(/P$/i, '') };   // "2627T2P" and "2627T2" both mean class codes 2627T2P1…P6
   window.TERM.periodCodes = function (n) { var o = []; for (var i = 1; i <= (n || 6); i++) o.push(window.TERM.prefix + 'P' + i); return o; };
 
   // ── Remember me (one-to-one devices) ──

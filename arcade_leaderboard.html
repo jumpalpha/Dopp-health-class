@@ -145,7 +145,8 @@ $('lbGame').addEventListener('change', e => {
 function groupOptions() {
   const o = [['all', 'All classes']];
   if (mine && !mine.visitor && mine.class_code) o.push(['mine', 'My class (' + mine.group + ')']);
-  for (let i = 1; i <= 6; i++) o.push([((window.TERM && TERM.prefix) || '2627T1') + 'P' + i, 'P' + i]);
+  const pre = String((window.TERM && TERM.prefix) || '2627T1').replace(/P$/i, '');
+  for (let i = 1; i <= 6; i++) o.push([pre + 'P' + i, 'P' + i]);
   o.push(['visitors', 'Visitors']);
   return o;
 }
