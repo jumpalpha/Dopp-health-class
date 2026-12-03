@@ -22,9 +22,11 @@
   const has = (t, ...ws) => ws.every(w => t.includes(w));
   // words are checked one by one: table cells wrap, so the reader mixes their lines together
   const RULES = {
-    ao: [['WELL 255 Wellness Through Healthy Living', t => has(t, 'well', '255') || has(t, 'wellness', 'through')],
-         ['Thunder Ridge High School', t => has(t, 'thunder', 'ridge')],
-         ['College of Southern Idaho', t => has(t, 'southern', 'idaho')]],
+    // AO is forgiving (Orion 2026-12-03): the right info anywhere on the screenshot is enough. One clear word per item,
+    // and the date and green dot no longer have to line up with the WELL 255 row.
+    ao: [['WELL 255 Wellness Through Healthy Living', t => /\b255\b/.test(t) || has(t, 'wellness') || has(t, 'healthy', 'living')],
+         ['Thunder Ridge High School', t => /thunder|ridge/.test(t)],
+         ['College of Southern Idaho', t => /southern|\bcsi\b|college of s/.test(t)]],
   };
   // CSI (Orion 2026-11-30): obvious signs of sign-up on the student's DualEnroll Status screen. Mr. Dopp only sees the
   // teacher side, so these follow his description: course + term + "Registered", not stuck on a step.
@@ -40,10 +42,10 @@
     || /\b255\b|dual\s*enroll|southern\s*idaho|\bcsi\b|registered|trimester|enrolled/.test(t);
   const NEEDS_DATE = { ao: 'a submitted date in this trimester' }, NEEDS_GREEN = { ao: 'the green dot' };
   const FIX = {
-    'WELL 255 Wellness Through Healthy Living': 'The course name WELL 255 Wellness Through Healthy Living must show in the row.',
-    'Thunder Ridge High School': 'The school name Thunder Ridge High School must show in the same row.',
-    'College of Southern Idaho': 'The provider College of Southern Idaho must show in the same row.',
-    'the green dot': 'The green dot must show at the end of the WELL 255 row. No green dot means your request isn’t approved yet. See Mr. Dopp or the counselor.',
+    'WELL 255 Wellness Through Healthy Living': 'The course WELL 255 Wellness Through Healthy Living must show on your screenshot.',
+    'Thunder Ridge High School': 'The school Thunder Ridge High School must show on your screenshot.',
+    'College of Southern Idaho': 'The provider College of Southern Idaho must show on your screenshot.',
+    'the green dot': 'The green dot must show on your screenshot (it\u2019s at the end of the WELL 255 row). No green dot means your request isn’t approved yet. See Mr. Dopp or the counselor.',
   };
   Object.assign(FIX, {
     'WELL 255 Wellness Through Healthy Living': 'The course WELL 255 Wellness Through Healthy Living must show on your screenshot.',
@@ -52,7 +54,7 @@
   const fixFor = m => /^pending step: /.test(m) ? 'Your registration isn\u2019t finished yet. DualEnroll shows \u201c' + esc(m.slice(14)) + '\u201d, so someone still has to do a step (you, a parent, the school or CSI). Wait until it says Registered, then take a new screenshot.'
     : /^this trimester/.test(m) ? 'The term must be this trimester (' + esc(((TERM_WORDS[TRI] || [])[1]) || 'this trimester') + '). If your screenshot shows a different term, you signed up for the wrong one. See Mr. Dopp.'
     : FIX[m] || (/^a submitted date/.test(m)
-    ? 'The WELL 255 row must have a submitted date from this trimester (Nov 23 – Mar 4).' + (/shows/.test(m) ? ' Yours ' + esc(m.replace(/^.*\(WELL 255 /, '').replace(/\)$/, '')) + ', which is from an earlier trimester. Make a new WELL 255 funding request, then take the screenshot again.' : ' Make sure the Submitted Date column shows in your screenshot.')
+    ? 'Your screenshot must show a submitted date from this trimester (Nov 23 – Mar 4).' + (/shows/.test(m) ? ' It ' + esc(m.replace(/^.*\(WELL 255 /, '').replace(/\)$/, '')) + ', which is from an earlier trimester. Make a new WELL 255 funding request, then take the screenshot again.' : ' Make sure the Submitted Date column shows in your screenshot.')
     : esc(m));
 
   // ───────── picture handling ─────────
@@ -116,13 +118,14 @@
           const g = groups.find(g => Math.abs(g.x - w.x) < 40 && w.y - g.y1 < 60); if (g) { g.y1 = w.y; g.n++; } else groups.push({ x: w.x, y0: w.y, y1: w.y, n: 1 }); });
         out.rows = groups.filter(g => g.n >= 3).map(g => [Math.round(g.y0 - 20), Math.round(g.y1 + 20)]);
         const all = words.map(x => ({ d: iso(x.t.replace(/[^0-9/]/g, '')), y: x.y })).filter(x => x.d);
-        const rowDates = out.rows.length ? all.filter(x => out.rows.some(([y0, y1]) => x.y >= y0 && x.y <= y1)) : all;
+        const rowDates = k === 'ao' ? all : out.rows.length ? all.filter(x => out.rows.some(([y0, y1]) => x.y >= y0 && x.y <= y1)) : all;   // AO: any date on the screenshot
         out.dates = rowDates.map(x => x.d);
         const inTerm = out.dates.some(d => d >= a && d <= b);
         (inTerm ? out.found : out.missing).push(NEEDS_DATE[k] + (out.dates.length && !inTerm ? ' (WELL 255 shows ' + out.dates.map(d => { const [y, m, dd] = d.split('-'); return +m + '/' + +dd + '/' + y; }).join(', ') + ')' : ''));
       }
     } catch (e) { out.ocr_failed = true; }
-    if (NEEDS_GREEN[k]) { out.green = await greenPixels(url, out.rows); (out.green >= 40 ? out.found : out.missing).push(NEEDS_GREEN[k]); }
+    // AO: a green dot anywhere on the screenshot (not tied to the WELL 255 row)
+    if (NEEDS_GREEN[k]) { out.green = await greenPixels(url, k === 'ao' ? null : out.rows); (out.green >= 40 ? out.found : out.missing).push(NEEDS_GREEN[k]); }
     out.ok = out.forgiving ? !!out.sign : !out.missing.length && !out.ocr_failed;
     return out;
   }
