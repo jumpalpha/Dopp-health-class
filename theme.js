@@ -494,3 +494,10 @@
   var s = document.createElement('script'); s.src = '/student_guide.js'; s.defer = true;
   (document.head || document.documentElement).appendChild(s);
 })();
+// Dopp Spin (2026-12-03): the upgraded classroom wheel lives at /dopp_spin.html, so the arcade card opens it
+// instead of the older Next.js version (capture phase beats Next's client-side link handling).
+document.addEventListener('click', function (e) {
+  var a = e.target && e.target.closest && e.target.closest('a[href^="/arcade/play/dopp_spin"]');
+  if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+  e.preventDefault(); e.stopPropagation(); location.href = '/dopp_spin.html';
+}, true);
