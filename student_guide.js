@@ -32,7 +32,7 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   var css = [
-    '.sg-nav{color:#00E5A0!important}html.dl .sg-nav{color:#00704D!important}.sg-nav,.sg-cw{white-space:nowrap}',
+    '.sg-nav{color:#00E5A0!important}html.dl .sg-nav{color:#00704D!important}.sg-nav,.sg-cw,header a[href$="quest.html"],header a[href$="pet.html"],header a[href*="leaderboard"]{white-space:nowrap}',
     '#sg-help{position:fixed;right:14px;bottom:14px;z-index:9001;font-family:Geist,Nunito,system-ui,sans-serif}',
     '#sg-help.up{bottom:72px}',
     '#sg-btn{display:flex;align-items:center;gap:6px;padding:10px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(7,7,26,.88);color:#eef0ff;',

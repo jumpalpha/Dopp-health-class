@@ -168,9 +168,10 @@
     st.textContent = css;
     document.head.appendChild(st);
 
-    var LINKS = [['Home', '/'], ['Chapters', '/chapters'], ['Realms', '/realms'], ['Arcade', '/arcade'], ['🏆 Leaderboard', '/arcade_leaderboard.html'],
-                 ['Quest', '/quest.html'], ['My Sprite', '/pet.html'], ['Hall', '/leaderboard.html']];
-    var current = /^chapter\d/.test(file) ? 'Chapters' : /^pets?$/.test(file) ? 'My Sprite' : file === 'leaderboard' ? 'Hall' : file === 'arcade_leaderboard' ? '🏆 Leaderboard' : '';
+    // 2026-12-03: My Quest, My Sprite, Arcade first (Orion's order), then the rest.
+    var LINKS = [['My Quest', '/quest.html'], ['My Sprite', '/pet.html'], ['Arcade', '/arcade'], ['🏆 Leaderboard', '/arcade_leaderboard.html'],
+                 ['Home', '/'], ['Chapters', '/chapters'], ['Realms', '/realms'], ['Hall', '/leaderboard.html']];
+    var current = /^chapter\d/.test(file) ? 'Chapters' : file === 'quest' ? 'My Quest' : /^pets?$/.test(file) ? 'My Sprite' : file === 'leaderboard' ? 'Hall' : file === 'arcade_leaderboard' ? '🏆 Leaderboard' : '';
 
     function nav() {
       if (NO_NAV.test(file) || document.querySelector('.nxn-wrap')) return;
