@@ -106,10 +106,12 @@
     const p = String(id || '').split(':')[0];
     return { read: 'reading', vocab: 'vocab', mastery: 'mastery', hw: 'homework', test: 'test', games: 'games', proj: 'project', learn: 'learn' }[p] || 'activity';
   }
+  const START_MIN = { 'start:letter': 3, 'start:reading': 7, 'start:csi': 15, 'start:ao': 10, 'start:personalities': 12, 'start:25things': 25 };
   function minutesFor(it, cfg) {
     const id = typeof it === 'string' ? it : it && it.id;
     const o = cfg && cfg.min_override && cfg.min_override[id];
     if (o != null && o !== '' && !isNaN(o)) return Math.max(0, Number(o));
+    if (START_MIN[id]) return START_MIN[id];
     const t = minuteType(id), m = cfg && cfg.minutes && cfg.minutes[t];
     return m != null && !isNaN(m) ? Math.max(0, Number(m)) : MINUTE_DEFAULTS[t];
   }
@@ -388,8 +390,35 @@
       return { key: k, title: t, href, status: st, detail, label_status: LABEL[st] };
     });
 
+    // ── start of class (Orion 2026-12-07): listed before Chapter 1 and COUNTED in the % from T2 on. Evidence: _cl_start
+    // (supabase/checklist_start.sql). A turned-in proof counts while it waits for review; a returned one doesn't.
+    const start = [], st0 = ev.start;
+    if (st0) {
+      const add = (id, label, href, due, status, text, detail) => {
+        const it = finish({ id: 'start:' + id, kind: 'auto', label, href, status, due, detail: detail + (due ? ' · due ' + fmt(due) : '') });
+        if (it.status === status) it.label_status = text;   // keep the plain-words status unless Mr. Dopp changed it
+        start.push(it);
+      };
+      const first = tgt[1], rd = st0.reading || {}, pf = st0.proofs || {}, tt = st0.things;
+      add('letter', '💌 Read Mr. Dopp’s Welcome Letter', 'start.html#welcome-letter', first,
+        ...(st0.letter ? ['complete', 'Read'] : ['not_started', 'Not read yet']), 'read to the end, signed in · about 3 minutes · always here to reread');
+      add('reading', '📖 Reading Check', 'reading_check.html', first,
+        ...(rd.turned_in ? ['complete', 'Turned in'] : rd.done ? ['in_progress', 'Finished. Now turn in your certificate'] : ['not_started', 'Not started']), '5 points · about 7 minutes · private');
+      const proof = (k, label, href, text) => {
+        const p = pf[k]; if (!p) return;   // not assigned this trimester
+        add(k, label, href, p.due, ...({ approved: ['complete', 'Approved · ' + p.score + '/' + p.pts], pending: ['complete', 'Turned in'],
+          exempt: ['excused', 'Excused'], returned: ['in_progress', 'Returned. Tap to fix it'] }[p.status] || ['not_started', 'Not turned in']), p.pts + ' points · ' + text);
+      };
+      proof('csi', '🎓 Proof of College of Southern Idaho sign-up', 'quest.html#su-csi', 'Part 1 of sign-up on My Quest');
+      proof('ao', '💵 Proof of Advanced Opportunities', 'quest.html#su-ao', 'Part 2 of sign-up on My Quest');
+      proof('personalities', '🧩 16 Personalities', 'proof.html#personalities', 'take the free test, then turn in a screenshot');
+      if (tt) add('25things', '📝 25 Things About Me', '25things.html', tt.due,
+        ...(tt.shared && tt.noted >= tt.need ? ['complete', 'Complete'] : tt.filled || tt.noted ? ['in_progress', 'In progress'] : ['not_started', 'Not started']),
+        '50 points · ' + (tt.shared ? 'list shared' : tt.filled + ' of 25 written') + ' · notes on ' + tt.noted + ' of ' + tt.need + ' classmates');
+    }
+
     // ── required totals (chapters 1–16 + realm + ongoing + games). Bonus never counts. ──
-    const required = [];
+    const required = start.slice();
     realms.forEach(r => { r.chapters.forEach(ch => required.push(...ch.items)); required.push(...r.items); });
     required.push(...ongoing, ...games.items);
     if (lightReq) bonusCh.forEach(ch => required.push(...ch.items));
@@ -398,14 +427,14 @@
     // ON PACE (T2, 2026-11-30): items done ÷ items due by today (capped at 100%). Chapter items are due on their
     // chapter's target date; trimester-long items (sprite, trail, games, live) are due at the end. Schoology
     // "Checklist Progress" = 3 x pacePct. Null when nothing is due yet (post nothing).
-    const dueOf = new Map();
+    const dueOf = new Map(); start.forEach(i => dueOf.set(i, i.due));
     realms.forEach(r => { r.chapters.forEach(ch => ch.items.forEach(i => dueOf.set(i, ch.target))); r.items.forEach(i => dueOf.set(i, r.due)); });
     if (lightReq) bonusCh.forEach(ch => ch.items.forEach(i => dueOf.set(i, ch.aim)));
     const dueNow = counted.filter(i => (dueOf.get(i) || cfg.end) <= today).length;
     const pacePct = dueNow ? Math.min(100, Math.round(done * 100 / dueNow)) : null;
     const tally = {}; counted.forEach(i => { tally[i.status] = (tally[i.status] || 0) + 1; });
     return {
-      cfg, today, targets: tgt, realms, ongoing, games, xp, bonus: { chapters: bonusCh, quests },
+      cfg, today, targets: tgt, start, realms, ongoing, games, xp, bonus: { chapters: bonusCh, quests },
       summary: { done, total: counted.length, pct: counted.length ? Math.round(done * 100 / counted.length) : 0, dueNow, pacePct, tally,
                  excused: required.length - counted.length }
     };
@@ -466,10 +495,9 @@
     const liveCh = ch => ch.items.filter(i => i.status !== 'excused' && !i.notRequired);
     const openCh = (chs.find(ch => liveCh(ch).some(i => i.status === 'in_progress')) || chs.find(ch => liveCh(ch).some(i => !i.done)) || {}).n;
 
-    // student page only: start-of-class assignments, listed before Realm 1. Display only (own points; not in the %).
-    if (o.startItems && o.startItems.length) {
-      const si = o.startItems.filter(i => i.status !== 'excused'), sd = si.filter(i => i.done).length;
-      h += `<section class="cl-realm" id="cl-start" style="--rc:#FF8C00"><h3>🚀 Start of class <small>do these before Chapter 1 · ${sd === si.length ? '✓ all done' : sd + ' of ' + si.length + ' done'}</small></h3><ul>${o.startItems.map(i => itemHTML(i, o)).join('')}</ul></section>`;
+    if (v.start.length) {   // start-of-class items, listed before Realm 1
+      const si = v.start.filter(i => i.status !== 'excused'), sd = si.filter(i => i.done).length;
+      h += `<section class="cl-realm" id="cl-start" style="--rc:#FF8C00"><h3>🚀 Start of class <small>do these before Chapter 1 · ${sd === si.length ? '✓ all done' : sd + ' of ' + si.length + ' done'}</small></h3><ul>${v.start.map(i => itemHTML(i, o)).join('')}</ul></section>`;
     }
 
     v.realms.forEach(r => {

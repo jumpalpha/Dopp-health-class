@@ -126,7 +126,7 @@ nav { position:sticky; top:0; z-index:10; display:flex; align-items:center; just
 <div class="toast" id="toast"></div>
 
 <script src="vendor/supabase.js"></script>
-<script src="checklist.js"></script>
+<script src="checklist.js?v=20261207b"></script>
 <script src="student-save.js"></script>
 <script src="quick_checks_data.js"></script>
 <script src="quick_checks.js"></script>
@@ -270,6 +270,7 @@ nav { position:sticky; top:0; z-index:10; display:flex; align-items:center; just
     const el = $('work'); if (!el) return;
     const list = [];
     const open = i => !i.done && i.status !== 'excused' && !i.notRequired && i.status !== 'no_record' && i.kind !== 'teacher';
+    (v.start || []).forEach(it => { if (open(it)) list.push({ it, due: it.due, where: 'Start of class' }); });
     v.realms.forEach(r => r.chapters.forEach(ch => ch.items.forEach(it => { if (open(it)) list.push({ it, due: ch.target, where: 'Ch ' + ch.n }); })));
     v.ongoing.forEach(it => { if (open(it)) list.push({ it, due: cfg.end, where: 'All trimester' }); });
     v.games.items.forEach(it => { if (open(it)) list.push({ it, due: cfg.end, where: 'Games' }); });

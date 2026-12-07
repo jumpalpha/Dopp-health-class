@@ -46,7 +46,7 @@ nav { position:sticky; top:0; z-index:10; display:flex; align-items:center; just
 .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#1C1A2E; color:#FFD700; padding:10px 18px;
   border-radius:10px; font-weight:800; font-size:14px; opacity:0; transition:opacity .3s; pointer-events:none; z-index:50; }
 .toast.on { opacity:1; }
-@media print { nav, .toolbar, .next, .how, .toast { display:none !important; } body { background:#fff; } .wrap { padding:0; } }
+@media print { nav, .wrap > .btn, .toolbar, .next, .how, .toast { display:none !important; } body { background:#fff; } .wrap { padding:0; } }
 </style>
 <script src="vendor/supabase.js"></script>
 <!-- PWA --><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="app/site-180.png"><meta name="apple-mobile-web-app-title" content="Doppsclass"><meta name="theme-color" content="#140c2e"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><script src="pwa.js" defer></script><!-- /PWA -->
@@ -67,7 +67,8 @@ nav { position:sticky; top:0; z-index:10; display:flex; align-items:center; just
 </nav>
 
 <div class="wrap">
-  <div id="app" style="margin-top:48px"><div class="msg">Loading your checklist…</div></div>
+  <a class="btn" href="start.html#welcome-letter" style="margin:48px 0 16px">💌 Mr. Dopp’s Welcome Letter</a>
+  <div id="app"><div class="msg">Loading your checklist…</div></div>
   <!-- Final Exam: always listed; locked until Mr. Dopp unlocks it (Teacher Dashboard → Final Exam) -->
   <a class="msg" href="final_exam.html" style="display:block;margin-top:14px;text-decoration:none;color:inherit;border:2px solid #b38600">
     <b style="font-size:17px">🏁 Final Exam</b><br>100 questions from the whole course · 3 tries · best score counts<br>
@@ -91,7 +92,7 @@ nav { position:sticky; top:0; z-index:10; display:flex; align-items:center; just
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="checklist.js?v=20261207a"></script>
+<script src="checklist.js?v=20261207b"></script>
 <script>
 (function () {   // Final Exam card: show unlocked / your best score when it applies
   try {
@@ -152,41 +153,9 @@ nav { position:sticky; top:0; z-index:10; display:flex; align-items:center; just
     $('app').innerHTML = `<div class="msg"><h2>${title}</h2><p>${body}</p></div>`;
   }
 
-  // Start of class (Orion 2026-12-07): Reading Check first, then AO, CSI, 16 Personalities, 25 Things, all before Chapter 1.
-  // Read from each assignment's own records. They keep their own points and don't change the checklist %.
-  async function startList() {
-    const a = { p_student_id: ses.id, p_pin_hash: ses.pin, p_trimester: TRIMESTER };
-    const get = fn => Promise.resolve(db.rpc(fn, a)).then(r => r.error ? null : r.data, () => null);
-    const [rc, pf, tt] = await Promise.all([get('reading_status'), get('pf_status'), get('tt_get')]);
-    const due = d => d ? ' · due ' + Checklist.fmt(d) : '', out = [];
-    const add = (id, label, href, status, label_status, detail) => out.push({ id, kind: 'auto', label, href, status, label_status, detail, done: status === 'complete' });
-    const unknown = ['not_started', 'Couldn’t load. Tap Refresh'];
-    add('start:reading', '📖 Reading Check', 'reading_check.html',
-      ...(!rc ? unknown : rc.turned_in_at ? ['complete', 'Turned in'] : rc.attempts ? ['in_progress', 'Finished. Now turn in your certificate'] : ['not_started', 'Not started']),
-      '5 points · about 7 minutes · private');
-    const proof = (key, label, href, text) => {
-      const it = pf && (pf.items || []).find(i => i.key === key);
-      if (pf && !it) return;   // not assigned this trimester
-      const st = it && it.status;
-      add('start:' + key, label, href, ...(!it ? unknown : { approved: ['complete', 'Approved · ' + it.score + '/' + it.pts], pending: ['complete', 'Turned in'],
-        exempt: ['excused', 'Excused'], returned: ['in_progress', 'Returned. Tap to fix it'] }[st] || ['not_started', 'Not turned in']),
-        (it ? it.pts + ' points · ' : '') + text + (it ? due(it.due) : ''));
-    };
-    proof('ao', '💵 Proof of Advanced Opportunities', 'quest.html#su-ao', 'Part 2 of sign-up on My Quest');
-    proof('csi', '🎓 Proof of College of Southern Idaho sign-up', 'quest.html#su-csi', 'Part 1 of sign-up on My Quest');
-    proof('personalities', '🧩 16 Personalities', 'proof.html#personalities', 'take the free test, then turn in a screenshot');
-    if (!tt || tt.due) {
-      const s = (tt && tt.score) || {}, n = ((tt && tt.items) || []).filter(x => String(x || '').trim().length >= 3).length, shared = tt && tt.status === 'shared';
-      add('start:25things', '📝 25 Things About Me', '25things.html',
-        ...(!tt ? unknown : shared && s.noted >= s.need ? ['complete', 'Complete'] : shared || n || s.noted ? ['in_progress', 'In progress'] : ['not_started', 'Not started']),
-        '50 points' + (tt ? ' · ' + (shared ? 'list shared' : n + ' of 25 written') + ' · notes on ' + (s.noted || 0) + ' of ' + (s.need || '?') + ' classmates' + due(tt.due) : ''));
-    }
-    return out;
-  }
-
-  function upNext(v, start) {
+  function upNext(v) {
     // first unfinished required items from the earliest chapters, plus anything ongoing
-    const out = start.filter(i => !i.done && i.status !== 'excused').slice(0, 2).map(i => ({ i, where: 'Start of class' }));
+    const out = v.start.filter(i => !i.done && i.status !== 'excused').slice(0, 2).map(i => ({ i, where: 'Start of class' }));
     v.realms.forEach(r => r.chapters.forEach(ch => ch.items.forEach(i => {
       if (out.length < 4 && !i.done && i.status !== 'excused' && i.status !== 'no_record' && i.kind !== 'teacher')
         out.push({ i, where: 'Ch ' + ch.n });
@@ -203,10 +172,9 @@ nav { position:sticky; top:0; z-index:10; display:flex; align-items:center; just
       return message('Sign in first',
         'Your checklist is tied to your Quest login so it follows you on any device.<br><br><a class="btn btn-gold" href="quest.html">⚔ Go to the Quest page and sign in</a>');
     }
-    const [{ data, error }, who, start] = await Promise.all([
+    const [{ data, error }, who] = await Promise.all([
       db.rpc('cl_student', { p_student_id: ses.id, p_pin_hash: ses.pin, p_trimester: TRIMESTER }),
-      name ? Promise.resolve(null) : db.rpc('get_student_by_auth', { p_student_id: ses.id, p_pin_hash: ses.pin, p_trimester: TRIMESTER }),
-      startList()
+      name ? Promise.resolve(null) : db.rpc('get_student_by_auth', { p_student_id: ses.id, p_pin_hash: ses.pin, p_trimester: TRIMESTER })
     ]);
     if (who && who.data && who.data[0]) name = who.data[0].display_name || '';
     if (error) {
@@ -225,7 +193,7 @@ nav { position:sticky; top:0; z-index:10; display:flex; align-items:center; just
         <li>Tap a chapter to open it. Tap an item's name to go do it.</li></ul></details>`;
     $('app').innerHTML =
       Checklist.render(v, { manualEnabled: true, title: (name ? name + '’s' : 'My') + ' Trimester Checklist',
-        banner: released ? '' : 'Preview — this checklist is not open to the class yet.', intro, afterHead: upNext(v, start), startItems: start }) +
+        banner: released ? '' : 'Preview — this checklist is not open to the class yet.', intro, afterHead: upNext(v) }) +
       `<div class="toolbar"><button class="btn" data-act="print">🖨 Print my progress</button>
         <button class="btn" data-act="expand">Open all chapters</button><button class="btn" data-act="refresh">↻ Refresh</button>
         <span class="dim">Saved to your Quest login · ${esc(TERM.label || TRIMESTER)}</span></div>`;
