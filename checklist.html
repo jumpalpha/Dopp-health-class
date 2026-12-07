@@ -67,20 +67,11 @@ nav { position:sticky; top:0; z-index:10; display:flex; align-items:center; just
 </nav>
 
 <div class="wrap">
-  <!-- 16 Personalities (2026-12-03): early-class assignment (Schoology "01 - 16 Personalities", 50 pts), at the top so it isn't missed -->
-  <a class="msg" id="p16-card" href="proof.html#personalities" style="display:block;margin:22px 0 14px;text-decoration:none;color:inherit;border:2px solid #b38600">
-    <b style="font-size:17px">🧩 16 Personalities</b> · 50 points<br>Take the free test at 16personalities.com, then turn in a screenshot of your results banner
-    <span style="display:block;margin-top:8px"><span id="p16-test" style="display:inline-block;background:#FFD700;color:#1A1030;font-weight:900;border-radius:999px;padding:6px 14px;margin-right:8px">🧪 Take the test ↗</span><span style="display:inline-block;border:1px solid #b38600;font-weight:900;border-radius:999px;padding:6px 14px">📎 Turn in my screenshot</span></span>
-    <span id="p16-state" style="display:block;margin-top:8px;font-weight:800">Due Dec 10</span></a>
-  <div id="app"><div class="msg">Loading your checklist…</div></div>
+  <div id="app" style="margin-top:48px"><div class="msg">Loading your checklist…</div></div>
   <!-- Final Exam: always listed; locked until Mr. Dopp unlocks it (Teacher Dashboard → Final Exam) -->
   <a class="msg" href="final_exam.html" style="display:block;margin-top:14px;text-decoration:none;color:inherit;border:2px solid #b38600">
     <b style="font-size:17px">🏁 Final Exam</b><br>100 questions from the whole course · 3 tries · best score counts<br>
     <span id="fe-state" style="font-weight:800">🔒 Locked until Mr. Dopp unlocks it</span></a>
-  <!-- 25 Things About Me (2026-11-30, T2): its own graded assignment, not a counted checklist item -->
-  <a class="msg" id="tt-card" href="25things.html" style="display:none;margin-top:14px;text-decoration:none;color:inherit;border:2px solid #b38600">
-    <b style="font-size:17px">📝 25 Things About Me</b> · 50 points<br>Write 25 things about yourself, then take notes on classmates in the speed round<br>
-    <span id="tt-state" style="font-weight:800">Not started</span></a>
   <a class="msg" id="gc-card" href="goal_coach.html" style="display:none;margin-top:14px;text-decoration:none;color:inherit;border:2px solid #b38600">
     <b style="font-size:17px">🎯 Goal Writing Coach</b> · 100 points<br>1 Main Goal, 3 Supporting Goals, 9 Action Goals, all S.M.A.R.T.<br>
     <span id="gc-state" style="font-weight:800">Not started</span></a>
@@ -100,7 +91,7 @@ nav { position:sticky; top:0; z-index:10; display:flex; align-items:center; just
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="checklist.js?v=20261130b"></script>
+<script src="checklist.js?v=20261207a"></script>
 <script>
 (function () {   // Final Exam card: show unlocked / your best score when it applies
   try {
@@ -111,14 +102,6 @@ nav { position:sticky; top:0; z-index:10; display:flex; align-items:center; just
       const el = document.getElementById('fe-state'); if (!el || !data || !data.open) return;
       el.textContent = data.in_progress ? 'Try in progress · tap to resume' : data.tries ? 'Best ' + data.best + '% · ' + data.tries + ' of ' + data.max + ' tries used'
         : data.live ? '🔓 Unlocked · tap to start' : 'Test mode (TEST class only)';
-    });
-    db.rpc('pf_status', { p_student_id: sid, p_pin_hash: pin, p_trimester: TRI }).then(({ data }) => {   // 16 Personalities card
-      const it = data && (data.items || []).find(i => i.key === 'personalities'), card = document.getElementById('p16-card');
-      if (!it || !card) return;
-      const due = new Date(it.due + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-      document.getElementById('p16-state').textContent = ({ approved: '✅ Approved · ' + it.score + '/' + it.pts, pending: '⏳ Turned in · waiting for Mr. Dopp',
-        returned: '↩️ Returned · tap to fix it' }[it.status] || 'Not turned in yet') + ' · due ' + due;
-      if (it.status === 'approved') { card.style.borderColor = 'rgba(0,200,120,.6)'; card.parentNode.insertBefore(card, document.getElementById('fe-state').closest('a')); }   // done: move it down with the other cards
     });
     db.rpc('op_get', { p_student_id: sid, p_pin_hash: pin, p_trimester: TRI }).then(({ data }) => {   // Outcomes Paper card (T2 on)
       if (!data || !data.due) return;
@@ -147,14 +130,6 @@ nav { position:sticky; top:0; z-index:10; display:flex; align-items:center; just
         (e.well != null ? ' · ' + e.well + ' of 13 goals S.M.A.R.T. · estimate ' + e.score + '/100' : '') + ' · due ' +
         new Date(data.due + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     });
-    db.rpc('tt_get', { p_student_id: sid, p_pin_hash: pin, p_trimester: TRI }).then(({ data }) => {   // 25 Things card (T2 on)
-      if (!data || !data.due) return;
-      const s = data.score || {}, n = (data.items || []).filter(x => String(x || '').trim().length >= 3).length;
-      document.getElementById('tt-card').style.display = 'block';
-      document.getElementById('tt-state').textContent = (data.status === 'shared' ? '✅ List shared' : n + ' of 25 written') +
-        ' · notes on ' + (s.noted || 0) + ' of ' + (s.need || '?') + ' classmates · ' + (s.score || 0) + '/50 so far · due ' +
-        new Date(data.due + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-    });
   } catch (e) {}
 })();
 </script>
@@ -177,9 +152,41 @@ nav { position:sticky; top:0; z-index:10; display:flex; align-items:center; just
     $('app').innerHTML = `<div class="msg"><h2>${title}</h2><p>${body}</p></div>`;
   }
 
-  function upNext(v) {
+  // Start of class (Orion 2026-12-07): Reading Check first, then AO, CSI, 16 Personalities, 25 Things, all before Chapter 1.
+  // Read from each assignment's own records. They keep their own points and don't change the checklist %.
+  async function startList() {
+    const a = { p_student_id: ses.id, p_pin_hash: ses.pin, p_trimester: TRIMESTER };
+    const get = fn => Promise.resolve(db.rpc(fn, a)).then(r => r.error ? null : r.data, () => null);
+    const [rc, pf, tt] = await Promise.all([get('reading_status'), get('pf_status'), get('tt_get')]);
+    const due = d => d ? ' · due ' + Checklist.fmt(d) : '', out = [];
+    const add = (id, label, href, status, label_status, detail) => out.push({ id, kind: 'auto', label, href, status, label_status, detail, done: status === 'complete' });
+    const unknown = ['not_started', 'Couldn’t load. Tap Refresh'];
+    add('start:reading', '📖 Reading Check', 'reading_check.html',
+      ...(!rc ? unknown : rc.turned_in_at ? ['complete', 'Turned in'] : rc.attempts ? ['in_progress', 'Finished. Now turn in your certificate'] : ['not_started', 'Not started']),
+      '5 points · about 7 minutes · private');
+    const proof = (key, label, href, text) => {
+      const it = pf && (pf.items || []).find(i => i.key === key);
+      if (pf && !it) return;   // not assigned this trimester
+      const st = it && it.status;
+      add('start:' + key, label, href, ...(!it ? unknown : { approved: ['complete', 'Approved · ' + it.score + '/' + it.pts], pending: ['complete', 'Turned in'],
+        exempt: ['excused', 'Excused'], returned: ['in_progress', 'Returned. Tap to fix it'] }[st] || ['not_started', 'Not turned in']),
+        (it ? it.pts + ' points · ' : '') + text + (it ? due(it.due) : ''));
+    };
+    proof('ao', '💵 Proof of Advanced Opportunities', 'quest.html#su-ao', 'Part 2 of sign-up on My Quest');
+    proof('csi', '🎓 Proof of College of Southern Idaho sign-up', 'quest.html#su-csi', 'Part 1 of sign-up on My Quest');
+    proof('personalities', '🧩 16 Personalities', 'proof.html#personalities', 'take the free test, then turn in a screenshot');
+    if (!tt || tt.due) {
+      const s = (tt && tt.score) || {}, n = ((tt && tt.items) || []).filter(x => String(x || '').trim().length >= 3).length, shared = tt && tt.status === 'shared';
+      add('start:25things', '📝 25 Things About Me', '25things.html',
+        ...(!tt ? unknown : shared && s.noted >= s.need ? ['complete', 'Complete'] : shared || n || s.noted ? ['in_progress', 'In progress'] : ['not_started', 'Not started']),
+        '50 points' + (tt ? ' · ' + (shared ? 'list shared' : n + ' of 25 written') + ' · notes on ' + (s.noted || 0) + ' of ' + (s.need || '?') + ' classmates' + due(tt.due) : ''));
+    }
+    return out;
+  }
+
+  function upNext(v, start) {
     // first unfinished required items from the earliest chapters, plus anything ongoing
-    const out = [];
+    const out = start.filter(i => !i.done && i.status !== 'excused').slice(0, 2).map(i => ({ i, where: 'Start of class' }));
     v.realms.forEach(r => r.chapters.forEach(ch => ch.items.forEach(i => {
       if (out.length < 4 && !i.done && i.status !== 'excused' && i.status !== 'no_record' && i.kind !== 'teacher')
         out.push({ i, where: 'Ch ' + ch.n });
@@ -196,9 +203,10 @@ nav { position:sticky; top:0; z-index:10; display:flex; align-items:center; just
       return message('Sign in first',
         'Your checklist is tied to your Quest login so it follows you on any device.<br><br><a class="btn btn-gold" href="quest.html">⚔ Go to the Quest page and sign in</a>');
     }
-    const [{ data, error }, who] = await Promise.all([
+    const [{ data, error }, who, start] = await Promise.all([
       db.rpc('cl_student', { p_student_id: ses.id, p_pin_hash: ses.pin, p_trimester: TRIMESTER }),
-      name ? Promise.resolve(null) : db.rpc('get_student_by_auth', { p_student_id: ses.id, p_pin_hash: ses.pin, p_trimester: TRIMESTER })
+      name ? Promise.resolve(null) : db.rpc('get_student_by_auth', { p_student_id: ses.id, p_pin_hash: ses.pin, p_trimester: TRIMESTER }),
+      startList()
     ]);
     if (who && who.data && who.data[0]) name = who.data[0].display_name || '';
     if (error) {
@@ -217,7 +225,7 @@ nav { position:sticky; top:0; z-index:10; display:flex; align-items:center; just
         <li>Tap a chapter to open it. Tap an item's name to go do it.</li></ul></details>`;
     $('app').innerHTML =
       Checklist.render(v, { manualEnabled: true, title: (name ? name + '’s' : 'My') + ' Trimester Checklist',
-        banner: released ? '' : 'Preview — this checklist is not open to the class yet.', intro, afterHead: upNext(v) }) +
+        banner: released ? '' : 'Preview — this checklist is not open to the class yet.', intro, afterHead: upNext(v, start), startItems: start }) +
       `<div class="toolbar"><button class="btn" data-act="print">🖨 Print my progress</button>
         <button class="btn" data-act="expand">Open all chapters</button><button class="btn" data-act="refresh">↻ Refresh</button>
         <span class="dim">Saved to your Quest login · ${esc(TERM.label || TRIMESTER)}</span></div>`;
@@ -246,7 +254,6 @@ nav { position:sticky; top:0; z-index:10; display:flex; align-items:center; just
   Checklist.injectCSS();
   load();
 })();
-document.getElementById('p16-test').addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); window.open('https://www.16personalities.com/free-personality-test', '_blank', 'noopener'); });
 </script>
 </body>
 </html>

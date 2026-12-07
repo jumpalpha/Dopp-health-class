@@ -14,6 +14,7 @@
   const KEYS = ['csi', 'ao'];
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let jumped = false;   // checklist.html links here with #su-csi / #su-ao; the section shows late, so scroll once it does
   let db = null, ses = null, sesKey = '', D = null;
   const picked = {}, checks = {};
 
@@ -208,6 +209,9 @@
       if (part && submitted(it)) part.open = false;
       box(k);
     });
+    if (!jumped && D && !sec.hidden && /^#su-(csi|ao)$/.test(location.hash)) {
+      jumped = true; const p = $(location.hash.slice(1)); if (p) { p.open = true; p.style.scrollMarginTop = '100px'; setTimeout(() => p.scrollIntoView(), 300); }
+    }
     if (justSent && doneAll) { const m = $('su-alldone'); if (m) m.hidden = false; }
     const ex = $('su-exempt'); if (ex) ex.hidden = !ses || !D;
   }

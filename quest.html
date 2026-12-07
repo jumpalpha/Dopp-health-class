@@ -206,16 +206,10 @@ main { position:relative; z-index:10; }
 #cl-link { display:none; align-items:center; gap:8px; padding:11px 16px; border-radius:14px; background:var(--gold); color:var(--ink); font-weight:800; font-size:15px; text-decoration:none;
   box-shadow:0 8px 26px -10px rgba(255,209,102,.9); }
 #cl-link small { font-weight:600; font-size:13px; opacity:.8; }
-#rc-link { display:none; align-items:center; gap:8px; padding:11px 16px; border-radius:14px; background:var(--sky,#38BFFF); color:var(--ink,#1C1A2E); font-weight:800; font-size:15px; text-decoration:none; }
-#rc-link small { font-weight:600; font-size:13px; opacity:.8; }
 #hq-link { display:inline-flex; align-items:center; gap:8px; padding:11px 16px; border-radius:14px; background:var(--emerald,#00E5A0); color:var(--ink,#1C1A2E); font-weight:800; font-size:15px; text-decoration:none; }
 #hq-link small { font-weight:600; font-size:13px; opacity:.8; }
 #pf-link { display:inline-flex; align-items:center; gap:8px; padding:11px 16px; border-radius:14px; background:#38BFFF; color:#1C1A2E; font-weight:800; font-size:15px; text-decoration:none; }
 #pf-link small { font-weight:600; font-size:13px; opacity:.8; }
-#tt-link { display:inline-flex; align-items:center; gap:8px; padding:11px 16px; border-radius:14px; background:#a855f7; color:#fff; font-weight:800; font-size:15px; text-decoration:none; }
-#gc-link { display:inline-flex; align-items:center; gap:8px; padding:11px 16px; border-radius:14px; background:#00e5a0; color:#1C1A2E; font-weight:800; font-size:15px; text-decoration:none; }
-#gc-link small { font-weight:600; font-size:13px; opacity:.8; }
-#tt-link small { font-weight:600; font-size:13px; opacity:.85; }
 #nm-box { font-size:13px; color:var(--muted); }
 #nm-box a { color:var(--muted); font-weight:600; }
 #nm-form { margin-top:10px; }
@@ -660,11 +654,8 @@ main { position:relative; z-index:10; }
       </div>
       <div class="hero-actions">
         <a id="cl-link" href="checklist.html">📋 My Trimester Checklist <small>see what to do next →</small></a>
-        <a id="rc-link" href="reading_check.html">📖 Reading Check <small>🔒 private</small></a>
         <a id="hq-link" href="hallway_quest.html">🧭 Hallway Quest <small>restroom · drink · walk</small></a>
-        <a id="tt-link" href="25things.html">📝 25 Things About Me <small>my list · speed round</small></a>
-        <a id="gc-link" href="goal_coach.html">🎯 Goal Writing Coach <small>S.M.A.R.T. goals</small></a>
-        <a id="pf-link" href="proof.html">📎 Turn in Proof <small>16 Personalities · Image Maker · PSA · Poster</small></a>
+        <a id="pf-link" href="proof.html">📎 Proof of Turned in Assignments <small>16 Personalities · Image Maker · PSA · Poster</small></a>
         <button class="mini-link" type="button" onclick="showModal()">Log out</button>
       </div>
       <div id="nm-box" style="display:none;margin-top:12px">
@@ -1237,7 +1228,6 @@ function render() {
   document.getElementById('ring-fill').style.strokeDashoffset = String(326.73 * (1 - (pct || 0) / 100));
   renderStreak(); renderRealms(st); renderAchievements(st); renderNextUp();
   checklistLink();
-  readingLink();
   spriteCard();
   if (!nmShown) { nmShown = true; nameStatus(); }
 }
@@ -1310,19 +1300,6 @@ async function nameStatus() {
 
 // Show the checklist button only once Mr. Dopp has opened it to the class (TEST accounts see it early for review).
 let clChecked = false;
-// ── Reading Check link (private: only this student + the teacher see the result; never shows the level here) ──
-let rcChecked = false;
-async function readingLink() {
-  if (rcChecked || !student || !studentPinHash) return;
-  rcChecked = true;
-  const { data, error } = await db.rpc('reading_status', { p_student_id: student.id, p_pin_hash: studentPinHash, p_trimester: TRIMESTER });
-  if (error || !data || !student) return;
-  const a = document.getElementById('rc-link');
-  a.innerHTML = data.turned_in_at ? '📖 My Reading Check <small>✔ turned in · 🔒 private</small>'
-    : data.attempts ? '📖 My Reading Check <small>turn in for 5 pts · 🔒 private</small>'
-    : '📖 My Reading Check <small>new · ~7 min · 5 pts · 🔒 private</small>';
-  a.style.display = 'inline-flex';
-}
 async function checklistLink() {
   if (clChecked || !student || !studentPinHash) return;
   clChecked = true;
@@ -1622,7 +1599,6 @@ function showModal() {
       if (window.DoppDemo) DoppDemo.clear();
       student = null; studentPinHash = null; doneKeys = new Set(); doneDays = new Set(); badgeExtra = {};
       clChecked = false; document.getElementById('cl-link').style.display = 'none';
-      rcChecked = false; document.getElementById('rc-link').style.display = 'none';
       nmShown = false; document.getElementById('nm-box').style.display = 'none';
       spriteLoaded = false; document.getElementById('sprite-card').style.display = 'none';
       openRealms.clear(); renderRealms.opened = false;

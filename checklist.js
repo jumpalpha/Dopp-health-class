@@ -466,6 +466,12 @@
     const liveCh = ch => ch.items.filter(i => i.status !== 'excused' && !i.notRequired);
     const openCh = (chs.find(ch => liveCh(ch).some(i => i.status === 'in_progress')) || chs.find(ch => liveCh(ch).some(i => !i.done)) || {}).n;
 
+    // student page only: start-of-class assignments, listed before Realm 1. Display only (own points; not in the %).
+    if (o.startItems && o.startItems.length) {
+      const si = o.startItems.filter(i => i.status !== 'excused'), sd = si.filter(i => i.done).length;
+      h += `<section class="cl-realm" id="cl-start" style="--rc:#FF8C00"><h3>🚀 Start of class <small>do these before Chapter 1 · ${sd === si.length ? '✓ all done' : sd + ' of ' + si.length + ' done'}</small></h3><ul>${o.startItems.map(i => itemHTML(i, o)).join('')}</ul></section>`;
+    }
+
     v.realms.forEach(r => {
       const realmLive = r.chapters.some(ch => liveCh(ch).length);
       if (!realmLive) {   // whole realm excused: one quiet line
