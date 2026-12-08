@@ -55,12 +55,13 @@ textarea:focus { outline:2px solid var(--gold); }
     <div class="types" id="types"></div></section>
   <div id="about" aria-live="polite"></div>
   <section class="card" id="think" hidden><h2>3. What do you think?</h2>
-    <p class="dim">A sentence or two each. Optional, no points. Only you and Mr. Dopp can see it.</p>
+    <p class="dim">A sentence or two each. You need to save these before you can turn in your 16 Personalities screenshot. Already turned it in? Then this part is optional. Only you and Mr. Dopp can see your answers.</p>
     <div id="form"><label for="fits">What fits you? Give a real example.</label><textarea id="fits" maxlength="600" placeholder="This sounds like me because…"></textarea>
     <label for="misses">What doesn’t fit you?</label><textarea id="misses" maxlength="600" placeholder="This isn’t really me because…"></textarea>
     <button class="btn" id="save" disabled>Save my answers</button></div>
     <div id="signin" hidden><a class="btn" href="quest.html">⚔ Sign in to answer</a></div>
-    <div class="msg" id="msg" role="status"></div></section>
+    <div class="msg" id="msg" role="status"></div>
+    <a class="btn" id="next" href="proof.html#personalities" hidden>📎 Next: turn in my screenshot</a></section>
 </main>
 <script src="vendor/supabase.js"></script>
 <script>
@@ -124,7 +125,7 @@ textarea:focus { outline:2px solid var(--gold); }
   $('save').onclick = async () => {
     $('save').disabled = true; $('msg').textContent = 'Saving…';
     const { error } = await db.rpc('ty_save', Object.assign(args(), { p_type: pick, p_fits: $('fits').value, p_misses: $('misses').value }));
-    $('msg').textContent = error ? 'Not saved: ' + error.message : '✅ Saved. You can change your answers any time.'; ready();
+    $('msg').textContent = error ? 'Not saved: ' + error.message : '✅ Saved. You can change your answers any time.'; if (!error) $('next').hidden = false; ready();
   };
   (async () => {
     ses = session();
@@ -133,7 +134,7 @@ textarea:focus { outline:2px solid var(--gold); }
     const { data, error } = await db.rpc('ty_get', args());
     if (error) { if (/not signed in/i.test(error.message || '')) out(); return; }
     // Don't overwrite anything the student started while this was loading
-    if (data && !pick && !$('fits').value && !$('misses').value) { $('fits').value = data.fits; $('misses').value = data.misses; choose(data.ptype); $('msg').textContent = '✅ Saved. You can change your answers any time.'; }
+    if (data && !pick && !$('fits').value && !$('misses').value) { $('fits').value = data.fits; $('misses').value = data.misses; choose(data.ptype); $('next').hidden = false; $('msg').textContent = '✅ Saved. You can change your answers any time.'; }
   })();
 }
 </script>

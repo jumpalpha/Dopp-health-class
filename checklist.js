@@ -412,7 +412,7 @@
       };
       proof('csi', '🎓 Proof of College of Southern Idaho sign-up', 'quest.html#su-csi', 'Part 1 of sign-up on My Quest');
       proof('ao', '💵 Proof of Advanced Opportunities', 'quest.html#su-ao', 'Part 2 of sign-up on My Quest');
-      proof('personalities', '🧩 16 Personalities', 'proof.html#personalities', 'take the free test, then turn in a screenshot');
+      proof('personalities', '🧩 16 Personalities', 'proof.html#personalities', 'take the free test, answer two questions, turn in a screenshot');
       proof('imagemaker', '🎨 Image Maker: an image that represents you', 'proof.html#imagemaker', 'any image you choose · be creative');
       if (tt) add('25things', '📝 25 Things About Me', '25things.html', tt.due,
         ...(tt.shared && tt.noted >= tt.need ? ['complete', 'Complete'] : tt.filled || tt.noted ? ['in_progress', 'In progress'] : ['not_started', 'Not started']),

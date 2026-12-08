@@ -63,7 +63,7 @@ a.btn { text-decoration:none; display:inline-block; margin-top:12px; }
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const day = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-  let ses = null, D = null;
+  let ses = null, D = null, TY = true;   // TY: Meet Your Type questions saved (needed before a first 16 Personalities turn-in, Orion 2026-12-08)
   const picked = {}, checks = {};
   const SIGNUP = ['csi', 'ao'];   // shown here, but turned in on quest.html (Start Here) — proof_signup.js   // item key -> shrunk JPEG data URL / instant check result
 
@@ -108,7 +108,8 @@ a.btn { text-decoration:none; display:inline-block; margin-top:12px; }
   HOWTO.personalities = ['Go to <b>16personalities.com</b> and take the free test (about 10 minutes). Answer honestly.',
     'On your results page, find your <b>type name</b> (like Entertainer) and your <b>4 letters</b> (like ESFP-A).',
     'Take a screenshot that shows both. Chromebook: <b>Ctrl + Shift + Show windows</b>, then drag around it.',
-    'Choose it below and turn it in.'];
+    'Open <b>Meet Your Type</b>, answer the two questions and save.',
+    'Come back here, choose your screenshot and turn it in.'];
   // The MagicSchool room link is never in this code (it's public). pf_status sends it as tool_url to signed-in students only (table pf_tool_links).
   // Orion 2026-12-08: the goal is creativity, an image that represents the student, and learning the technology. Any image counts; AI is optional.
   HOWTO.imagemaker = ['<b>Think:</b> what represents you? A hobby, a goal, a place, your people, your style.',
@@ -118,7 +119,7 @@ a.btn { text-decoration:none; display:inline-block; margin-top:12px; }
     '<b>Use it:</b> make it your new icon (profile picture) in Schoology.',
     'Bragging rights if you hide the word <b>Dopp</b> in it.'];
   const HOW = { imagemaker: 'Be creative! Turn in an image that represents you. Any image you choose counts.',
-    personalities: 'Take the free test at 16personalities.com. Upload a screenshot that shows your type name and your 4 letters.' };   // replaces the server's one-line directions
+    personalities: 'Take the free test at 16personalities.com. Answer the two Meet Your Type questions. Then upload a screenshot that shows your type name and your 4 letters.' };   // replaces the server's one-line directions
   Object.assign(FIX, {
     'the words Your personality type is': 'Your screenshot must show the words “Your personality type is”. Screenshot the top banner of your results page.',
     'your personality type name (like Entertainer)': 'Your type name (like Entertainer or Architect) must show.',
@@ -244,7 +245,8 @@ a.btn { text-decoration:none; display:inline-block; margin-top:12px; }
     const pill = locked ? `<span class="pill p-locked">🔒 Opens ${day(it.opens)}</span>`
       : { none: '<span class="pill p-none">Not turned in</span>', pending: '<span class="pill p-pending">Waiting for Mr. Dopp</span>',
           approved: `<span class="pill p-approved">✓ Approved · ${it.score}/${it.pts}</span>`, returned: '<span class="pill p-returned">Returned, try again</span>', exempt: '<span class="pill p-approved">✓ Excused</span>' }[st];
-    const canSend = !signup && !locked && st !== 'approved' && st !== 'exempt';
+    const needType = it.key === 'personalities' && st === 'none' && !locked && !TY;
+    const canSend = !signup && !locked && !needType && st !== 'approved' && st !== 'exempt';
     return `<section class="card" data-k="${esc(it.key)}">
       <h2>${esc(it.name)}${pill}</h2>
       <div class="meta">${it.pts} points · due ${day(it.due)}</div>
@@ -252,7 +254,8 @@ a.btn { text-decoration:none; display:inline-block; margin-top:12px; }
       ${signup ? '' : `<p class="how">${esc(HOW[it.key] || it.how)}</p>${howto(it.key, st === 'returned' || (it.key === 'imagemaker' && st === 'none'))}`}
       ${it.tool_url && canSend && /^https:\/\/student\.magicschool\.ai\//.test(it.tool_url) ? `<a class="btn see" href="${esc(it.tool_url)}" target="_blank" rel="noopener">🎨 Open MagicSchool (optional)</a> ` : ''}
       ${it.key === 'imagemaker' && canSend ? `<a class="btn see" href="https://d93schools.schoology.com/assignment/${esc(it.sg)}" target="_blank" rel="noopener">📘 Open the Schoology assignment</a>` : ''}
-      ${it.key === 'personalities' && !locked ? '<a class="btn see" href="meet_type.html">🧩 Meet Your Type (optional)</a>' : ''}
+      ${it.key !== 'personalities' || locked ? '' : needType ? '<div class="chk bad"><b>🔒 Answer the two Meet Your Type questions first.</b> Then you can turn in your screenshot here.<br><a class="btn" href="meet_type.html">🧩 Meet Your Type</a></div>'
+        : `<a class="btn see" href="meet_type.html">🧩 Meet Your Type${TY ? '' : ' (optional)'}</a>`}
       ${it.teacher_note ? `<div class="note${st === 'approved' ? ' ok' : ''}"><b>${st === 'returned' ? 'Why it was returned' : 'Mr. Dopp'}:</b> ${esc(it.teacher_note)}${st === 'returned' ? '<br>Upload a new screenshot that fixes this.' : ''}</div>` : ''}
       ${signup && !locked && (['none', 'returned', 'pending'].includes(st)) ? `<a class="btn" href="quest.html${st === 'pending' ? '?redo=' + esc(it.key) : ''}#su-${esc(it.key)}">${{ returned: 'Fix it on My Quest', pending: 'Replace my screenshot' }[st] || 'Turn it in on My Quest'}</a>` : ''}
       ${st !== 'approved' ? '' : it.redo_at ? `<div class="chk">✋ <b>You asked to redo this.</b> Mr. Dopp will decide. Your reason: ${esc(it.redo_reason)}</div>`
@@ -331,11 +334,15 @@ a.btn { text-decoration:none; display:inline-block; margin-top:12px; }
       if (/not signed in/i.test(error.message || '')) { if (window.DoppRemember) DoppRemember.clear(); ses = null; return load(); }
       $('app').innerHTML = `<h1>Proof of Turned in Assignments</h1><div class="card">Couldn’t reach the server. Check your internet and try again.<div class="err">${esc(error.message)}</div></div>`; return;
     }
-    D = data; draw();
+    D = data;
+    let demo = false; try { demo = !!localStorage.getItem('dopp_demo'); } catch (e) {}
+    const ty = await db.rpc('ty_get', args()); TY = demo || !!ty.error || !!ty.data;   // if this can't load, the server still checks at turn-in
+    draw();
     const jump = location.hash && document.querySelector('[data-k="' + location.hash.slice(1).replace(/[^a-z0-9_]/gi, '') + '"]');   // checklist.html links here with #personalities
     if (jump) { jump.style.scrollMarginTop = '100px'; jump.scrollIntoView({ behavior: 'smooth', block: 'start' }); jump.style.outline = '3px solid #FFD700'; }
   }
   load();
+  window.addEventListener('pageshow', e => { if (e.persisted) load(); });   // Back button from Meet Your Type
 }
 </script>
 </body>
