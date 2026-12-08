@@ -224,6 +224,8 @@ main { position:relative; z-index:10; }
 .stats { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
 .stat { --accent:var(--gold); padding:16px; border-radius:20px; }
 .stat .ic { font-size:20px; }
+a.stat { display:block; color:inherit; text-decoration:none; }
+#badges { scroll-margin-top:90px; }
 .hs-num { font-family:var(--display); font-size:30px; font-weight:800; letter-spacing:-.02em; line-height:1.1; margin-top:6px; }
 .hs-label { font-size:12px; color:var(--muted); font-weight:600; }
 
@@ -678,7 +680,7 @@ main { position:relative; z-index:10; }
     </div>
     <div class="hero-side">
       <div class="stats">
-        <div class="stat accent-card" style="--accent:var(--gold)"><div class="ic" aria-hidden="true">🏅</div><div class="hs-num" id="stat-badges">0</div><div class="hs-label">Badges</div></div>
+        <a class="stat accent-card" href="#badges" style="--accent:var(--gold)"><div class="ic" aria-hidden="true">🏅</div><div class="hs-num" id="stat-badges">0</div><div class="hs-label">Badges · see all ↓</div></a>
         <div class="stat accent-card" style="--accent:var(--sky)"><div class="ic" aria-hidden="true">📖</div><div class="hs-num" id="stat-chapters">0</div><div class="hs-label">Chapters read</div></div>
         <div class="stat accent-card" style="--accent:var(--crimson)"><div class="ic" aria-hidden="true">🔥</div><div class="hs-num" id="stat-streak">0</div><div class="hs-label">Day streak</div></div>
         <div class="stat accent-card" style="--accent:var(--emerald)"><div class="ic" aria-hidden="true">⚡</div><div class="hs-num" id="stat-xp">0</div><div class="hs-label">Total XP</div></div>
@@ -725,9 +727,9 @@ main { position:relative; z-index:10; }
   </section>
 
   <!-- ACHIEVEMENTS -->
-  <section class="section" aria-labelledby="ach-h">
+  <section class="section" id="badges" aria-labelledby="ach-h">
     <div class="sec-head">
-      <div><span class="eyebrow">Trophy room</span><h2 id="ach-h">Achievements</h2></div>
+      <div><span class="eyebrow">Trophy room</span><h2 id="ach-h">Badges &amp; Achievements</h2></div>
       <span class="ach-count only-in" id="ach-count">0 / 20 unlocked</span>
     </div>
     <div class="achievement-grid" id="ach-grid"></div>
@@ -1216,7 +1218,7 @@ function render() {
   document.body.classList.toggle('signed-out', !student);
   if (!student) {   // preview: realms and achievements with nothing checked
     const st0 = calcStats();
-    renderRealms(st0); renderAchievements(st0);
+    renderRealms(st0); renderAchievements(st0); badgesJump();
     return;
   }
   const st = calcStats();
@@ -1236,8 +1238,13 @@ function render() {
   checklistLink();
   spriteCard();
   if (!nmShown) { nmShown = true; nameStatus(); }
+  badgesJump();
 }
 let nmShown = false;
+// quest.html#badges (from Search): the page grows as it loads, so land on the section again until the student moves.
+let badgesHold = location.hash === '#badges';
+['pointerdown', 'wheel', 'touchstart', 'keydown'].forEach(e => addEventListener(e, () => { badgesHold = false; }, { passive: true }));
+function badgesJump() { if (badgesHold) document.getElementById('badges').scrollIntoView(); }
 
 // ── Wellness Sprite card (links to pet.html) ──
 let spriteLoaded = false;
