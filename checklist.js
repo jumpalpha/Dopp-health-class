@@ -61,7 +61,7 @@
     ['germ_invaders', 'Germ Invaders'], ['sprite_maze', 'Sprite Maze'], ['habit_breaker', 'Habit Breaker'], ['sprite_snake', 'Sprite Snake'],
     ['field_day', 'Field Day'], ['habit_showdown', 'Habit Showdown'], ['sprite_climb', 'Sprite Climb'], ['sprite_rider', 'Sprite Rider'],
     ['word_quest', 'Word Quest'], ['snack_2048', 'Snack 2048'], ['sprite_memory', 'Sprite Memory'], ['snack_stack', 'Snack Stack'],
-    ['sprite_catch', 'Sprite Catch'], ['sprite_slice', 'Sprite Slice'], ['vocab_slice', 'Vocab Slice'], ['sprite_dodge', 'Sprite Dodge'],
+    ['sprite_catch', 'Sprite Drops'], ['sprite_slice', 'Sprite Slice'], ['vocab_slice', 'Vocab Slice'], ['sprite_dodge', 'Sprite Dodge'],
     ['sprite_hoops', 'Sprite Hoops'], ['cup_pong', 'Cup Pong'], ['germ_sweeper', 'Germ Sweeper'], ['tic_tac_toe', 'Tic-Tac-Toe'],
     ['blast_blocks', 'Blast Blocks'], ['how_smart', 'How Smart Am I?'], ['coin_quest', 'Coin Quest'], ['immune_defense', 'Immune Defense'], ['sprite_siege', 'Sprite Siege']];
   const PARTNER = [['connect4_duel', 'Connect 4'], ['tictactoe_duel', 'Tic-Tac-Toe vs. a Friend'], ['battleship_duel', 'Battleship'], ['memory_duel', 'Dopp Memory'], ['dots_duel', 'Dots and Boxes']];

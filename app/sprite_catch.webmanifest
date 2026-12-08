@@ -1,7 +1,7 @@
 {
   "id": "../dopp_drop.html",
-  "name": "Sprite Catch · Dopp's Arcade",
-  "short_name": "Sprite Catch",
+  "name": "Sprite Drops · Dopp's Arcade",
+  "short_name": "Sprite Drops",
   "start_url": "../dopp_drop.html",
   "scope": "../",
   "display": "standalone",

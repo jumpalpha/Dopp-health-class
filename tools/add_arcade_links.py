@@ -5,7 +5,7 @@ Edit MAP below to change which games a chapter links to."""
 import re
 
 GAMES = {
-  'catch':    ('dopp_drop.html',       '🧺', 'Sprite Catch',    'Catch fruits and veggies, dodge the junk'),
+  'catch':    ('dopp_drop.html',       '🧺', 'Sprite Drops',    'Catch fruits and veggies, dodge the junk'),
   'stack':    ('dopp_tetris.html',     '🟦', 'Snack Stack',     'Stack healthy snacks, clear lines'),
   'snake':    ('dopp_snake.html',      '🐍', 'Sprite Snake',    'Grow on fruit and veggies'),
   's2048':    ('dopp_2048.html',       '🔢', 'Snack 2048',      'Merge snacks up to the Healthy Heart'),
