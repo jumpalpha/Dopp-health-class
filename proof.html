@@ -97,7 +97,7 @@ a.btn { text-decoration:none; display:inline-block; margin-top:12px; }
   const fixFor = m => FIX[m] || (/^a submitted date/.test(m)
     ? 'Your screenshot must show a submitted date from this trimester (Nov 23 – Mar 4).' + (/shows/.test(m) ? ' It ' + esc(m.replace(/^.*\(WELL 255 /, '').replace(/\)$/, '')) + ', which is from an earlier trimester. Make a new WELL 255 funding request, then take the screenshot again.' : ' Make sure the Submitted Date column shows in your screenshot.')
     : esc(m));
-  const howto = (k, openIt) => HOWTO[k] ? `<details class="how"${openIt ? ' open' : ''}><summary><b>How to get this screenshot</b></summary><ol style="margin:6px 0 0 20px">${HOWTO[k].map(x => '<li>' + x + '</li>').join('')}</ol></details>` : '';
+  const howto = (k, openIt) => HOWTO[k] ? `<details class="how"${openIt ? ' open' : ''}><summary><b>${k === 'imagemaker' ? 'How to do it' : 'How to get this screenshot'}</b></summary><ol style="margin:6px 0 0 20px">${HOWTO[k].map(x => '<li>' + x + '</li>').join('')}</ol></details>` : '';
   function has(t, ...ws) { return ws.every(w => t.includes(w)); }
   // 16 Personalities: less strict (Orion 2026-12-03): only the type name and the 4 letters must show.
   // The -A/-T ending, the "Your personality type is" words, the picture and name/letter matching no longer block a turn-in.
@@ -109,6 +109,12 @@ a.btn { text-decoration:none; display:inline-block; margin-top:12px; }
     'On your results page, find your <b>type name</b> (like Entertainer) and your <b>4 letters</b> (like ESFP-A).',
     'Take a screenshot that shows both. Chromebook: <b>Ctrl + Shift + Show windows</b>, then drag around it.',
     'Choose it below and turn it in.'];
+  // The MagicSchool room link stays in Schoology: this site's code is public, and anyone with the link can join the room.
+  HOWTO.imagemaker = ['Open the <b>Schoology assignment</b> (button below) and tap <b>Image Maker</b>. Type your name to join.',
+    'Make a picture that represents you. Bragging rights if you hide the word <b>Dopp</b> in it.',
+    'Download the picture to your Chromebook.',
+    'In Schoology, make it your new <b>icon</b> (profile picture).',
+    'Come back here, choose the same picture below and tap <b>Turn in</b>.'];
   Object.assign(FIX, {
     'the words Your personality type is': 'Your screenshot must show the words “Your personality type is”. Screenshot the top banner of your results page.',
     'your personality type name (like Entertainer)': 'Your type name (like Entertainer or Architect) must show.',
@@ -239,7 +245,8 @@ a.btn { text-decoration:none; display:inline-block; margin-top:12px; }
       <h2>${esc(it.name)}${pill}</h2>
       <div class="meta">${it.pts} points · due ${day(it.due)}</div>
       ${mine(it)}
-      ${signup ? '' : `<p class="how">${esc(it.how)}</p>${howto(it.key, st === 'returned')}`}
+      ${signup ? '' : `<p class="how">${esc(it.how)}</p>${howto(it.key, st === 'returned' || (it.key === 'imagemaker' && st === 'none'))}`}
+      ${it.key === 'imagemaker' && canSend ? `<a class="btn see" href="https://d93schools.schoology.com/assignment/${esc(it.sg)}" target="_blank" rel="noopener">🎨 Open the Schoology assignment</a>` : ''}
       ${it.teacher_note ? `<div class="note${st === 'approved' ? ' ok' : ''}"><b>${st === 'returned' ? 'Why it was returned' : 'Mr. Dopp'}:</b> ${esc(it.teacher_note)}${st === 'returned' ? '<br>Upload a new screenshot that fixes this.' : ''}</div>` : ''}
       ${signup && !locked && (['none', 'returned', 'pending'].includes(st)) ? `<a class="btn" href="quest.html${st === 'pending' ? '?redo=' + esc(it.key) : ''}#su-${esc(it.key)}">${{ returned: 'Fix it on My Quest', pending: 'Replace my screenshot' }[st] || 'Turn it in on My Quest'}</a>` : ''}
       ${st !== 'approved' ? '' : it.redo_at ? `<div class="chk">✋ <b>You asked to redo this.</b> Mr. Dopp will decide. Your reason: ${esc(it.redo_reason)}</div>`

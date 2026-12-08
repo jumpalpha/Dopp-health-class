@@ -106,7 +106,7 @@
     const p = String(id || '').split(':')[0];
     return { read: 'reading', vocab: 'vocab', mastery: 'mastery', hw: 'homework', test: 'test', games: 'games', proj: 'project', learn: 'learn' }[p] || 'activity';
   }
-  const START_MIN = { 'start:letter': 3, 'start:reading': 7, 'start:csi': 15, 'start:ao': 10, 'start:personalities': 12, 'start:25things': 25 };
+  const START_MIN = { 'start:letter': 3, 'start:reading': 7, 'start:csi': 15, 'start:ao': 10, 'start:personalities': 12, 'start:imagemaker': 10, 'start:25things': 25 };
   function minutesFor(it, cfg) {
     const id = typeof it === 'string' ? it : it && it.id;
     const o = cfg && cfg.min_override && cfg.min_override[id];
@@ -413,6 +413,7 @@
       proof('csi', '🎓 Proof of College of Southern Idaho sign-up', 'quest.html#su-csi', 'Part 1 of sign-up on My Quest');
       proof('ao', '💵 Proof of Advanced Opportunities', 'quest.html#su-ao', 'Part 2 of sign-up on My Quest');
       proof('personalities', '🧩 16 Personalities', 'proof.html#personalities', 'take the free test, then turn in a screenshot');
+      proof('imagemaker', '🎨 Image Maker: your new Schoology icon', 'proof.html#imagemaker', 'make a picture that represents you, then turn it in');
       if (tt) add('25things', '📝 25 Things About Me', '25things.html', tt.due,
         ...(tt.shared && tt.noted >= tt.need ? ['complete', 'Complete'] : tt.filled || tt.noted ? ['in_progress', 'In progress'] : ['not_started', 'Not started']),
         '50 points · ' + (tt.shared ? 'list shared' : tt.filled + ' of 25 written') + ' · notes on ' + tt.noted + ' of ' + tt.need + ' classmates');
