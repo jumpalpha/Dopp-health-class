@@ -178,3 +178,62 @@ begin
 end $$;
 revoke all on function public.pf_my_img(uuid, text, text, text) from public;
 grant execute on function public.pf_my_img(uuid, text, text, text) to anon, authenticated;
+
+-- 2026-12-08: redo. CSI/AO can be replaced until approved (quest.html?redo=csi#su-csi). Approved work: the student asks
+-- (pf_redo_ask), Mr. Dopp taps Return or Approve on Proof Check; any review clears the request (trigger).
+-- Applied live as migration "proofs_redo_requests".
+alter table public.proofs add column if not exists redo_reason text, add column if not exists redo_at timestamptz;
+
+create or replace function public._pf_redo_clear() returns trigger language plpgsql set search_path = public as $$
+begin
+  if new.status is distinct from old.status or new.reviewed_at is distinct from old.reviewed_at then
+    new.redo_reason := null; new.redo_at := null;
+  end if;
+  return new;
+end $$;
+revoke all on function public._pf_redo_clear() from public, anon, authenticated;
+drop trigger if exists pf_redo_clear on public.proofs;
+create trigger pf_redo_clear before update on public.proofs for each row execute function public._pf_redo_clear();
+
+create or replace function public.pf_status(p_student_id uuid, p_pin_hash text, p_trimester text)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare v_test boolean; v_first text; v_last text;
+begin
+  if not public._arcade_auth(p_student_id, p_pin_hash, p_trimester) then raise exception 'not signed in'; end if;
+  select class_code = 'TEST', display_name, last_name into v_test, v_first, v_last from public.students where id = p_student_id;
+  return jsonb_build_object('today', (now() at time zone 'America/Denver')::date, 'test', v_test, 'first', v_first, 'last', v_last,
+    'items', coalesce((select jsonb_agg(i || jsonb_build_object(
+        'opens', ((i->>'due')::date - 21),
+        'status', p.status, 'score', p.score, 'teacher_note', p.teacher_note, 'note', p.note,
+        'submitted_at', p.submitted_at, 'has_img', p.img is not null, 'link', p.link,
+        'redo_at', p.redo_at, 'redo_reason', p.redo_reason) order by ord)
+      from jsonb_array_elements(public._pf_items(p_trimester)) with ordinality t(i, ord)
+      left join public.proofs p on p.student_id = p_student_id and p.trimester = p_trimester and p.item = i->>'key'), '[]'::jsonb));
+end $$;
+
+create or replace function public.pf_teacher_list(p_teacher_pass text, p_trimester text)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public._teacher_ok(p_teacher_pass) then raise exception 'not allowed'; end if;
+  return jsonb_build_object('items', public._pf_items(p_trimester), 'proofs', coalesce((select jsonb_agg(jsonb_build_object(
+      'student_id', p.student_id, 'first', s.display_name, 'last', s.last_name, 'class_code', s.class_code,
+      'item', p.item, 'status', p.status, 'score', p.score, 'note', p.note, 'teacher_note', p.teacher_note,
+      'precheck', p.precheck, 'link', p.link, 'check_note', p.check_note, 'reviewed_by', p.reviewed_by,
+      'submitted_at', p.submitted_at, 'reviewed_at', p.reviewed_at, 'posted_score', p.posted_score,
+      'redo_at', p.redo_at, 'redo_reason', p.redo_reason) order by p.submitted_at desc)
+    from public.proofs p join public.students s on s.id = p.student_id
+   where p.trimester = p_trimester and s.class_code <> 'TEST' and s.class_code not ilike 'VISITOR%'), '[]'::jsonb));
+end $$;
+
+create or replace function public.pf_redo_ask(p_student_id uuid, p_pin_hash text, p_trimester text, p_item text, p_reason text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+begin
+  if not public._arcade_auth(p_student_id, p_pin_hash, p_trimester) then raise exception 'not signed in'; end if;
+  if length(btrim(coalesce(p_reason, ''))) < 5 then raise exception 'Tell Mr. Dopp what went wrong (a few words).'; end if;
+  update public.proofs set redo_reason = left(btrim(p_reason), 300), redo_at = now()
+   where student_id = p_student_id and trimester = p_trimester and item = p_item and status = 'approved';
+  if not found then raise exception 'Only approved work needs a redo request.'; end if;
+  return public.pf_status(p_student_id, p_pin_hash, p_trimester);
+end $$;
+revoke all on function public.pf_redo_ask(uuid, text, text, text, text) from public;
+grant execute on function public.pf_redo_ask(uuid, text, text, text, text) to anon, authenticated;

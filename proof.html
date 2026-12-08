@@ -241,7 +241,11 @@ a.btn { text-decoration:none; display:inline-block; margin-top:12px; }
       ${mine(it)}
       ${signup ? '' : `<p class="how">${esc(it.how)}</p>${howto(it.key, st === 'returned')}`}
       ${it.teacher_note ? `<div class="note${st === 'approved' ? ' ok' : ''}"><b>${st === 'returned' ? 'Why it was returned' : 'Mr. Dopp'}:</b> ${esc(it.teacher_note)}${st === 'returned' ? '<br>Upload a new screenshot that fixes this.' : ''}</div>` : ''}
-      ${signup && !locked && (st === 'none' || st === 'returned') ? `<a class="btn" href="quest.html#su-${esc(it.key)}">${st === 'returned' ? 'Fix it on My Quest' : 'Turn it in on My Quest'}</a>` : ''}
+      ${signup && !locked && (['none', 'returned', 'pending'].includes(st)) ? `<a class="btn" href="quest.html${st === 'pending' ? '?redo=' + esc(it.key) : ''}#su-${esc(it.key)}">${{ returned: 'Fix it on My Quest', pending: 'Replace my screenshot' }[st] || 'Turn it in on My Quest'}</a>` : ''}
+      ${st !== 'approved' ? '' : it.redo_at ? `<div class="chk">✋ <b>You asked to redo this.</b> Mr. Dopp will decide. Your reason: ${esc(it.redo_reason)}</div>`
+        : `<details class="how"><summary>Made a mistake? Ask to redo this</summary><textarea rows="2" maxlength="300" id="rd-${esc(it.key)}" placeholder="What went wrong?"></textarea>
+          <p class="meta">If Mr. Dopp says yes, this goes back to you and needs to be approved again.</p>
+          <div class="row"><button class="btn" data-redo="${esc(it.key)}">Ask Mr. Dopp</button></div><div class="err" id="re-${esc(it.key)}"></div></details>`}
       ${it.link && !canSend ? `<p class="meta">Your link: <a href="${esc(it.link)}" target="_blank" rel="noopener" style="color:var(--sky)">${esc(it.link)}</a></p>` : ''}
       ${canSend && it.kind === 'link' ? `<input type="url" data-link="${esc(it.key)}" maxlength="300" value="${esc(it.link || '')}" placeholder="https://youtu.be/..." style="width:100%;margin-top:10px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.25);color:var(--text);font:inherit">
         <p class="meta" style="margin-top:6px">On YouTube: open your video → <b>Share</b> → <b>Copy</b>, then paste it here. Set it to <b>Public</b> or <b>Unlisted</b>, not Private, so Mr. Dopp can watch it.</p>
@@ -259,6 +263,12 @@ a.btn { text-decoration:none; display:inline-block; margin-top:12px; }
       <p class="sub">See everything you’ve turned in as proof, and turn in what’s left. Mr. Dopp checks each one, and the score goes into Schoology on grading day. Only you and Mr. Dopp can see your pictures.</p>
       ${msg ? `<div class="card note ok">${msg}</div>` : ''}
       ${D.items.map(card).join('') || '<div class="card">Nothing to turn in this trimester.</div>'}`;
+    document.querySelectorAll('[data-redo]').forEach(b => b.onclick = async () => {
+      const k = b.dataset.redo; $('re-' + k).textContent = ''; b.disabled = true;
+      const { data, error } = await db.rpc('pf_redo_ask', Object.assign(args(), { p_item: k, p_reason: $('rd-' + k).value }));
+      if (error) { b.disabled = false; $('re-' + k).textContent = error.message; return; }
+      D = data; draw('✋ Sent. Mr. Dopp will decide if you can redo it.');
+    });
     document.querySelectorAll('[data-see]').forEach(b => b.onclick = async () => {
       const box = $('me-' + b.dataset.see);
       if (box.firstChild && box.querySelector('img')) { box.innerHTML = ''; b.textContent = '🖼 See what I turned in'; return; }

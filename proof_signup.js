@@ -153,6 +153,9 @@
     } catch (e) { return null; }
   }
   const args = () => ({ p_student_id: ses.id, p_pin_hash: ses.pin, p_trimester: TRI });
+  // proof.html → "Replace my screenshot" opens quest.html?redo=csi#su-csi: allowed until Mr. Dopp approves it (2026-12-08)
+  let redo = new URLSearchParams(location.search).get('redo');
+  const replacing = it => !!it && it.key === redo && it.status === 'pending';
   const submitted = it => it && ['pending', 'approved', 'exempt'].includes(it.status);
 
   // ───────── the TURN IN box inside each part ─────────
@@ -164,8 +167,9 @@
     const st = it.status;
     if (st === 'exempt') { el.innerHTML = `<div class="ti-h ok">✅ EXEMPT</div><div class="ti-msg">Mr. Dopp excused you from this part.</div>`; return; }
     if (st === 'approved') { el.innerHTML = `<div class="ti-h ok">✅ APPROVED · ${it.score}/${it.pts}</div>${it.teacher_note ? `<div class="ti-msg">Mr. Dopp: ${esc(it.teacher_note)}</div>` : ''}`; return; }
-    if (st === 'pending') { el.innerHTML = `<div class="ti-h ok">✅ TURNED IN</div><div class="ti-msg">Mr. Dopp will check it. You don’t need to do anything else for this part.</div>`; return; }
-    el.innerHTML = `<div class="ti-h">📤 TURN IN YOUR PROOF</div>
+    if (st === 'pending' && !replacing(it)) { el.innerHTML = `<div class="ti-h ok">✅ TURNED IN</div><div class="ti-msg">Mr. Dopp will check it. You don’t need to do anything else for this part.</div>`; return; }
+    el.innerHTML = `<div class="ti-h">${replacing(it) ? '🔁 REPLACE YOUR SCREENSHOT' : '📤 TURN IN YOUR PROOF'}</div>
+      ${replacing(it) ? '<div class="ti-msg">The one you turned in stays until you turn in a new one.</div>' : ''}
       ${st === 'returned' && it.teacher_note ? `<div class="ti-chk bad"><b>Returned. Why:</b> ${esc(it.teacher_note)}<div class="ti-fix">Fix it and upload a new screenshot.</div></div>` : ''}
       <label class="ti-pick">🖼 Choose my screenshot<input type="file" accept="image/png,image/jpeg,image/webp" data-f="${k}" hidden></label>
       <img class="ti-prev" id="ti-pv-${k}" hidden alt="your screenshot"><div id="ti-ck-${k}"></div>
@@ -191,7 +195,7 @@
       b.disabled = true; b.textContent = 'SENDING…';
       const { data, error } = await db.rpc('pf_submit', Object.assign(args(), { p_item: k, p_img: picked[k], p_note: null, p_check: checks[k] || null }));
       if (error) { b.disabled = false; b.textContent = 'TURN IN'; $('ti-er-' + k).textContent = error.message; return; }
-      delete picked[k]; delete checks[k]; D = data; draw(true);
+      delete picked[k]; delete checks[k]; if (redo === k) redo = null; D = data; draw(true);
     };
   }
   function draw(justSent) {
@@ -200,7 +204,7 @@
     if (items && !items.some(i => KEYS.includes(i.key))) { sec.hidden = true; return; }   // no sign-up proofs this trimester
     if (!items && TRI === '2026-T1') { sec.hidden = true; return; }
     const doneAll = items && KEYS.every(k => submitted(items.find(i => i.key === k)));
-    sec.hidden = !!(doneAll && !justSent);   // signed in + both turned in → no longer shown
+    sec.hidden = !!(doneAll && !justSent && !items.some(replacing));   // signed in + both turned in → no longer shown
     KEYS.forEach(k => {
       const it = items && items.find(i => i.key === k), part = $('su-' + k), pill = document.querySelector(`.su-pill[data-pf="${k}"]`);
       if (pill) { const st = it && it.status;

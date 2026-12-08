@@ -22,12 +22,14 @@
     const name = k => (ITEMS.find(i => i.key === k) || {}).name || k;
     const pts = k => (ITEMS.find(i => i.key === k) || {}).pts || 0;
     const counts = s => P.filter(p => p.status === s).length;
-    const list = P.filter(p => (show === 'all' || p.status === show) && (item === 'all' || p.item === item));
+    const redos = P.filter(p => p.redo_at).length;
+    const list = P.filter(p => (show === 'all' || (show === 'redo' ? p.redo_at : p.status === show)) && (item === 'all' || p.item === item));
     $('pf-root').innerHTML = `
       <div class="card"><p class="bt-note" style="margin:0">📎 Students turn in proof on <b>Turn in Proof</b> (linked on their Quest page and Checklist).
         Approve gives full points unless you type a lower score. Return sends your note back so they can upload again. Grading Time posts approved scores to Schoology.</p></div>
+      ${redos ? `<div class="card"><b>✋ ${redos} student${redos === 1 ? '' : 's'} asked to redo approved work.</b> <button class="btn btn-sm" data-pf="redos">Show</button><p class="bt-note" style="margin:6px 0 0">↩ Return = yes, they can redo it. ✓ Approve = no, keep it as is. A score already in Schoology stays there until the new one posts.</p></div>` : ''}
       <div class="rt-bar">
-        <select id="pf-show">${[['pending', 'Waiting (' + counts('pending') + ')'], ['approved', 'Approved (' + counts('approved') + ')'], ['returned', 'Returned (' + counts('returned') + ')'], ['exempt', 'Exempt (' + counts('exempt') + ')'], ['all', 'All (' + P.length + ')']]
+        <select id="pf-show">${[['pending', 'Waiting (' + counts('pending') + ')'], ['approved', 'Approved (' + counts('approved') + ')'], ['returned', 'Returned (' + counts('returned') + ')'], ['exempt', 'Exempt (' + counts('exempt') + ')'], ['redo', 'Redo requests (' + redos + ')'], ['all', 'All (' + P.length + ')']]
           .map(([v, t]) => `<option value="${v}"${v === show ? ' selected' : ''}>${t}</option>`).join('')}</select>
         <select id="pf-item"><option value="all">All assignments</option>${ITEMS.map(i => `<option value="${esc(i.key)}"${i.key === item ? ' selected' : ''}>${esc(i.name)}</option>`).join('')}</select>
         <button class="btn btn-sm" data-pf="refresh">↻ Refresh</button>
@@ -35,12 +37,13 @@
       <div class="card" style="overflow-x:auto">${list.length ? `<table class="pf-t">
         <tr><th>Student</th><th>Class</th><th>Assignment</th><th>Turned in</th><th>Check</th><th>Status</th></tr>
         ${list.map(p => `<tr class="pf-row" data-k="${esc(key(p))}"><td><b>${esc(p.first)} ${esc(p.last)}</b></td><td>${esc(per(p.class_code))}</td><td>${esc(name(p.item))}</td>
-          <td>${esc(when(p.submitted_at))}</td><td>${chk(p)}</td><td>${p.status === 'approved' ? '✓ ' + p.score + '/' + pts(p.item) + (p.posted_score === p.score ? ' · in Schoology' : '') : esc(p.status)}</td></tr>
+          <td>${esc(when(p.submitted_at))}</td><td>${chk(p)}</td><td>${p.status === 'approved' ? '✓ ' + p.score + '/' + pts(p.item) + (p.posted_score === p.score ? ' · in Schoology' : '') : esc(p.status)}${p.redo_at ? ' · ✋ redo?' : ''}</td></tr>
           ${open === key(p) ? `<tr><td colspan="6"><div class="pf-open">
             ${p.link ? `<p><b>Video:</b> <a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.link)}</a></p>` : ''}
             ${p.link ? '' : imgs[key(p)] ? `<a href="#" data-pf="big" data-k="${esc(key(p))}"><img src="${imgs[key(p)]}" alt="proof"></a>` : '<p class="bt-note">Loading picture…</p>'}
             ${p.precheck && p.precheck.found ? `<p><b>Upload check:</b> ${p.precheck.found.map(f => '✓ ' + esc(f)).concat((p.precheck.missing || []).map(m => '✗ ' + esc(m))).join(' · ')}</p>` : ''}
             ${p.check_note ? `<p><b>Grading Time check:</b> ${esc(p.check_note)}${p.reviewed_by === 'auto' ? ' (decided automatically)' : ''}</p>` : ''}
+            ${p.redo_at ? `<p><b>✋ Asked to redo this (${esc(when(p.redo_at))}):</b> ${esc(p.redo_reason)}</p>` : ''}
             ${p.note ? `<p><b>Student note:</b> ${esc(p.note)}</p>` : ''}
             <div class="pf-act">Score <input type="number" id="pf-score" min="0" max="${pts(p.item)}" value="${p.score != null ? p.score : pts(p.item)}"> / ${pts(p.item)}
               <input type="text" id="pf-note" maxlength="300" placeholder="Note to student (optional)" value="${esc(p.teacher_note || '')}">
@@ -65,8 +68,10 @@
   }
   async function review(k, action) {
     const p = P.find(x => key(x) === k);
+    let note = $('pf-note').value;
+    if (action === 'return' && p.redo_at && note.trim() === (p.teacher_note || '').trim()) note = 'Yes, you can redo this. Upload a new one.';
     const { error } = await db.rpc('pf_teacher_review', { p_teacher_pass: teacherPass(), p_student_id: p.student_id, p_trimester: TRIMESTER, p_item: p.item,
-      p_action: action, p_score: action === 'approve' ? Number($('pf-score').value) : null, p_note: $('pf-note').value });
+      p_action: action, p_score: action === 'approve' ? Number($('pf-score').value) : null, p_note: note });
     if (error) return alert('Could not save: ' + error.message);
     open = null; load(true);
   }
@@ -86,7 +91,7 @@
       const b = e.target.closest('[data-pf]');
       if (b) {
         e.preventDefault(); e.stopPropagation(); const a = b.dataset.pf;
-        if (a === 'refresh') load(); else if (a === 'big') { const w = window.open(); if (w) w.document.write('<img src="' + imgs[b.dataset.k] + '" style="max-width:100%">'); }
+        if (a === 'refresh') load(); else if (a === 'redos') { show = 'redo'; item = 'all'; open = null; draw(); } else if (a === 'big') { const w = window.open(); if (w) w.document.write('<img src="' + imgs[b.dataset.k] + '" style="max-width:100%">'); }
         else review(b.dataset.k, a);
         return;
       }
