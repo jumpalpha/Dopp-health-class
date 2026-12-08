@@ -10,7 +10,7 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const per = c => { const m = String(c || '').match(/P(\d+)$/); return m ? 'Period ' + m[1] : (c || '?'); };
   const when = t => new Date(t).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-  let P = [], ITEMS = [], show = 'pending', item = 'all', open = null, wired = false;
+  let R = [], P = [], ITEMS = [], show = 'pending', item = 'all', open = null, wired = false;
   const imgs = {};
   const key = p => p.student_id + '|' + p.item;
 
@@ -49,14 +49,18 @@
               <input type="text" id="pf-note" maxlength="300" placeholder="Note to student (optional)" value="${esc(p.teacher_note || '')}">
               <button class="btn btn-sm" data-pf="approve" data-k="${esc(key(p))}">✓ Approve</button>
               <button class="btn btn-sm" data-pf="return" data-k="${esc(key(p))}">↩ Return</button></div></div></td></tr>` : ''}`).join('')}
-      </table>` : '<p class="bt-note">Nothing here.</p>'}</div>`;
+      </table>` : '<p class="bt-note">Nothing here.</p>'}</div>
+      ${R.length ? `<details class="card"><summary style="cursor:pointer"><b>🧩 Meet Your Type answers (${R.length})</b> · optional, no points</summary>
+        ${R.map(r => `<p style="margin-top:10px"><b>${esc(r.first)} ${esc(r.last)}</b> · ${esc(per(r.class_code))} · ${esc(r.ptype)}<br><b>Fits:</b> ${esc(r.fits)}<br><b>Doesn’t fit:</b> ${esc(r.misses)}</p>`).join('')}</details>` : ''}`;
   }
   async function load(quiet) {
     if (!quiet) $('pf-root').innerHTML = '<p class="bt-note">Loading…</p>';
     try {
       const { data, error } = await db.rpc('pf_teacher_list', { p_teacher_pass: teacherPass(), p_trimester: TRIMESTER });
       if (error) throw error;
-      P = data.proofs || []; ITEMS = data.items || []; draw();
+      P = data.proofs || []; ITEMS = data.items || [];
+      const ty = await db.rpc('ty_teacher_list', { p_teacher_pass: teacherPass(), p_trimester: TRIMESTER }); R = ty.error ? [] : ty.data || [];   // Meet Your Type (supabase/type_reflection.sql)
+      draw();
     } catch (e) { $('pf-root').innerHTML = `<p class="bt-note">Could not load proofs (${esc(e.message)}). Unlock the dashboard again and retry.</p>`; }
   }
   async function openRow(k) {

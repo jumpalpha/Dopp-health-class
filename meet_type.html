@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="local-guard.js"></script>
+<meta charset="UTF-8">
+<script src="term.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="app/site-32.png">
+<title>Meet Your Type — Legend of Wellness</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Meet Your Type (2026-12-08): goes with 16 Personalities. Pick a type, read about it, say what fits and what doesn't. */
+:root { --gold:#FFD700; --emerald:#00E5A0; --crimson:#FF3B5C; --sky:#38BFFF; --card:#1f1640; --text:#f5f2ff; --dim:rgba(245,242,255,.75); --line:rgba(255,255,255,.16); }
+* { box-sizing:border-box; margin:0; padding:0; }
+[hidden] { display:none !important; }
+body { font:17px/1.55 'Nunito',sans-serif; background:radial-gradient(ellipse at top,#2a1a5e,#120b26 60%); color:var(--text); min-height:100vh; }
+nav { display:flex; justify-content:space-between; padding:14px 20px; font-weight:800; }
+nav a { color:var(--gold); text-decoration:none; margin-left:14px; }
+.wrap { max-width:860px; margin:0 auto; padding:10px 18px 90px; }
+h1 { font:900 34px 'Cinzel',serif; color:var(--gold); margin-top:8px; }
+.sub,.dim { color:var(--dim); } .sub { margin-top:6px; } .dim { font-size:15px; }
+.card { background:var(--card); border:1px solid rgba(255,215,0,.22); border-radius:18px; padding:18px; margin-top:16px; }
+.card h2 { font-size:21px; margin-bottom:6px; }
+.types { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:12px; }
+@media (max-width:620px) { .types { grid-template-columns:repeat(2,1fr); } }
+.ty { border:2px solid var(--line); background:rgba(0,0,0,.22); color:var(--text); border-radius:12px; padding:10px 6px; font:800 15px 'Nunito',sans-serif; cursor:pointer; }
+.ty b { display:block; color:var(--gold); font-size:18px; letter-spacing:1px; }
+.ty:hover,.ty:focus-visible { border-color:var(--sky); outline:none; }
+.ty[aria-pressed=true] { border-color:var(--gold); background:rgba(255,215,0,.14); }
+#about { scroll-margin-top:90px; }
+.let { display:flex; gap:12px; margin-top:12px; }
+.let i { flex:none; width:40px; height:40px; border-radius:10px; display:grid; place-items:center; font:900 22px 'Cinzel',serif; background:var(--gold); color:#1c1400; }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px; }
+@media (max-width:620px) { .two { grid-template-columns:1fr; } }
+.box { background:rgba(0,0,0,.25); border-radius:12px; padding:12px 14px; }
+.box h3 { font-size:16px; color:var(--gold); } .box li { margin-left:20px; }
+label { display:block; font-weight:800; margin-top:14px; }
+textarea { width:100%; min-height:84px; margin-top:6px; border-radius:10px; border:1px solid var(--line); background:rgba(0,0,0,.25); color:var(--text); padding:10px 12px; font:inherit; }
+textarea:focus { outline:2px solid var(--gold); }
+.btn { display:inline-block; border:0; border-radius:12px; padding:12px 20px; margin-top:14px; font:900 17px 'Nunito',sans-serif; cursor:pointer; text-decoration:none; background:linear-gradient(180deg,#FFE34D,#FFC400); color:#1c1400; }
+.btn:disabled { opacity:.45; cursor:default; }
+.msg { margin-top:10px; font-weight:800; }
+</style>
+<!-- PWA --><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="app/site-180.png"><meta name="theme-color" content="#140c2e"><script src="pwa.js" defer></script><!-- /PWA -->
+</head>
+<body>
+<nav><a href="index.html" style="margin:0">⚔ Legend of Wellness</a><span><a href="quest.html">Quest</a><a href="checklist.html">Checklist</a><a href="proof.html#personalities">Turn in</a></span></nav>
+<main class="wrap">
+  <h1>Meet Your Type</h1>
+  <p class="sub">You took the 16 Personalities test. Now find out what your letters mean, and decide for yourself if they fit.</p>
+  <section class="card"><h2>Read this first</h2>
+    <p>This test is a conversation starter, not a science test. Many people get a different type when they take it again, and most of us land somewhere in the middle. No type is better than another. <b>You know you better than a quiz does.</b></p></section>
+  <section class="card"><h2>1. Pick your type</h2><p class="dim">Use the 4 letters from your results. Haven’t taken it? <a href="https://www.16personalities.com/free-personality-test" target="_blank" rel="noopener" style="color:var(--sky)">Take the free test</a>.</p>
+    <div class="types" id="types"></div></section>
+  <div id="about" aria-live="polite"></div>
+  <section class="card" id="think" hidden><h2>3. What do you think?</h2>
+    <p class="dim">A sentence or two each. Optional, no points. Only you and Mr. Dopp can see it.</p>
+    <div id="form"><label for="fits">What fits you? Give a real example.</label><textarea id="fits" maxlength="600" placeholder="This sounds like me because…"></textarea>
+    <label for="misses">What doesn’t fit you?</label><textarea id="misses" maxlength="600" placeholder="This isn’t really me because…"></textarea>
+    <button class="btn" id="save" disabled>Save my answers</button></div>
+    <div id="signin" hidden><a class="btn" href="quest.html">⚔ Sign in to answer</a></div>
+    <div class="msg" id="msg" role="status"></div></section>
+</main>
+<script src="vendor/supabase.js"></script>
+<script>
+/* Meet Your Type (2026-12-08). Reading works for anyone; saving needs a signed-in student. Server: supabase/type_reflection.sql. */
+{
+  const db = window.supabase.createClient('https://gmeyamrlqfrabtslsweu.supabase.co', 'sb_publishable_zClDCZZQEfC9DILpesPiHg_IcyRqW-c');
+  const TRI = (window.TERM && TERM.id) || '2026-T1', $ = id => document.getElementById(id);
+  const L = {
+    I: ['Introverted', 'Quiet time recharges you. You may like a few close friends more than a big crowd.'],
+    E: ['Extraverted', 'Being around people recharges you. You may think out loud and jump right in.'],
+    N: ['Intuitive', 'You notice ideas, patterns and what could be.'],
+    S: ['Observant', 'You notice facts, details and what’s real right now.'],
+    T: ['Thinking', 'You lean on logic first when you decide. You still have feelings!'],
+    F: ['Feeling', 'You lean on values and people first when you decide. You still use logic!'],
+    J: ['Judging', 'You like a plan and a finished list. It doesn’t mean judgmental.'],
+    P: ['Prospecting', 'You like to stay flexible and keep your options open.'],
+  };
+  // type: [name, in short, strengths, stress trigger, friendship tip, study tip]
+  const T = {
+    INTJ: ['Architect', 'Independent planners who like to improve how things work.', ['Thinks ahead', 'Sticks with hard problems', 'Works well alone'], 'Last-minute changes and busywork with no clear point.', 'Say the nice thing you’re thinking. Friends can’t read your mind.', 'Ask “why does this matter?” first, then make your own plan.'],
+    INTP: ['Logician', 'Curious thinkers who love to figure out how things work.', ['Asks great questions', 'Open to new ideas', 'Finds creative answers'], 'Strict rules, and being rushed before an idea makes sense.', 'When a friend is upset, listen first. Fix it later.', 'Set a timer and start before you feel ready. Done beats perfect.'],
+    ENTJ: ['Commander', 'Confident leaders who like big goals.', ['Takes charge', 'Gets things done', 'Speaks up'], 'Wasted time, and feeling out of control.', 'Ask for others’ ideas before you share your plan.', 'Break a big goal into weekly steps, and schedule rest too.'],
+    ENTP: ['Debater', 'Quick thinkers who love new ideas and a good argument.', ['Thinks fast', 'Comes up with ideas', 'Adapts easily'], 'Boring routines and small details.', 'Check that your friend is enjoying the debate too.', 'Explain it out loud or argue both sides. Finish one thing before the next.'],
+    INFJ: ['Advocate', 'Quiet people with strong values who want to help.', ['Understands people', 'Cares deeply', 'Sees the big picture'], 'Conflict, and carrying everyone else’s problems.', 'Tell friends what you need. It’s okay to say no.', 'Connect the topic to people or a cause you care about.'],
+    INFP: ['Mediator', 'Caring, creative people guided by what matters to them.', ['Kind', 'Creative', 'True to their values'], 'Harsh criticism, and feeling fake.', 'Speak up when something hurts instead of pulling away.', 'Turn notes into stories or drawings. Start with a 10-minute step.'],
+    ENFJ: ['Protagonist', 'Warm leaders who bring out the best in others.', ['Encourages people', 'Communicates well', 'Dependable'], 'Letting someone down, or tension in the group.', 'Let friends take care of you sometimes.', 'Teach it to a friend, but do your own work before you help.'],
+    ENFP: ['Campaigner', 'Energetic, friendly people who are full of ideas.', ['Enthusiastic', 'Connects with people', 'Imaginative'], 'Too many commitments, or the same routine every day.', 'Follow through on plans. Small promises build trust.', 'Mix it up: new spot, new colors, short bursts. Write down due dates.'],
+    ISTJ: ['Logistician', 'Responsible people who do what they say.', ['Reliable', 'Organized', 'Honest'], 'Sudden changes, and people who don’t do their part.', 'There’s more than one right way. Let friends try theirs.', 'Use a checklist, and practice “why” questions, not just facts.'],
+    ISFJ: ['Defender', 'Thoughtful helpers who notice what others need.', ['Loyal', 'Patient', 'Careful with details'], 'Feeling unappreciated, or saying yes too often.', 'Ask for help too. Good friends want to give it.', 'Review a little each day in a calm spot. Ask when you’re stuck.'],
+    ESTJ: ['Executive', 'Organizers who like clear rules and results.', ['Organizes people', 'Hardworking', 'Direct'], 'Chaos, and people who ignore the rules.', 'Add some warmth to your honesty. Tone matters.', 'Set a schedule and test yourself. Leave room for surprises.'],
+    ESFJ: ['Consul', 'Friendly people who like everyone to feel included.', ['Supportive', 'Good teammate', 'Keeps people connected'], 'Being left out, criticized, or caught in drama.', 'You don’t have to please everyone to be a good friend.', 'Study with a group that stays on task, then quiz yourself alone.'],
+    ISTP: ['Virtuoso', 'Hands-on problem solvers who like to try things out.', ['Calm under pressure', 'Practical', 'Learns by doing'], 'Being micromanaged, or long talks about feelings.', 'A quick “I’m good, just need space” goes a long way.', 'Do something with it: build it, draw it, work a real example.'],
+    ISFP: ['Adventurer', 'Gentle, creative people who live in the moment.', ['Artistic', 'Accepting', 'Notices beauty'], 'Pressure, conflict, and strict long-term plans.', 'Share your opinion, even when it’s different.', 'Use color, music or sketches, and break work into small pieces.'],
+    ESTP: ['Entrepreneur', 'Bold people who like action and quick results.', ['Brave', 'Good in the moment', 'Fun to be around'], 'Sitting still, and lots of theory.', 'Pause before you joke or dare. Check how it lands.', 'Move while you study, and turn it into a challenge with a time limit.'],
+    ESFP: ['Entertainer', 'Fun, generous people who bring energy to the room.', ['Lifts people up', 'Friendly', 'Jumps in'], 'Being alone too long, or serious long-range planning.', 'Stay for the hard talks, not only the fun ones.', 'Put the phone away, study in short rounds, and reward yourself after.'],
+  };
+  let pick = null, ses = null;
+  function session() {
+    try { const r = window.DoppRemember && DoppRemember.get();
+      const id = localStorage.getItem('qSID_' + TRI) || (r && r.sid), pin = sessionStorage.getItem('qPIN_' + TRI) || (r && r.pin);
+      return id && pin ? { id, pin } : null; } catch (e) { return null; }
+  }
+  const args = () => ({ p_student_id: ses.id, p_pin_hash: ses.pin, p_trimester: TRI });
+  const ready = () => { $('save').disabled = !pick || $('fits').value.trim().length < 20 || $('misses').value.trim().length < 20; };
+  $('types').innerHTML = Object.keys(T).map(k => `<button class="ty" type="button" data-t="${k}" aria-pressed="false"><b>${k}</b>${T[k][0]}</button>`).join('');
+  function choose(k, scroll) {
+    pick = k; const t = T[k];
+    document.querySelectorAll('.ty').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === k));
+    $('about').innerHTML = `<section class="card"><h2>2. ${t[0]} (${k})</h2><p>${t[1]}</p>
+      ${[...k].map(c => `<div class="let"><i>${c}</i><div><b>${L[c][0]}</b><br>${L[c][1]}</div></div>`).join('')}
+      <p class="dim" style="margin-top:12px"><b>The letter after the dash:</b> A (Assertive) usually means you shake off stress more easily. T (Turbulent) usually means you worry more, and it can push you to improve.</p>
+      <div class="two"><div class="box"><h3>💪 Likely strengths</h3><ul>${t[2].map(x => `<li>${x}</li>`).join('')}</ul></div>
+        <div class="box"><h3>😤 What may stress you out</h3><p>${t[3]}</p></div>
+        <div class="box"><h3>🤝 Friendship tip</h3><p>${t[4]}</p></div>
+        <div class="box"><h3>📚 Study tip</h3><p>${t[5]}</p></div></div></section>`;
+    $('think').hidden = false; ready();
+    if (scroll) $('about').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  $('types').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { $('msg').textContent = ''; choose(b.dataset.t, true); } };
+  $('fits').oninput = $('misses').oninput = () => { $('msg').textContent = ''; ready(); };
+  $('save').onclick = async () => {
+    $('save').disabled = true; $('msg').textContent = 'Saving…';
+    const { error } = await db.rpc('ty_save', Object.assign(args(), { p_type: pick, p_fits: $('fits').value, p_misses: $('misses').value }));
+    $('msg').textContent = error ? 'Not saved: ' + error.message : '✅ Saved. You can change your answers any time.'; ready();
+  };
+  (async () => {
+    ses = session();
+    const out = () => { $('form').hidden = true; $('signin').hidden = false; };
+    if (!ses) return out();
+    const { data, error } = await db.rpc('ty_get', args());
+    if (error) { if (/not signed in/i.test(error.message || '')) out(); return; }
+    // Don't overwrite anything the student started while this was loading
+    if (data && !pick && !$('fits').value && !$('misses').value) { $('fits').value = data.fits; $('misses').value = data.misses; choose(data.ptype); $('msg').textContent = '✅ Saved. You can change your answers any time.'; }
+  })();
+}
+</script>
+</body>
+</html>

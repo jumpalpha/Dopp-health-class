@@ -117,7 +117,8 @@ a.btn { text-decoration:none; display:inline-block; margin-top:12px; }
     '<b>Turn it in:</b> choose it below and tap <b>Turn in</b>.',
     '<b>Use it:</b> make it your new icon (profile picture) in Schoology.',
     'Bragging rights if you hide the word <b>Dopp</b> in it.'];
-  const HOW = { imagemaker: 'Be creative! Turn in an image that represents you. Any image you choose counts.' };   // replaces the server's one-line directions
+  const HOW = { imagemaker: 'Be creative! Turn in an image that represents you. Any image you choose counts.',
+    personalities: 'Take the free test at 16personalities.com. Upload a screenshot that shows your type name and your 4 letters.' };   // replaces the server's one-line directions
   Object.assign(FIX, {
     'the words Your personality type is': 'Your screenshot must show the words “Your personality type is”. Screenshot the top banner of your results page.',
     'your personality type name (like Entertainer)': 'Your type name (like Entertainer or Architect) must show.',
@@ -251,6 +252,7 @@ a.btn { text-decoration:none; display:inline-block; margin-top:12px; }
       ${signup ? '' : `<p class="how">${esc(HOW[it.key] || it.how)}</p>${howto(it.key, st === 'returned' || (it.key === 'imagemaker' && st === 'none'))}`}
       ${it.tool_url && canSend && /^https:\/\/student\.magicschool\.ai\//.test(it.tool_url) ? `<a class="btn see" href="${esc(it.tool_url)}" target="_blank" rel="noopener">🎨 Open MagicSchool (optional)</a> ` : ''}
       ${it.key === 'imagemaker' && canSend ? `<a class="btn see" href="https://d93schools.schoology.com/assignment/${esc(it.sg)}" target="_blank" rel="noopener">📘 Open the Schoology assignment</a>` : ''}
+      ${it.key === 'personalities' && !locked ? '<a class="btn see" href="meet_type.html">🧩 Meet Your Type (optional)</a>' : ''}
       ${it.teacher_note ? `<div class="note${st === 'approved' ? ' ok' : ''}"><b>${st === 'returned' ? 'Why it was returned' : 'Mr. Dopp'}:</b> ${esc(it.teacher_note)}${st === 'returned' ? '<br>Upload a new screenshot that fixes this.' : ''}</div>` : ''}
       ${signup && !locked && (['none', 'returned', 'pending'].includes(st)) ? `<a class="btn" href="quest.html${st === 'pending' ? '?redo=' + esc(it.key) : ''}#su-${esc(it.key)}">${{ returned: 'Fix it on My Quest', pending: 'Replace my screenshot' }[st] || 'Turn it in on My Quest'}</a>` : ''}
       ${st !== 'approved' ? '' : it.redo_at ? `<div class="chk">✋ <b>You asked to redo this.</b> Mr. Dopp will decide. Your reason: ${esc(it.redo_reason)}</div>`
