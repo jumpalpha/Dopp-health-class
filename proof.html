@@ -110,11 +110,14 @@ a.btn { text-decoration:none; display:inline-block; margin-top:12px; }
     'Take a screenshot that shows both. Chromebook: <b>Ctrl + Shift + Show windows</b>, then drag around it.',
     'Choose it below and turn it in.'];
   // The MagicSchool room link stays in Schoology: this site's code is public, and anyone with the link can join the room.
-  HOWTO.imagemaker = ['Open the <b>Schoology assignment</b> (button below) and tap <b>Image Maker</b>. Type your name to join.',
-    'Make a picture that represents you. Bragging rights if you hide the word <b>Dopp</b> in it.',
-    'Download the picture to your Chromebook.',
-    'In Schoology, make it your new <b>icon</b> (profile picture).',
-    'Come back here, choose the same picture below and tap <b>Turn in</b>.'];
+  // Orion 2026-12-08: the goal is creativity, an image that represents the student, and learning the technology. Any image counts; AI is optional.
+  HOWTO.imagemaker = ['<b>Think:</b> what represents you? A hobby, a goal, a place, your people, your style.',
+    '<b>Create it your way:</b> draw it and take a photo, take a picture, make a collage, design it in Google Drawings or Canva, or use MagicSchool Image Maker (the link is in Schoology). Keep it school appropriate.',
+    '<b>Save it</b> to your Chromebook or phone.',
+    '<b>Turn it in:</b> choose it below and tap <b>Turn in</b>.',
+    '<b>Use it:</b> make it your new icon (profile picture) in Schoology.',
+    'Bragging rights if you hide the word <b>Dopp</b> in it.'];
+  const HOW = { imagemaker: 'Be creative! Turn in an image that represents you. Any image you choose counts.' };   // replaces the server's one-line directions
   Object.assign(FIX, {
     'the words Your personality type is': 'Your screenshot must show the words “Your personality type is”. Screenshot the top banner of your results page.',
     'your personality type name (like Entertainer)': 'Your type name (like Entertainer or Architect) must show.',
@@ -245,7 +248,7 @@ a.btn { text-decoration:none; display:inline-block; margin-top:12px; }
       <h2>${esc(it.name)}${pill}</h2>
       <div class="meta">${it.pts} points · due ${day(it.due)}</div>
       ${mine(it)}
-      ${signup ? '' : `<p class="how">${esc(it.how)}</p>${howto(it.key, st === 'returned' || (it.key === 'imagemaker' && st === 'none'))}`}
+      ${signup ? '' : `<p class="how">${esc(HOW[it.key] || it.how)}</p>${howto(it.key, st === 'returned' || (it.key === 'imagemaker' && st === 'none'))}`}
       ${it.key === 'imagemaker' && canSend ? `<a class="btn see" href="https://d93schools.schoology.com/assignment/${esc(it.sg)}" target="_blank" rel="noopener">🎨 Open the Schoology assignment</a>` : ''}
       ${it.teacher_note ? `<div class="note${st === 'approved' ? ' ok' : ''}"><b>${st === 'returned' ? 'Why it was returned' : 'Mr. Dopp'}:</b> ${esc(it.teacher_note)}${st === 'returned' ? '<br>Upload a new screenshot that fixes this.' : ''}</div>` : ''}
       ${signup && !locked && (['none', 'returned', 'pending'].includes(st)) ? `<a class="btn" href="quest.html${st === 'pending' ? '?redo=' + esc(it.key) : ''}#su-${esc(it.key)}">${{ returned: 'Fix it on My Quest', pending: 'Replace my screenshot' }[st] || 'Turn it in on My Quest'}</a>` : ''}
@@ -257,7 +260,7 @@ a.btn { text-decoration:none; display:inline-block; margin-top:12px; }
       ${canSend && it.kind === 'link' ? `<input type="url" data-link="${esc(it.key)}" maxlength="300" value="${esc(it.link || '')}" placeholder="https://youtu.be/..." style="width:100%;margin-top:10px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.25);color:var(--text);font:inherit">
         <p class="meta" style="margin-top:6px">On YouTube: open your video → <b>Share</b> → <b>Copy</b>, then paste it here. Set it to <b>Public</b> or <b>Unlisted</b>, not Private, so Mr. Dopp can watch it.</p>
         <div class="row"><button class="btn" data-sendlink="${esc(it.key)}">${st === 'pending' || st === 'returned' ? 'Replace my link' : 'Turn in my link'}</button></div><div class="err" id="er-${esc(it.key)}"></div>`
-      : canSend ? `<div class="row"><input type="file" accept="image/png,image/jpeg,image/webp" data-f="${esc(it.key)}"></div>
+      : canSend ? `<div class="row"><input type="file" accept="${it.key === 'imagemaker' ? 'image/*' : 'image/png,image/jpeg,image/webp'}" data-f="${esc(it.key)}"></div>
         <img class="prev" id="pv-${esc(it.key)}" hidden alt="your proof"><div id="ck-${esc(it.key)}"></div>
         <textarea rows="2" maxlength="500" id="nt-${esc(it.key)}" placeholder="Note for Mr. Dopp (optional)">${esc(it.note || '')}</textarea>
         <div class="row"><button class="btn" data-send="${esc(it.key)}" disabled>${st === 'pending' || st === 'returned' ? 'Replace my proof' : 'Turn in'}</button></div>
@@ -289,9 +292,9 @@ a.btn { text-decoration:none; display:inline-block; margin-top:12px; }
     document.querySelectorAll('[data-f]').forEach(inp => inp.onchange = async () => {
       const k = inp.dataset.f, f = inp.files && inp.files[0]; $('er-' + k).textContent = '';
       if (!f) return;
-      if (!/^image\/(png|jpeg|webp)$/.test(f.type)) { $('er-' + k).textContent = 'Please choose a PNG, JPG, or WebP picture.'; return; }
+      if (k !== 'imagemaker' && !/^image\/(png|jpeg|webp)$/.test(f.type)) { $('er-' + k).textContent = 'Please choose a PNG, JPG, or WebP picture.'; return; }
       if (f.size > 15 * 1024 * 1024) { $('er-' + k).textContent = 'That picture is too big (15 MB max).'; return; }
-      try { picked[k] = await shrink(f); } catch (e) { $('er-' + k).textContent = 'Could not read that picture.'; return; }
+      try { picked[k] = await shrink(f); } catch (e) { $('er-' + k).textContent = 'Could not read that picture. Take a screenshot of it and turn in the screenshot.'; return; }
       const pv = $('pv-' + k); pv.src = picked[k]; pv.hidden = false;
       const btn = document.querySelector(`[data-send="${k}"]`); delete checks[k];
       if (RULES[k]) { btn.disabled = true; $('ck-' + k).innerHTML = '<div class="chk">🔎 Checking your screenshot…</div>';
