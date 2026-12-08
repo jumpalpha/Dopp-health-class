@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/png" href="app/site-32.png">
-<title>Turn in Proof — Legend of Wellness</title>
+<title>Proof of Turned in Assignments — Legend of Wellness</title>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* Turn in Proof (2026-11-30): one card per proof assignment; upload, see status, re-upload if returned. */
@@ -35,6 +35,8 @@ textarea { width:100%; margin-top:10px; border-radius:10px; border:1px solid rgb
 .btn { border:0; border-radius:12px; padding:10px 18px; font:900 16px 'Nunito',sans-serif; cursor:pointer; background:linear-gradient(180deg,#FFE34D,#FFC400); color:#1c1400; }
 .btn:disabled { opacity:.5; cursor:default; }
 [hidden] { display:none !important; }
+.mine { display:block; max-width:100%; border-radius:10px; margin-top:10px; border:1px solid rgba(255,255,255,.2); }
+.btn.see { background:rgba(56,191,255,.18); color:var(--text); border:1px solid var(--sky); }
 .prev { max-width:220px; max-height:160px; border-radius:10px; margin-top:10px; display:block; }
 details.how { margin-top:8px; font-size:15px; } details.how summary { cursor:pointer; color:var(--gold); }
 .chk { margin-top:10px; padding:10px 12px; border-radius:12px; background:rgba(56,191,255,.12); border:1px solid rgba(56,191,255,.4); font-size:15px; }
@@ -63,7 +65,7 @@ a.btn { text-decoration:none; display:inline-block; margin-top:12px; }
   const day = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
   let ses = null, D = null;
   const picked = {}, checks = {};
-  const SIGNUP = ['csi', 'ao'];   // turned in on quest.html (Start Here), not here — proof_signup.js   // item key -> shrunk JPEG data URL / instant check result
+  const SIGNUP = ['csi', 'ao'];   // shown here, but turned in on quest.html (Start Here) — proof_signup.js   // item key -> shrunk JPEG data URL / instant check result
 
   // ───────── instant check on upload (2026-11-30) ─────────
   // Reads the screenshot on the student's own device (Tesseract OCR, loaded only when needed) and
@@ -222,18 +224,24 @@ a.btn { text-decoration:none; display:inline-block; margin-top:12px; }
     });
   }
 
+  // What the student already turned in: when, plus their own picture on request (pf_my_img, 2026-12-08)
+  const when = t => new Date(t).toLocaleString('en-US', { timeZone: 'America/Denver', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  const mine = it => !it.status || it.status === 'exempt' ? '' : `<p class="meta" style="margin-top:8px">📥 Turned in ${when(it.submitted_at)}</p>
+      ${it.has_img ? `<div class="row"><button class="btn see" data-see="${esc(it.key)}">🖼 See what I turned in</button></div><div id="me-${esc(it.key)}"></div>` : ''}`;
+
   function card(it) {
-    const locked = !D.test && D.today < it.opens, st = it.status || 'none';
+    const st = it.status || 'none', locked = st === 'none' && !D.test && D.today < it.opens, signup = SIGNUP.includes(it.key);
     const pill = locked ? `<span class="pill p-locked">🔒 Opens ${day(it.opens)}</span>`
       : { none: '<span class="pill p-none">Not turned in</span>', pending: '<span class="pill p-pending">Waiting for Mr. Dopp</span>',
-          approved: `<span class="pill p-approved">✓ Approved · ${it.score}/${it.pts}</span>`, returned: '<span class="pill p-returned">Returned, try again</span>' }[st];
-    const canSend = !locked && st !== 'approved';
+          approved: `<span class="pill p-approved">✓ Approved · ${it.score}/${it.pts}</span>`, returned: '<span class="pill p-returned">Returned, try again</span>', exempt: '<span class="pill p-approved">✓ Excused</span>' }[st];
+    const canSend = !signup && !locked && st !== 'approved' && st !== 'exempt';
     return `<section class="card" data-k="${esc(it.key)}">
       <h2>${esc(it.name)}${pill}</h2>
       <div class="meta">${it.pts} points · due ${day(it.due)}</div>
-      <p class="how">${esc(it.how)}</p>
-      ${howto(it.key, st === 'returned')}
+      ${mine(it)}
+      ${signup ? '' : `<p class="how">${esc(it.how)}</p>${howto(it.key, st === 'returned')}`}
       ${it.teacher_note ? `<div class="note${st === 'approved' ? ' ok' : ''}"><b>${st === 'returned' ? 'Why it was returned' : 'Mr. Dopp'}:</b> ${esc(it.teacher_note)}${st === 'returned' ? '<br>Upload a new screenshot that fixes this.' : ''}</div>` : ''}
+      ${signup && !locked && (st === 'none' || st === 'returned') ? `<a class="btn" href="quest.html#su-${esc(it.key)}">${st === 'returned' ? 'Fix it on My Quest' : 'Turn it in on My Quest'}</a>` : ''}
       ${it.link && !canSend ? `<p class="meta">Your link: <a href="${esc(it.link)}" target="_blank" rel="noopener" style="color:var(--sky)">${esc(it.link)}</a></p>` : ''}
       ${canSend && it.kind === 'link' ? `<input type="url" data-link="${esc(it.key)}" maxlength="300" value="${esc(it.link || '')}" placeholder="https://youtu.be/..." style="width:100%;margin-top:10px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.25);color:var(--text);font:inherit">
         <p class="meta" style="margin-top:6px">On YouTube: open your video → <b>Share</b> → <b>Copy</b>, then paste it here. Set it to <b>Public</b> or <b>Unlisted</b>, not Private, so Mr. Dopp can watch it.</p>
@@ -247,11 +255,20 @@ a.btn { text-decoration:none; display:inline-block; margin-top:12px; }
   }
 
   function draw(msg) {
-    $('app').innerHTML = `<h1>Turn in Proof</h1>
-      <p class="sub">16 Personalities, Image Maker, the PSA video and the Poster happen outside doppsclass.com. Upload a screenshot or photo here as proof. Mr. Dopp checks it, and the score goes into Schoology on grading day.</p>
+    $('app').innerHTML = `<h1>Proof of Turned in Assignments</h1>
+      <p class="sub">See everything you’ve turned in as proof, and turn in what’s left. Mr. Dopp checks each one, and the score goes into Schoology on grading day. Only you and Mr. Dopp can see your pictures.</p>
       ${msg ? `<div class="card note ok">${msg}</div>` : ''}
-      ${D.items.some(i => SIGNUP.includes(i.key)) ? '<div class="card">🚀 <b>CSI and Advanced Opportunities sign-up</b> proofs are turned in on your <a href="quest.html" style="color:var(--gold)">Quest page</a>, in the <b>Start Here</b> section.</div>' : ''}
-      ${D.items.filter(i => !SIGNUP.includes(i.key)).map(card).join('') || '<div class="card">Nothing else to turn in this trimester.</div>'}`;
+      ${D.items.map(card).join('') || '<div class="card">Nothing to turn in this trimester.</div>'}`;
+    document.querySelectorAll('[data-see]').forEach(b => b.onclick = async () => {
+      const box = $('me-' + b.dataset.see);
+      if (box.firstChild && box.querySelector('img')) { box.innerHTML = ''; b.textContent = '🖼 See what I turned in'; return; }
+      b.disabled = true; b.textContent = 'Loading…'; box.innerHTML = '';
+      let img = null;
+      try { img = (await db.rpc('pf_my_img', Object.assign(args(), { p_item: b.dataset.see }))).data; } catch (e) {}
+      b.disabled = false;
+      if (typeof img !== 'string' || !img.startsWith('data:image/')) { b.textContent = '🖼 See what I turned in'; box.innerHTML = '<div class="err">Couldn’t load your picture. Try again in a minute. It’s still turned in.</div>'; return; }
+      const im = new Image(); im.className = 'mine'; im.alt = 'What you turned in'; im.src = img; box.appendChild(im); b.textContent = 'Hide my picture';
+    });
     document.querySelectorAll('[data-f]').forEach(inp => inp.onchange = async () => {
       const k = inp.dataset.f, f = inp.files && inp.files[0]; $('er-' + k).textContent = '';
       if (!f) return;
@@ -285,11 +302,11 @@ a.btn { text-decoration:none; display:inline-block; margin-top:12px; }
 
   async function load() {
     ses = session();
-    if (!ses) { $('app').innerHTML = `<h1>Turn in Proof</h1><div class="card"><b>Sign in first.</b><br>Sign in on the Quest page with your class code, last name and PIN, then come back.<br><a class="btn" href="quest.html">⚔ Sign in on the Quest page</a></div>`; return; }
+    if (!ses) { $('app').innerHTML = `<h1>Proof of Turned in Assignments</h1><div class="card"><b>Sign in first.</b><br>Sign in on the Quest page with your class code, last name and PIN, then come back.<br><a class="btn" href="quest.html">⚔ Sign in on the Quest page</a></div>`; return; }
     const { data, error } = await db.rpc('pf_status', args());
     if (error) {
       if (/not signed in/i.test(error.message || '')) { if (window.DoppRemember) DoppRemember.clear(); ses = null; return load(); }
-      $('app').innerHTML = `<h1>Turn in Proof</h1><div class="card">Couldn’t reach the server. Check your internet and try again.<div class="err">${esc(error.message)}</div></div>`; return;
+      $('app').innerHTML = `<h1>Proof of Turned in Assignments</h1><div class="card">Couldn’t reach the server. Check your internet and try again.<div class="err">${esc(error.message)}</div></div>`; return;
     }
     D = data; draw();
     const jump = location.hash && document.querySelector('[data-k="' + location.hash.slice(1).replace(/[^a-z0-9_]/gi, '') + '"]');   // checklist.html links here with #personalities

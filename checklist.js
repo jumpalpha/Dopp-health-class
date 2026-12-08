@@ -406,6 +406,7 @@
         ...(rd.turned_in ? ['complete', 'Turned in'] : rd.done ? ['in_progress', 'Finished. Now turn in your certificate'] : ['not_started', 'Not started']), '5 points · about 7 minutes · private');
       const proof = (k, label, href, text) => {
         const p = pf[k]; if (!p) return;   // not assigned this trimester
+        if (['pending', 'approved', 'exempt'].includes(p.status)) href = 'proof.html#' + k;   // done: show what they turned in (Start Here is gone by then)
         add(k, label, href, p.due, ...({ approved: ['complete', 'Approved · ' + p.score + '/' + p.pts], pending: ['complete', 'Turned in'],
           exempt: ['excused', 'Excused'], returned: ['in_progress', 'Returned. Tap to fix it'] }[p.status] || ['not_started', 'Not turned in']), p.pts + ' points · ' + text);
       };

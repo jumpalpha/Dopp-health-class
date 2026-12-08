@@ -161,3 +161,20 @@ alter table public.proofs add column if not exists precheck jsonb, add column if
 -- 2026-11-30 (later): link turn-ins. proofs.link; item 'psa' (kind "link", 20 - P.S.A. Video, 100 pts, due 2027-02-09,
 -- Schoology 8664748860); pf_submit_link(sid, pin, tri, item, link, note) accepts YouTube links only; pf_status and
 -- pf_teacher_list return link. Mr. Dopp watches and scores it on Proof Check (approve with a score out of 100).
+
+-- 2026-12-08: students can see their own turned-in picture on proof.html ("See what I turned in"), CSI and AO included.
+-- Returns null (never an error) on a wrong PIN so the failed try is kept: 5 misses in 15 minutes locks, same as sign-in.
+-- Applied live as migration "proofs_student_sees_own_picture".
+create or replace function public.pf_my_img(p_student_id uuid, p_pin_hash text, p_trimester text, p_item text)
+returns text language plpgsql security definer set search_path = public as $$
+declare k text := 'stu:' || coalesce(p_student_id::text, '');
+begin
+  if coalesce(p_pin_hash, '') !~ '^[0-9a-f]{64}$' or public._rl_blocked(k) then return null; end if;
+  if not public._arcade_auth(p_student_id, p_pin_hash, p_trimester) then
+    if exists (select 1 from public.students s where s.id = p_student_id and s.trimester = p_trimester) then perform public._rl_fail(k); end if;
+    return null;
+  end if;
+  return (select img from public.proofs where student_id = p_student_id and trimester = p_trimester and item = p_item);
+end $$;
+revoke all on function public.pf_my_img(uuid, text, text, text) from public;
+grant execute on function public.pf_my_img(uuid, text, text, text) to anon, authenticated;
