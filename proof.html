@@ -310,7 +310,7 @@ a.btn { text-decoration:none; display:inline-block; margin-top:12px; }
     }
     D = data; draw();
     const jump = location.hash && document.querySelector('[data-k="' + location.hash.slice(1).replace(/[^a-z0-9_]/gi, '') + '"]');   // checklist.html links here with #personalities
-    if (jump) { jump.scrollIntoView({ behavior: 'smooth', block: 'start' }); jump.style.outline = '3px solid #FFD700'; }
+    if (jump) { jump.style.scrollMarginTop = '100px'; jump.scrollIntoView({ behavior: 'smooth', block: 'start' }); jump.style.outline = '3px solid #FFD700'; }
   }
   load();
 }
