@@ -7,256 +7,76 @@
 <script src="term.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
 <title>Sprite Rider — Dopp's Arcade</title>
-<meta name="description" content="Ride a dirt bike with your Wellness Sprite: hills, ramps, flips and fruit. Lean to land safely and reach the finish flag.">
+<meta name="description" content="Flip, smash junk food and outrun a giant donut on 12 dirt-bike tracks with your Wellness Sprite, plus a new Daily Track every day.">
 <link rel="canonical" href="https://doppsclass.com/dopp_motomania.html">
 <link rel="icon" type="image/png" href="app/site-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{min-height:100vh;background:radial-gradient(ellipse at top,#22134a 0%,#0a0618 70%) fixed;color:#f4efff;font-family:Nunito,system-ui,sans-serif;overflow-x:hidden}
+html,body{height:100%}
+body{background:#0a0618;color:#f4efff;font-family:Nunito,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
 .top{display:flex;justify-content:space-between;align-items:center;max-width:1100px;margin:0 auto;padding:8px 16px}
 .top a{color:#FFD700;font-weight:800;text-decoration:none}
-.top h1{font-family:Cinzel,serif;font-size:20px;color:#FFD700;text-shadow:0 2px 0 #000}
-#game{padding:0 8px 12px}
-@media (max-height:500px){.top{display:none}}
+#game{position:fixed;inset:0;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#game canvas#rider{display:block;width:100%;height:100%}
+#pad{position:absolute;inset:0;touch-action:none}
+.tb{display:none;position:absolute;bottom:max(16px,env(safe-area-inset-bottom));width:104px;height:74px;border-radius:22px;border:3px solid rgba(255,255,255,.6);background:rgba(20,10,45,.4);color:#fff;font-weight:900;font-size:15px;line-height:1.15;align-items:center;justify-content:center;text-align:center;pointer-events:none}
+.tb.on{background:rgba(255,210,63,.75);color:#1a1030}
+#tb{left:max(16px,env(safe-area-inset-left))}#tg{right:max(16px,env(safe-area-inset-right))}
+.touch.riding .tb{display:flex}
+.btns{position:absolute;top:10px;right:max(10px,env(safe-area-inset-right));display:none;gap:8px}
+.riding .btns{display:flex}
+.btns button{width:44px;height:44px;border:0;border-radius:13px;background:rgba(20,10,45,.65);color:#fff;font-size:18px;font-weight:900;cursor:pointer}
+.sr-ov,#quiz{position:absolute;inset:0;display:flex;overflow-y:auto;padding:84px 14px 24px;background:rgba(10,6,24,.45);backdrop-filter:none}
+#pause,#over{padding-top:14px}
+.sr-ov.hidden,#quiz.hidden{display:none}
+#quiz .ak-card{margin:auto;max-height:none}
+.sr-card{margin:auto;width:100%;max-width:400px;background:#1b1140;border-radius:24px;padding:20px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.sr-card.wide{max-width:820px;text-align:left}
+.sr-card h1{font:900 30px/1.1 Nunito,sans-serif;color:#ffd23f}
+.sr-card h2{font:900 17px Nunito,sans-serif;margin:20px 0 8px;color:#fff}
+.sr-card p{color:#d9d2f2;font-size:15px;line-height:1.45;margin-top:6px}
+.hd{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.tot{text-align:right;white-space:nowrap}.tot b{font-size:26px;color:#ffd23f;font-weight:900}.tot small{font-size:15px;opacity:.7}.tot span{display:block;font-size:14px;color:#d9d2f2;font-weight:700}
+.sr-card button{font-family:Nunito,sans-serif;cursor:pointer;border:0;color:#fff}
+.sr-card button:focus-visible,.btns button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.sr-card .go{display:block;width:100%;margin-top:14px;padding:15px;border-radius:16px;background:#ff7a1f;color:#1d0b00;font-weight:900;font-size:21px}
+.sr-card .go:hover{background:#ff9340}
+.daily{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;width:100%;margin-top:10px;padding:12px 16px;border-radius:16px;background:#2c1d66;text-align:left;font-size:14px}.daily b{font-size:16px}.daily span{color:#d9d2f2}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.grid.bikes{grid-template-columns:repeat(5,1fr)}
+.tk,.bk{border-radius:16px;padding:12px 10px;text-align:left;min-height:88px;display:flex;flex-direction:column;justify-content:space-between}
+.tk b{font-size:15px;line-height:1.2;text-shadow:0 1px 4px rgba(0,0,0,.75)}.tk em,.bk em{font-style:normal;font-size:12.5px;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.tk:disabled,.bk:disabled{filter:saturate(.25) brightness(.6);cursor:default}
+.tk:not(:disabled):hover{filter:brightness(1.1)}
+.bk{background:#2c1d66;align-items:center;text-align:center;padding:6px 6px 10px}.bk canvas{width:100%;max-width:120px}.bk.sel{box-shadow:0 0 0 3px #ffd23f}.bk b{font-size:14px}
+.st i{font-style:normal;color:rgba(0,0,0,.4);font-size:20px}.st i.on{color:#ffd23f;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.big .st i{font-size:54px;line-height:1.1}
+.time{font-weight:900;font-size:40px;line-height:1.1}.sr-card .pb{margin-top:2px;font-weight:800}
+.stats{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-weight:800;font-size:15px}
+.new{margin-top:10px;padding:10px;border-radius:14px;background:#ffd23f;color:#1a1030;font-weight:800}
+.row{display:flex;gap:10px;margin-top:10px}.row button{flex:1;padding:12px;border-radius:14px;background:#33236f;font-weight:800;font-size:16px}
+.sr-card .fact{font-size:14px;margin-top:12px}.sr-card .how{margin-top:18px;font-size:14px}
+html body:not(.home) .nx-bar,body:not(.home) .top,body.riding .pwa-bar{display:none !important}
+@media (max-width:620px){.grid{grid-template-columns:1fr 1fr}.grid.bikes{grid-template-columns:repeat(3,1fr)}.sr-card{padding:16px}}
+@media (max-height:480px) and (min-width:560px){#over .sr-card{max-width:560px;padding:12px 18px}.big .st i{font-size:34px}.time{font-size:28px;display:inline}.sr-card h1{font-size:22px}.sr-card .go{padding:10px;margin-top:8px}.row button{padding:8px}}
 </style>
 <!-- PWA --><link rel="manifest" href="app/sprite_rider.webmanifest"><link rel="apple-touch-icon" href="app/sprite_rider-180.png"><meta name="apple-mobile-web-app-title" content="Sprite Rider"><meta name="theme-color" content="#140c2e"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><script src="pwa.js" defer></script><!-- /PWA -->
 </head>
 <body>
 <div class="top"><a href="arcade.html">← Arcade</a><h1>Sprite Rider</h1><a href="pet.html">🌱 My Sprite</a></div>
-<div id="game"></div>
-<script src="pet_sprite.js"></script>
-<script src="arcade_art.js"></script>
+<div id="game">
+<canvas id="rider" aria-label="Sprite Rider game"></canvas>
+<div id="pad"><div class="tb" id="tb">◀<br>BRAKE</div><div class="tb" id="tg">▶<br>GAS / FLIP</div></div>
+<div class="btns"><button id="br" aria-label="Restart track">↻</button><button id="bm" aria-label="Sound on or off">🔊</button><button id="bp" aria-label="Pause">❚❚</button></div>
+<div class="sr-ov" id="home"></div>
+<div class="sr-ov hidden" id="over"></div>
+<div class="sr-ov hidden" id="pause"><div class="sr-card"><h1>Paused</h1><p id="pname"></p><button class="go" data-u="1">▶ Resume</button><div class="row"><button data-r="1">↻ Restart</button><button data-h="1">☰ Tracks</button></div></div></div>
+<div class="hidden" id="quiz"></div>
+</div>
 <script src="arcade_kit.js"></script>
-<script>
-(() => {
-const W = 900, H = 480;
-const GRAVITY = 0.42, WHEEL_R = 13, WHEELBASE = 50, CHASSIS_H = 24, THROTTLE = 0.36, BRAKE_F = 0.26,
-      LEAN_F = 0.09, FRICTION = 0.89, AIR_DRAG = 0.998, BOUNCE = 0.13, MAX_SPD = 12;
-// Tracks: control points [x, groundY] smoothed into hills. fruit: [x, height above ground]. cps: checkpoint x.
-const TRACKS = [
-  { name: 'Green Valley', raw: [[0,355],[160,352],[210,332],[270,295],[325,318],[390,358],[530,368],[590,322],[645,258],[690,225],[740,215],[800,375],[870,378],[940,370],[1000,388],[1060,398],[1120,372],[1190,360],[1250,338],[1310,308],[1370,282],[1420,278],[1475,288],[1530,325],[1595,372],[1660,392],[1720,396],[1780,368],[1840,338],[1900,298],[1960,278],[2010,270],[2060,288],[2120,325],[2180,355],[2240,366],[2400,364],[2700,364]],
-    finish: 2480, cps: [1180, 1880], fruit: [[300, 60], [470, 40], [700, 120], [760, 140], [1000, 40], [1300, 50], [1450, 40], [1700, 40], [1980, 70], [2300, 40]] },
-  { name: 'Sugar Hills', raw: [[0,360],[200,360],[300,330],[380,280],[440,250],[500,262],[560,330],[640,380],[720,390],[800,350],[880,280],[940,230],[990,210],[1060,265],[1140,340],[1220,385],[1300,392],[1380,340],[1440,270],[1500,240],[1560,245],[1620,300],[1700,370],[1780,395],[1860,360],[1940,300],[2000,250],[2050,215],[2100,208],[2170,262],[2250,330],[2320,375],[2420,365],[2520,320],[2600,300],[2680,320],[2760,360],[2900,362],[3200,362]],
-    finish: 2960, cps: [1220, 2240], fruit: [[420, 60], [660, 40], [960, 80], [1060, 150], [1160, 40], [1480, 60], [1740, 40], [2080, 80], [2200, 150], [2560, 50], [2800, 40]] },
-  { name: 'Junk Mountain', raw: [[0,370],[180,370],[260,330],[330,260],[380,215],[420,200],[470,240],[540,330],[620,380],[700,350],[760,290],[810,230],[850,190],[880,180],[960,330],[1020,410],[1100,420],[1180,380],[1240,320],[1300,250],[1350,205],[1400,190],[1460,250],[1520,340],[1600,400],[1700,405],[1780,360],[1840,300],[1900,240],[1950,200],[2000,185],[2060,240],[2140,350],[2220,400],[2300,390],[2380,330],[2440,260],[2500,215],[2540,205],[2620,330],[2700,390],[2800,385],[3000,380],[3300,380]],
-    finish: 3050, cps: [1100, 2220], fruit: [[400, 70], [600, 40], [870, 90], [980, 160], [1380, 70], [1650, 40], [1980, 80], [2100, 150], [2520, 80], [2700, 40], [2900, 40]] }
-];
-const HAZARDS = [[], [{ x: 1150, kind: 'soda' }, { x: 2300, kind: 'donut' }], [{ x: 640, kind: 'soda' }, { x: 1650, kind: 'donut' }, { x: 2760, kind: 'soda' }]];
-const TIPS = ['Always wear a helmet when you ride. It cuts head injury risk by about 70%.', 'Balance and core strength help in every sport.', 'Stay hydrated on long rides.'];
-
-let tr, terrain, rw, fw, camX, totalRot, lastAngle, flipsInAir, airborne, keys, level, lives, cp, fruit, hazards, crashT, startT, finishedT, wheelSpin, msgs;
-
-function cmr(p0, p1, p2, p3, t) { const t2 = t * t, t3 = t2 * t; return 0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3); }
-function buildTerrain(raw) {
-  const T = [];
-  for (let i = 0; i < raw.length - 1; i++) {
-    const a = raw[Math.max(0, i - 1)], b = raw[i], c = raw[Math.min(raw.length - 1, i + 1)], d = raw[Math.min(raw.length - 1, i + 2)];
-    for (let s = 0; s < 18; s++) { const t = s / 18; T.push([cmr(a[0], b[0], c[0], d[0], t), cmr(a[1], b[1], c[1], d[1], t)]); }
-  }
-  T.push(raw[raw.length - 1]); return T;
-}
-function gy(x) {
-  if (x <= terrain[0][0]) return terrain[0][1];
-  const last = terrain[terrain.length - 1]; if (x >= last[0]) return last[1];
-  let lo = 0, hi = terrain.length - 1;
-  while (lo < hi - 1) { const m = (lo + hi) >> 1; terrain[m][0] <= x ? lo = m : hi = m; }
-  const [x0, y0] = terrain[lo], [x1, y1] = terrain[hi]; return y0 + (y1 - y0) * (x - x0) / (x1 - x0);
-}
-function placeBike(x) {
-  rw = { x, y: gy(x) - WHEEL_R, vx: 0, vy: 0 }; fw = { x: x + WHEELBASE, y: gy(x + WHEELBASE) - WHEEL_R, vx: 0, vy: 0 };
-  totalRot = 0; lastAngle = Math.atan2(fw.y - rw.y, fw.x - rw.x); flipsInAir = 0; airborne = false; camX = Math.max(0, x - W * 0.3);
-}
-function loadTrack(n) {
-  tr = TRACKS[n % TRACKS.length]; terrain = buildTerrain(tr.raw);
-  cp = 80; fruit = tr.fruit.map(([x, h], i) => ({ x, y: 0, h, got: false, kind: ART.HEALTHY[i % ART.HEALTHY.length] }));
-  fruit.forEach(f => f.y = gy(f.x) - f.h - 20);
-  hazards = (HAZARDS[n % HAZARDS.length] || []).map(h => ({ ...h, y: gy(h.x) - 18, vx: -1.2, vy: 0, rot: 0 }));
-  placeBike(80); startT = 0; finishedT = 0; crashT = 0;
-}
-function reset(A) { level = 0; lives = 3; keys = {}; wheelSpin = 0; msgs = []; loadTrack(0); }
-function input(type, A) {
-  if (type.startsWith('release-')) keys[type.slice(8)] = false; else keys[type] = true;
-}
-function say(text, color) { msgs.push({ text, color: color || '#FFD700', t: 0 }); }
-
-function crash(A) {
-  if (crashT > 0) return;
-  crashT = 1.6; lives--; A.sfx('hit'); A.shake(10, 0.35);
-  const m = mid(); A.particles.burst(m.x - camX, m.y, '#FFD23F', 24, 260, 5);
-  if (lives <= 0) { A.gameOver(); return; }
-  say(lives + (lives === 1 ? ' life' : ' lives') + ' left', '#FF8FA3');
-}
-function mid() { return { x: (rw.x + fw.x) / 2, y: (rw.y + fw.y) / 2 }; }
-
-function step(A) {
-  rw.vy += GRAVITY; fw.vy += GRAVITY;
-  const dx = fw.x - rw.x, dy = fw.y - rw.y, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len, upX = uy, upY = -ux;
-  const rwGnd = rw.y + WHEEL_R >= gy(rw.x) - 0.5, fwGnd = fw.y + WHEEL_R >= gy(fw.x) - 0.5;
-  if (keys.right) { const f = rwGnd ? THROTTLE : THROTTLE * 0.08; rw.vx += ux * f; rw.vy += uy * f; }
-  if (keys.left) { rw.vx -= ux * BRAKE_F; rw.vy -= uy * BRAKE_F; }
-  const sp = Math.hypot(rw.vx, rw.vy); if (sp > MAX_SPD) { rw.vx *= MAX_SPD / sp; rw.vy *= MAX_SPD / sp; }
-  // lean: equal and opposite push on the two wheels, stronger in the air
-  const lean = (keys.up ? 1 : 0) - (keys.down ? 1 : 0);
-  if (lean) { const k = LEAN_F * ((rwGnd && fwGnd) ? 0.7 : 1); fw.vx += lean * k * upX; fw.vy += lean * k * upY; rw.vx -= lean * k * upX; rw.vy -= lean * k * upY; }
-  rw.x += rw.vx; rw.y += rw.vy; fw.x += fw.vx; fw.y += fw.vy;
-  for (let i = 0; i < 5; i++) { const cx = fw.x - rw.x, cy = fw.y - rw.y, cd = Math.hypot(cx, cy) || 1, corr = (cd - WHEELBASE) / cd * 0.5; rw.x += cx * corr; rw.y += cy * corr; fw.x -= cx * corr; fw.y -= cy * corr; }
-  let grounded = 0;
-  for (const w of [rw, fw]) {
-    const g = gy(w.x);
-    if (w.y + WHEEL_R > g) { w.y = g - WHEEL_R; if (w.vy > 0) w.vy *= -BOUNCE; w.vx *= FRICTION; grounded++; }
-    else { w.vx *= AIR_DRAG; w.vy *= AIR_DRAG; }
-  }
-  if (rw.x < 20) { rw.x = 20; rw.vx = Math.max(0, rw.vx); }
-  // rider / crash check
-  const dx2 = fw.x - rw.x, dy2 = fw.y - rw.y, l2 = Math.hypot(dx2, dy2) || 1, uX = dy2 / l2, uY = -dx2 / l2, m = mid();
-  const riderX = m.x + uX * CHASSIS_H, riderY = m.y + uY * CHASSIS_H, headX = m.x + uX * (CHASSIS_H + 18), headY = m.y + uY * (CHASSIS_H + 18);
-  if (headY + 8 > gy(headX) || riderY + 6 > gy(riderX) || rw.y > H + 200) { crash(A); return; }
-  // flips: count full rotations while airborne, award on clean landing
-  const ang = Math.atan2(fw.y - rw.y, fw.x - rw.x);
-  let dA = ang - lastAngle; while (dA > Math.PI) dA -= 2 * Math.PI; while (dA < -Math.PI) dA += 2 * Math.PI; lastAngle = ang;
-  if (!grounded) { airborne = true; totalRot += dA; }
-  else if (airborne) {
-    const flips = Math.floor(Math.abs(totalRot) / (2 * Math.PI) + 0.15);
-    if (flips > 0) { A.addScore(300 * flips); A.sfx('medal'); say((flips > 1 ? flips + 'x ' : '') + (totalRot < 0 ? 'BACKFLIP' : 'FRONTFLIP') + '! +' + 300 * flips, '#7CFFB2'); }
-    airborne = false; totalRot = 0;
-  }
-  wheelSpin += rw.vx * 0.08;
-  // fruit
-  fruit.forEach(f => { if (!f.got && Math.hypot(riderX - f.x, riderY - f.y) < 32) { f.got = true; A.addScore(50); A.sfx('coin'); A.particles.burst(f.x - camX, f.y, '#7CFFB2', 12, 160, 4); } });
-  // rolling junk hazards
-  hazards.forEach(h => {
-    if (h.dead) return;
-    h.vy += GRAVITY * 0.75; h.x += h.vx; h.y += h.vy; h.rot += h.vx * 0.05;
-    const g = gy(h.x); if (h.y + 18 > g) { h.y = g - 18; h.vy *= -0.4; const slope = (gy(h.x + 4) - gy(h.x - 4)) / 8; h.vx = h.vx * 0.99 + slope * 0.18; }
-    // hitting junk food splats it, slows you down and costs points (no wreck, no getting stuck)
-    if (!h.dead && (Math.hypot(rw.x - h.x, rw.y - h.y) < WHEEL_R + 18 || Math.hypot(fw.x - h.x, fw.y - h.y) < WHEEL_R + 18 || Math.hypot(riderX - h.x, riderY - h.y) < 28)) {
-      h.dead = true; rw.vx *= 0.5; fw.vx *= 0.5;
-      A.addScore(-Math.min(A.score, 100)); A.sfx('hit'); A.shake(5, 0.15); say('Junk food! −100', '#FF8FA3');
-      A.particles.burst(h.x - camX, h.y, '#FF8FC7', 18, 200, 4);
-    }
-  });
-  // checkpoints + finish
-  tr.cps.forEach(c => { if (m.x > c && cp < c) { cp = c; A.sfx('point'); say('Checkpoint!', '#4CC4FF'); } });
-  if (rw.x > tr.finish && !finishedT) finish(A);
-}
-function finish(A) {
-  finishedT = 0.01;
-  const secs = startT, bonus = Math.max(0, Math.round(2000 - secs * 40));
-  A.addScore(1000 + bonus); A.sfx('win');
-  say(tr.name + ' complete! +' + (1000 + bonus), '#FFD700');
-  A.particles.burst(W / 2, 200, '#FFD700', 40, 320, 5);
-  if (level === 0) A.win('You finished Green Valley!');
-}
-
-let acc = 0;
-function update(dt, A) {
-  if (!tr) return;
-  msgs.forEach(m => m.t += dt); msgs = msgs.filter(m => m.t < 1.8);
-  if (A.state !== 'play') return;
-  if (finishedT) {
-    finishedT += dt;
-    if (finishedT > 2.4) { level++; if (level >= TRACKS.length) { A.gameOver(true); return; } A.toast('💡 ' + TIPS[level % TIPS.length], 2600); loadTrack(level); say('Track ' + (level + 1) + ': ' + tr.name, '#FFD700'); }
-    return;
-  }
-  if (crashT > 0) { crashT -= dt; if (crashT <= 0 && A.state === 'play') placeBike(cp); return; }
-  startT += dt;
-  acc += dt; let n = 0;
-  while (acc >= 1 / 60 && n < 4) { step(A); acc -= 1 / 60; n++; if (crashT > 0 || finishedT || A.state !== 'play') { acc = 0; break; } }
-  const target = mid().x - W * 0.3; camX += (target - camX) * Math.min(1, dt * 5); if (camX < 0) camX = 0;
-}
-
-function draw(ctx, A) {
-  const g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, '#ff9a8b'); g.addColorStop(0.55, '#ffd28c'); g.addColorStop(1, '#ffe9b0');
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  if (!tr) return;
-  ctx.fillStyle = '#FFE066'; ctx.beginPath(); ctx.arc(760, 90, 40, 0, 7); ctx.fill();
-  // parallax mountains
-  [[0.15, '#c9708a', 230, 90], [0.35, '#9b6fb0', 280, 60]].forEach(([p, c, base, amp]) => {
-    ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(0, H);
-    for (let x = 0; x <= W; x += 12) { const wx = x + camX * p; ctx.lineTo(x, base - amp * (0.5 + 0.5 * Math.sin(wx * 0.006) * Math.cos(wx * 0.0023))); }
-    ctx.lineTo(W, H); ctx.fill();
-  });
-  // terrain
-  ctx.beginPath(); ctx.moveTo(0, H);
-  for (let x = 0; x <= W; x += 6) ctx.lineTo(x, gy(x + camX));
-  ctx.lineTo(W, H); ctx.closePath();
-  ctx.fillStyle = '#b07a48'; ctx.fill();
-  ctx.strokeStyle = '#4fb85a'; ctx.lineWidth = 10; ctx.beginPath();
-  for (let x = 0; x <= W; x += 6) { const y = gy(x + camX) + 4; x ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke();
-  ctx.strokeStyle = A.INK; ctx.lineWidth = 3; ctx.beginPath();
-  for (let x = 0; x <= W; x += 6) { const y = gy(x + camX); x ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke();
-  // checkpoints & finish flag
-  tr.cps.forEach(c => flag(ctx, A, c - camX, gy(c), cp >= c ? '#4CC4FF' : '#b9b0d6', false));
-  flag(ctx, A, tr.finish - camX, gy(tr.finish), '#fff', true);
-  // fruit
-  fruit.forEach(f => { if (!f.got) { const x = f.x - camX; if (x > -30 && x < W + 30) ART.draw(ctx, f.kind, x, f.y + Math.sin(startT * 3 + f.x) * 3, 26, startT); } });
-  // hazards
-  hazards.forEach(h => { if (h.dead) return; const x = h.x - camX; if (x > -40 && x < W + 40) { ctx.save(); ctx.translate(x, h.y); ctx.rotate(h.rot); ART.draw(ctx, h.kind, 0, 0, 36, startT); ctx.restore(); } });
-  // bike
-  if (!(crashT > 0 && Math.floor(crashT * 10) % 2)) drawBike(ctx, A);
-  // HUD
-  const prog = Math.min(1, Math.max(0, mid().x / tr.finish));
-  A.rr(W / 2 - 160, 66, 320, 14, 7); A.ink('rgba(26,16,48,.7)', 2);
-  A.rr(W / 2 - 160, 66, Math.max(14, 320 * prog), 14, 7); A.ink('#7CFFB2', 2);
-  ctx.font = '900 14px Nunito,sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = A.INK;
-  ctx.fillText('Track ' + (level + 1) + '/3 · ' + tr.name, 62, 30);
-  ctx.fillStyle = '#FF3B5C'; ctx.fillText('❤'.repeat(Math.max(0, lives)), 62, 50);
-  ctx.textAlign = 'right'; ctx.fillStyle = A.INK; ctx.fillText(startT.toFixed(1) + ' s', W - 62, 30);
-  ctx.textAlign = 'center';
-  msgs.forEach((m, i) => { ctx.globalAlpha = Math.min(1, (1.8 - m.t) * 2); ctx.font = '900 30px Cinzel,serif'; ctx.lineWidth = 6; ctx.strokeStyle = A.INK; const y = 150 + i * 38 - m.t * 10; ctx.strokeText(m.text, W / 2, y); ctx.fillStyle = m.color; ctx.fillText(m.text, W / 2, y); ctx.globalAlpha = 1; });
-  if (A.state === 'play' && startT < 4 && level === 0) {
-    ctx.font = '800 15px Nunito,sans-serif'; ctx.fillStyle = A.INK; ctx.globalAlpha = 0.85;
-    ctx.fillText('→ gas · ← brake · ↑ lean back · ↓ lean forward · land on both wheels!', W / 2, 110); ctx.globalAlpha = 1;
-  }
-}
-function flag(ctx, A, x, y, color, finishFlag) {
-  if (x < -40 || x > W + 40) return;
-  ctx.fillStyle = '#5a3d2a'; ctx.fillRect(x - 2, y - 70, 4, 70);
-  if (finishFlag) { for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { ctx.fillStyle = (i + j) % 2 ? '#1A1030' : '#fff'; ctx.fillRect(x + 2 + i * 9, y - 70 + j * 9, 9, 9); } ctx.strokeStyle = A.INK; ctx.lineWidth = 2; ctx.strokeRect(x + 2, y - 70, 36, 27); }
-  else { ctx.beginPath(); ctx.moveTo(x + 2, y - 70); ctx.lineTo(x + 30, y - 60); ctx.lineTo(x + 2, y - 50); ctx.closePath(); A.ink(color, 2); }
-}
-function drawBike(ctx, A) {
-  const r = { x: rw.x - camX, y: rw.y }, f = { x: fw.x - camX, y: fw.y };
-  const ang = Math.atan2(f.y - r.y, f.x - r.x), m = { x: (r.x + f.x) / 2, y: (r.y + f.y) / 2 };
-  // wheels
-  [r, f].forEach(w => {
-    ctx.beginPath(); ctx.arc(w.x, w.y, WHEEL_R, 0, 7); A.ink('#2a2240', 3);
-    ctx.strokeStyle = '#b9b0d6'; ctx.lineWidth = 1.5;
-    for (let i = 0; i < 3; i++) { const a = wheelSpin + i * Math.PI / 3; ctx.beginPath(); ctx.moveTo(w.x - Math.cos(a) * 9, w.y - Math.sin(a) * 9); ctx.lineTo(w.x + Math.cos(a) * 9, w.y + Math.sin(a) * 9); ctx.stroke(); }
-    ctx.fillStyle = '#FFD700'; ctx.beginPath(); ctx.arc(w.x, w.y, 3, 0, 7); ctx.fill();
-  });
-  // frame
-  ctx.save(); ctx.translate(m.x, m.y); ctx.rotate(ang);
-  ctx.beginPath(); ctx.moveTo(-25, 0); ctx.lineTo(-6, -16); ctx.lineTo(16, -16); ctx.lineTo(25, 0); ctx.lineTo(8, -4); ctx.closePath(); A.ink('#FF3B5C', 2.5);
-  ctx.strokeStyle = A.INK; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(18, -16); ctx.lineTo(22, -26); ctx.lineTo(28, -27); ctx.stroke();
-  A.rr(-14, -22, 20, 7, 3); A.ink('#1A1030', 1);
-  // rider (your sprite)
-  A.drawHero(-2, -36, 46, 0, crashT > 0 ? 'ghost' : 'happy');
-  ctx.restore();
-}
-
-window.__ride = () => ({ rw, fw, keys, level, lives, tr, crashT, finishedT, gy, goto: n => { level = n; lives = 3; loadTrack(n); } });   // used by automated playtests
-window.game = Arcade({
-  mount: '#game', title: 'Sprite Rider', subtitle: 'Hills, ramps and flips!', W, H, reserveH: 70,
-  storageKey: 'sprite_rider', winText: 'You finished Green Valley!', deathDelay: 900, upIsTap: false,
-  medals: [{ at: 2500, name: 'Bronze', icon: '🥉' }, { at: 5000, name: 'Silver', icon: '🥈' }, { at: 8500, name: 'Gold', icon: '🥇' }, { at: 12000, name: 'Legend', icon: '💎' }],
-  howTo: '<b>→</b> gas, <b>←</b> brake, <b>↑ ↓</b> lean back / forward.<br>Grab fruit, land flips for +300, and reach the 🏁. <b>Finish track 1</b> to win!',
-  controls: 'Arrow keys or WASD · on-screen buttons on phones · P pause',
-  overTitle: 'Wipeout!',
-  facts: [
-    'Wearing a helmet lowers the risk of a serious head injury by about 70%.',
-    'Balance training strengthens your core and helps prevent falls.',
-    'Mountain biking is great cardio and works your legs and core.',
-    'Protective gear like gloves and pads helps you ride safely.',
-    'Taking breaks and drinking water keeps you sharp on long rides.'
-  ],
-  reset, update, draw, input,
-  pad: [{ label: '◀', type: 'left' }, { label: '⟲', type: 'up' }, { label: '⟳', type: 'down' }, { label: '▶ GAS', type: 'right', wide: true }]
-});
-})();
-</script>
+<script src="arcade_quiz.js"></script>
+<script src="arcade_post.js"></script>
+<script src="sprite_rider.js"></script>
 </body>
 </html>
