@@ -109,10 +109,10 @@ a.btn { text-decoration:none; display:inline-block; margin-top:12px; }
     'On your results page, find your <b>type name</b> (like Entertainer) and your <b>4 letters</b> (like ESFP-A).',
     'Take a screenshot that shows both. Chromebook: <b>Ctrl + Shift + Show windows</b>, then drag around it.',
     'Choose it below and turn it in.'];
-  // The MagicSchool room link stays in Schoology: this site's code is public, and anyone with the link can join the room.
+  // The MagicSchool room link is never in this code (it's public). pf_status sends it as tool_url to signed-in students only (table pf_tool_links).
   // Orion 2026-12-08: the goal is creativity, an image that represents the student, and learning the technology. Any image counts; AI is optional.
   HOWTO.imagemaker = ['<b>Think:</b> what represents you? A hobby, a goal, a place, your people, your style.',
-    '<b>Create it your way:</b> draw it and take a photo, take a picture, make a collage, design it in Google Drawings or Canva, or use MagicSchool Image Maker (the link is in Schoology). Keep it school appropriate.',
+    '<b>Create it your way:</b> draw it and take a photo, take a picture, make a collage, design it in Google Drawings or Canva, or use MagicSchool (optional: type your name to join). Keep it school appropriate.',
     '<b>Save it</b> to your Chromebook or phone.',
     '<b>Turn it in:</b> choose it below and tap <b>Turn in</b>.',
     '<b>Use it:</b> make it your new icon (profile picture) in Schoology.',
@@ -249,7 +249,8 @@ a.btn { text-decoration:none; display:inline-block; margin-top:12px; }
       <div class="meta">${it.pts} points · due ${day(it.due)}</div>
       ${mine(it)}
       ${signup ? '' : `<p class="how">${esc(HOW[it.key] || it.how)}</p>${howto(it.key, st === 'returned' || (it.key === 'imagemaker' && st === 'none'))}`}
-      ${it.key === 'imagemaker' && canSend ? `<a class="btn see" href="https://d93schools.schoology.com/assignment/${esc(it.sg)}" target="_blank" rel="noopener">🎨 Open the Schoology assignment</a>` : ''}
+      ${it.tool_url && canSend && /^https:\/\/student\.magicschool\.ai\//.test(it.tool_url) ? `<a class="btn see" href="${esc(it.tool_url)}" target="_blank" rel="noopener">🎨 Open MagicSchool (optional)</a> ` : ''}
+      ${it.key === 'imagemaker' && canSend ? `<a class="btn see" href="https://d93schools.schoology.com/assignment/${esc(it.sg)}" target="_blank" rel="noopener">📘 Open the Schoology assignment</a>` : ''}
       ${it.teacher_note ? `<div class="note${st === 'approved' ? ' ok' : ''}"><b>${st === 'returned' ? 'Why it was returned' : 'Mr. Dopp'}:</b> ${esc(it.teacher_note)}${st === 'returned' ? '<br>Upload a new screenshot that fixes this.' : ''}</div>` : ''}
       ${signup && !locked && (['none', 'returned', 'pending'].includes(st)) ? `<a class="btn" href="quest.html${st === 'pending' ? '?redo=' + esc(it.key) : ''}#su-${esc(it.key)}">${{ returned: 'Fix it on My Quest', pending: 'Replace my screenshot' }[st] || 'Turn it in on My Quest'}</a>` : ''}
       ${st !== 'approved' ? '' : it.redo_at ? `<div class="chk">✋ <b>You asked to redo this.</b> Mr. Dopp will decide. Your reason: ${esc(it.redo_reason)}</div>`

@@ -36,7 +36,7 @@ returns jsonb language sql stable security definer set search_path = public as $
     'proofs', (select coalesce(jsonb_object_agg(i->>'key', jsonb_build_object('due', i->>'due', 'pts', (i->>'pts')::int, 'status', p.status, 'score', p.score)), '{}')
                  from jsonb_array_elements(public._pf_items(p_trimester)) i
                  left join public.proofs p on p.student_id = p_student and p.trimester = p_trimester and p.item = i->>'key'
-                where i->>'key' in ('csi', 'ao', 'personalities')),
+                where i->>'key' in ('csi', 'ao', 'personalities', 'imagemaker')),   -- imagemaker added 2026-12-08
     'things', case when public._tt_due(p_trimester) is null then null
                    else public._tt_score(p_student, p_trimester) || jsonb_build_object('due', public._tt_due(p_trimester)) end) end;
 $$;

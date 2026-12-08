@@ -237,3 +237,12 @@ begin
 end $$;
 revoke all on function public.pf_redo_ask(uuid, text, text, text, text) from public;
 grant execute on function public.pf_redo_ask(uuid, text, text, text, text) to anon, authenticated;
+
+-- 2026-12-08: Image Maker = any image that represents the student (wording lives in proof.html). Applied live as migration
+-- "imagemaker_checklist_and_tool_link": imagemaker counts on the checklist (_cl_start); table pf_tool_links(trimester, item, url),
+-- no public access; pf_status returns tool_url to signed-in students (not the demo or visitors). The link itself is kept out of
+-- this public repo. For T3, add a row for the new trimester.
+create table if not exists public.pf_tool_links (
+  trimester text not null, item text not null, url text not null, primary key (trimester, item));
+alter table public.pf_tool_links enable row level security;
+revoke all on public.pf_tool_links from public, anon, authenticated;
