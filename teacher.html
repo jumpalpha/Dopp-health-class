@@ -1973,7 +1973,9 @@ async function loadProgressData() {
   else { note.style.display = 'none'; (petRes.data || []).forEach(p => { pets[p.student_id] = p; }); }
 
   const idaho = d => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Denver' }).format(d);
-  lbData = (data || []).map(s => {
+  // Past students become visitors at rollover (trimester = this one, class code "VISITOR-2026-T2-2627T1P4").
+  // They are not this trimester's class, so keep them off the class leaderboard (leaderboard.html does the same).
+  lbData = (data || []).filter(s => !/^VISITOR/i.test(String(s.class_code || ''))).map(s => {
     const daySet = new Set(s.day_dates || []);
     let streak = 0; const d = new Date();
     if (!daySet.has(idaho(d))) d.setDate(d.getDate() - 1);   // today not logged yet: count from yesterday
