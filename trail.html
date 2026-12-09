@@ -133,6 +133,65 @@ input.code{text-transform:uppercase;letter-spacing:6px;text-align:center;font-si
 .twinkle{animation:tw 1.4s ease-in-out infinite alternate}
 @keyframes tw{from{opacity:.2}to{opacity:1}}
 .big{font:900 30px Cinzel,serif;color:var(--gold);text-align:center;margin:6px 0;text-shadow:0 3px 0 #000}
+
+/* ---------- living trail look (2026-12-09) ---------- */
+:root{--parch:#ecd9ad;--parch2:#d9bf86;--wood:rgba(255,214,150,.10);--woodline:rgba(255,214,150,.26);--goldsoft:#f3d58a}
+body{background:radial-gradient(ellipse at top,#2a1650 0%,#140b2c 45%,#0a0618 80%) fixed #0a0618}
+.card{background:linear-gradient(160deg,rgba(255,214,150,.075),rgba(255,255,255,.03) 45%,rgba(10,6,24,.25));border:1px solid rgba(255,214,150,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 10px 28px rgba(0,0,0,.28)}
+.card h3{font-family:Cinzel,serif;font-weight:900;color:var(--goldsoft);letter-spacing:.3px;font-size:15.5px;padding-bottom:7px;margin-bottom:10px;background:linear-gradient(90deg,rgba(255,214,150,.45),transparent) bottom left/100% 1px no-repeat}
+.rigcard h3{background:none;padding-bottom:0}
+.scene{border:3px solid #2b1a10;border-radius:20px;box-shadow:0 0 0 2px rgba(255,214,150,.25),0 14px 34px rgba(0,0,0,.5)}
+.scene .tag,.scene .tag2{background:rgba(26,16,48,.62);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border:1px solid rgba(255,214,150,.3);font-family:Cinzel,serif;letter-spacing:.3px;color:#fff6dc}
+.ws-cloud{animation:wsDrift var(--t) linear infinite}
+@keyframes wsDrift{to{transform:translateX(-560px)}}
+.ws-birds{animation:wsFly 40s linear infinite}
+@keyframes wsFly{from{transform:translateX(-120px)}to{transform:translateX(520px)}}
+.ws-bird{transform-box:fill-box;transform-origin:center;animation:wsFlap .6s ease-in-out infinite}
+@keyframes wsFlap{50%{transform:scaleY(.35)}}
+.ws-slide{animation:wsSlide .9s cubic-bezier(.3,.7,.3,1)}
+@keyframes wsSlide{from{transform:translateX(var(--d))}}
+.ws-dust circle{opacity:0;transform-box:fill-box;transform-origin:center}
+.rolling .ws-dust circle{animation:wsDust .45s ease-out infinite}
+@keyframes wsDust{0%{opacity:.8;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(-14px,-6px) scale(1.6)}}
+.ws-flame{transform-box:fill-box;transform-origin:50% 100%;animation:wsFlick .28s ease-in-out infinite alternate}
+@keyframes wsFlick{to{transform:scale(.85,1.12) skewX(4deg)}}
+.ws-spin{animation:spin 6s linear infinite}
+@media(prefers-reduced-motion:reduce){.ws-cloud,.ws-birds,.ws-bird,.ws-slide,.ws-flame,.ws-spin,.twinkle,.rolling .ws-dust circle{animation:none!important}}
+/* map strip */
+.prog{height:64px;margin:4px 0 14px;border-radius:14px;background:linear-gradient(180deg,var(--parch),var(--parch2));border:2px solid #2b1a10;box-shadow:inset 0 0 18px rgba(120,80,30,.45),0 6px 16px rgba(0,0,0,.35)}
+.prog::before{content:'';position:absolute;inset:0;border-radius:12px;background:radial-gradient(circle at 12% 70%,rgba(140,90,40,.18),transparent 30%),radial-gradient(circle at 78% 20%,rgba(140,90,40,.15),transparent 28%);pointer-events:none}
+.prog .bar{left:16px;right:16px;top:34px;height:0;border-top:3px dashed rgba(90,58,26,.55);background:none;border-radius:0}
+.prog .fill{left:16px;top:33px;height:5px;border-radius:3px;background:linear-gradient(90deg,#3f8f4a,#8a5a2b);max-width:calc(100% - 32px)}
+.prog .lm{top:6px;font-size:15px;width:24px;height:24px;line-height:22px;text-align:center;border-radius:50%;background:rgba(255,248,225,.7);border:1.5px solid rgba(90,58,26,.45);filter:grayscale(.85);opacity:.75}
+.prog .lm.past{filter:none;opacity:1;background:#fff8e1;border-color:#5a3a1a}
+.prog .me{top:38px;color:#3a2414;font-size:10.5px;background:#FFD700;padding:1px 6px;border-radius:7px;border:1.5px solid #2b1a10}
+.prog .me::before{top:-11px;width:14px;height:14px;margin-left:-7px;background:#FFD700;border:2px solid #2b1a10}
+.prog .lmwrap{position:absolute;left:16px;right:16px;top:0;bottom:0}
+.today{border-radius:14px;padding:10px 14px;background:linear-gradient(90deg,rgba(0,229,160,.14),rgba(0,229,160,.04));border:1px solid rgba(0,229,160,.38)}
+.today.capped{background:linear-gradient(90deg,rgba(130,110,255,.2),rgba(255,215,0,.06));border-color:rgba(180,160,255,.45)}
+.stat{background:linear-gradient(180deg,rgba(255,214,150,.09),rgba(255,214,150,.02));border:1px solid rgba(255,214,150,.18);border-radius:14px;padding:9px 6px}
+.stat b{font-family:Cinzel,serif;font-size:19px;color:#fff3cf}
+.meter .m{height:14px;background:rgba(0,0,0,.35);box-shadow:inset 0 1px 3px rgba(0,0,0,.5)}
+.meter .m i{background-image:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 60%)!important}
+.trav{grid-template-columns:34px 1fr 90px;background:rgba(255,214,150,.05);border:1px solid rgba(255,214,150,.1)}
+.trav .av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:900 14px Cinzel,serif;color:#1a1030;background:var(--emerald);border:2px solid rgba(0,0,0,.35)}
+.trav.sick .av,.trav.hurt .av{background:#FFB37A}.trav.out .av{background:#777}
+.trav .hp{height:10px;background:rgba(0,0,0,.35)}
+.sup div{background:rgba(255,214,150,.06);border:1px solid rgba(255,214,150,.12)}
+.acts .btn:not(.gold){background:linear-gradient(180deg,rgba(255,214,150,.13),rgba(255,214,150,.04));border:1.5px solid var(--woodline);transition:transform .12s,border-color .12s}
+.acts .btn:not(.gold):hover:not(:disabled){transform:translateY(-2px);border-color:var(--gold)}
+.btn.gold{box-shadow:0 4px 0 #a85d00,0 8px 22px rgba(255,140,0,.35);transition:transform .1s,box-shadow .1s}
+.btn.gold:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #a85d00}
+.log div{background:rgba(255,214,150,.05);border-left:3px solid rgba(255,214,150,.3);border-radius:4px 10px 10px 4px}
+.log div:first-child{background:linear-gradient(90deg,rgba(255,215,0,.14),rgba(255,215,0,.03));border-left-color:var(--gold)}
+.sheet{background:linear-gradient(180deg,#2e1d5c,#170e36);border:2px solid rgba(255,214,150,.4);box-shadow:0 0 0 4px rgba(43,26,16,.6),0 24px 70px rgba(0,0,0,.65)}
+@media(max-width:640px){.prog .lm{width:17px;height:17px;line-height:15px;font-size:10.5px;top:8px;border-width:1px}.prog .me{font-size:9.5px}}
+.prog .me{top:43px}
+.prog .me::before{top:-16px;width:13px;height:13px;margin-left:-6.5px}
+.hero{position:relative;border-radius:18px;overflow:hidden;border:3px solid #2b1a10;margin:-4px -4px 14px;box-shadow:0 0 0 2px rgba(255,214,150,.2)}
+.hero svg{display:block;width:100%;height:auto}
+.hero .htitle{position:absolute;left:0;right:0;top:10px;text-align:center;font:900 26px Cinzel,serif;color:#fff6dc;text-shadow:0 2px 0 #2b1a10,0 0 18px rgba(0,0,0,.45)}
+@media(max-width:640px){.hero .htitle{font-size:20px}}
 </style>
 <!-- PWA --><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="app/site-180.png"><meta name="apple-mobile-web-app-title" content="Doppsclass"><meta name="theme-color" content="#140c2e"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><script src="pwa.js" defer></script><!-- /PWA -->
 </head>
@@ -143,7 +202,7 @@ input.code{text-transform:uppercase;letter-spacing:6px;text-align:center;font-si
 <!-- START -->
 <section id="start">
   <div class="card">
-    <h2>The Wellness Trail</h2>
+    <div class="hero" id="hero"><div class="htitle">The Wellness Trail</div></div>
     <p class="dim">Lead your wagon 1,200 miles through Realms 1–5 to Wellness Valley. Keep your party's health triangle balanced: <b style="color:var(--body)">body</b>, <b style="color:var(--mind)">mind</b> and <b style="color:var(--social)">social</b>. Every choice on the trail comes from what we learn in class.</p>
     <p class="dim small" style="margin-top:8px">⏳ Your wagon can travel up to <b>200 miles a day</b>, so the fastest anyone can finish is 6 days. Every finish unlocks a new animal and wagon (horse, bison, triceratops, dragon…) that everyone can see. ⭐ Signed-in players earn <b>5 Verified XP</b> each day they play.</p>
     <div id="who" style="margin-top:10px"></div>
@@ -655,17 +714,113 @@ function rigSVG(t) {   // just the rig, for cards
   return '<svg viewBox="-14 -26 168 86"><defs>' + RB_DEF(id) + '</defs>' + wagonSVG(t, id) + '<g transform="translate(96 22)">' + animalSVG(t) + '</g></svg>';
 }
 
-// ---------- scene ----------
+// ---------- scene (living trail, 2026-12-09) ----------
+// Layered parallax picture: sky, drifting clouds, birds, far skyline, hills with each realm's own
+// trees and buildings, the road, the rig. At night (camp is set for the day) the sky turns to stars
+// and a campfire glows next to the wagon. Positions repeat every 400 units so the trail can scroll forever.
+const mix = (a, b, t) => { const p = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)], x = p(a), y = p(b);
+  return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+const SC = {
+  pine: (x, y, s, c) => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><rect x="-1.5" y="-6" width="3" height="7" fill="#4a3220"/><path d="M0 -34 L10 -16 L5 -16 L13 -4 L-13 -4 L-5 -16 L-10 -16Z" fill="' + c + '"/><path d="M0 -34 L10 -16 L5 -16 L13 -4 L0 -4Z" fill="rgba(0,0,0,.18)"/></g>',
+  tree: (x, y, s, c, dots) => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><rect x="-1.8" y="-10" width="3.6" height="11" fill="#5a3a20"/><circle cx="0" cy="-17" r="11" fill="' + c + '"/><circle cx="-6" cy="-12" r="7" fill="' + c + '"/><circle cx="6" cy="-12" r="7" fill="' + c + '"/><circle cx="3" cy="-14" r="9" fill="rgba(0,0,0,.12)"/><circle cx="-3" cy="-21" r="4" fill="rgba(255,255,255,.18)"/>' +
+    (dots ? [[-5, -18], [4, -21], [6, -11], [-2, -11], [0, -25]].map(d => '<circle cx="' + d[0] + '" cy="' + d[1] + '" r="1.7" fill="' + dots + '"/>').join('') : '') + '</g>',
+  crystal: (x, y, s, c) => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path d="M0 -30 L6 -20 L6 0 L-6 0 L-6 -20Z" fill="' + c + '"/><path d="M0 -30 L6 -20 L6 0 L0 0Z" fill="rgba(0,0,0,.2)"/><path d="M-3 -21 L-3 -5" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/>' +
+    '<path d="M9 -14 L13 -8 L13 0 L5 0 L5 -8Z" fill="' + c + '" opacity=".85"/></g>',
+  cottage: (x, y, s, roof) => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><rect x="-10" y="-14" width="20" height="14" fill="#f4e3c3"/><path d="M-13 -13 L0 -25 L13 -13Z" fill="' + roof + '"/><rect x="-3" y="-8" width="6" height="8" fill="#7a4e2a"/><rect x="4" y="-12" width="4" height="4" fill="#ffe08a"/><rect x="5" y="-26" width="3" height="7" fill="#8a5a3a"/></g>',
+  hedge: (x, y, s, c) => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><rect x="-16" y="-16" width="32" height="16" rx="5" fill="' + c + '"/><rect x="-16" y="-16" width="32" height="5" rx="3" fill="rgba(255,255,255,.14)"/><path d="M-8 -16 V0 M3 -16 V0" stroke="rgba(0,0,0,.15)" stroke-width="1.5"/></g>',
+  wheat: (x, y, s) => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')" stroke="#c99a2e" stroke-width="1.6" stroke-linecap="round"><path d="M0 0 V-14 M-4 0 L-6 -12 M4 0 L6 -12"/><g fill="#e8c35a" stroke="none"><ellipse cx="0" cy="-16" rx="2" ry="4"/><ellipse cx="-6" cy="-14" rx="2" ry="4"/><ellipse cx="6" cy="-14" rx="2" ry="4"/></g></g>',
+  rock: (x, y, s, c) => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path d="M-9 0 Q-9 -8 -2 -9 Q7 -10 9 0Z" fill="' + c + '"/><path d="M-5 -6 Q-1 -9 4 -7" stroke="rgba(255,255,255,.25)" stroke-width="1.5" fill="none"/></g>',
+  flower: (x, y, c) => '<g transform="translate(' + x + ' ' + y + ')"><path d="M0 0 V-5" stroke="#3f7a3a" stroke-width="1"/><circle cy="-6" r="1.8" fill="' + c + '"/></g>',
+  tuft: (x, y, c) => '<path d="M' + x + ' ' + y + ' l-2 -5 M' + x + ' ' + y + ' l0 -6 M' + x + ' ' + y + ' l2 -5" stroke="' + c + '" stroke-width="1.3" stroke-linecap="round"/>',
+  castle: (x, y, c) => '<g transform="translate(' + x + ' ' + y + ')" fill="' + c + '"><rect x="-22" y="-18" width="44" height="18"/><rect x="-28" y="-30" width="12" height="30"/><rect x="16" y="-30" width="12" height="30"/><rect x="-6" y="-38" width="12" height="20"/>' +
+    '<path d="M-28 -30 h3 v-3 h3 v3 h3 v-3 h3 v3 M16 -30 h3 v-3 h3 v3 h3 v-3 h3 v3 M-6 -38 h3 v-3 h3 v3 h3 v-3 h3 v3" /><path d="M0 -38 V-48" stroke="' + c + '" stroke-width="1.2"/><path d="M0 -48 l7 2.5 l-7 2.5Z" fill="#FFD700"/></g>',
+  spires: (x, y, c) => '<g transform="translate(' + x + ' ' + y + ')" fill="' + c + '"><path d="M-20 0 V-26 L-16 -40 L-12 -26 V0Z"/><path d="M-8 0 V-36 L-2 -58 L4 -36 V0Z"/><path d="M8 0 V-24 L12 -36 L16 -24 V0Z"/><rect x="-24" y="-12" width="44" height="12"/><circle cx="-2" cy="-62" r="2.5" fill="#f2d6ff" class="twinkle"/></g>',
+  village: (x, y, c) => '<g transform="translate(' + x + ' ' + y + ')" fill="' + c + '"><path d="M-30 0 V-10 L-24 -17 L-18 -10 V0Z M-14 0 V-14 L-6 -22 L2 -14 V0Z M6 0 V-9 L11 -15 L16 -9 V0Z"/><path d="M-6 -22 V-32" stroke="' + c + '" stroke-width="1.5"/><path d="M-6 -32 l6 2 l-6 2Z" fill="#ff6b9a"/></g>',
+  windmill: (x, y, c) => '<g transform="translate(' + x + ' ' + y + ')"><path d="M-6 0 L-3 -26 L3 -26 L6 0Z" fill="' + c + '"/><g class="ws-spin" style="transform-origin:0px -26px"><path d="M0 -26 L0 -44 L4 -42 Z M0 -26 L18 -26 L16 -22Z M0 -26 L0 -8 L-4 -10Z M0 -26 L-18 -26 L-16 -30Z" fill="' + c + '"/></g></g>',
+  temple: (x, y, c) => '<g transform="translate(' + x + ' ' + y + ')" fill="' + c + '"><path d="M-24 -6 H24 V0 H-24Z M-20 -6 V-24 H-16 V-6Z M-8 -6 V-24 H-4 V-6Z M4 -6 V-24 H8 V-6Z M16 -6 V-24 H20 V-6Z M-26 -24 H26 L0 -38Z"/></g>'
+};
+// what grows in each realm: far skyline, mid props, near props
+const REALM_ART = {
+  1: { far: c => SC.castle(250, 112, c), mid: [['pine', 18, .9], ['tree', 70, .8], ['pine', 120, 1.05], ['pine', 136, .8], ['tree', 205, .95], ['pine', 262, .9], ['tree', 318, .75], ['pine', 360, 1]], leaf: '#3f7f4a', alt: '#5a9a52', near: 'flower', bloom: '#ffe36b' },
+  2: { far: c => SC.spires(240, 112, c), mid: [['crystal', 30, .9], ['tree', 85, .85], ['crystal', 150, 1.1], ['crystal', 220, .8], ['tree', 280, .9], ['crystal', 345, 1]], leaf: '#7d6cc8', alt: '#b9a8ff', near: 'flower', bloom: '#d9c8ff' },
+  3: { far: c => SC.village(250, 112, c), mid: [['tree', 22, .9], ['cottage', 90, .9], ['tree', 160, 1], ['tree', 230, .8], ['cottage', 300, .8], ['tree', 360, .95]], leaf: '#ef9fbd', alt: '#c4607f', near: 'flower', bloom: '#ff6b9a', dots: '#fff0f5' },
+  4: { far: c => SC.windmill(255, 112, c), mid: [['tree', 30, .9], ['wheat', 70, 1.1], ['wheat', 82, .9], ['tree', 140, 1], ['wheat', 200, 1], ['tree', 260, .85], ['wheat', 320, 1.1], ['tree', 370, .95]], leaf: '#4f9a45', alt: '#e8b04a', near: 'wheat', bloom: '#ff4d4d', dots: '#ff4d4d' },
+  5: { far: c => SC.temple(245, 112, c), mid: [['hedge', 30, 1], ['tree', 95, .85], ['hedge', 160, 1.1], ['rock', 215, 1], ['hedge', 275, .9], ['tree', 345, .95]], leaf: '#3f8f6a', alt: '#2f7a5a', near: 'rock', bloom: '#9fe3ff' }
+};
+function trailProp(kind, x, y, s, A) {
+  if (kind === 'pine') return SC.pine(x, y, s, A.leaf);
+  if (kind === 'tree') return SC.tree(x, y, s, A.leaf, A.dots);
+  if (kind === 'crystal') return SC.crystal(x, y, s, A.alt);
+  if (kind === 'cottage') return SC.cottage(x, y, s, '#c4607f');
+  if (kind === 'hedge') return SC.hedge(x, y, s, A.alt);
+  if (kind === 'wheat') return SC.wheat(x, y, s);
+  if (kind === 'rock') return SC.rock(x, y, s, '#8a8f9a');
+  return '';
+}
+let SCENE_LAST = null;   // miles at the last draw, so a day of travel slides the land past
+function drawScene(o) {
+  // o: { miles, rig, night, lm (next landmark), slide (miles traveled since last draw), hero }
+  const R = realmAt(o.miles), A = REALM_ART[R.n], night = !!o.night, k = ++RBN, id = 'rbS' + k;
+  const sky = night ? ['#0b1238', '#3a2a6e'] : R.sky;
+  const haze = night ? '#2a2358' : R.sky[1];
+  const base = -(o.miles * 6);
+  const lay = (f, body) => {   // one parallax layer, drawn twice so it tiles
+    const x = ((base * f) % 400 + 400) % 400 - 400;
+    const d = Math.min(300, Math.max(0, (o.slide || 0) * 6 * f));
+    return '<g transform="translate(' + x.toFixed(1) + ' 0)"><g' + (d > 1 ? ' class="ws-slide" style="--d:' + d.toFixed(1) + 'px"' : '') + '>' + body + '<g transform="translate(400 0)">' + body + '</g><g transform="translate(800 0)">' + body + '</g></g></g>';
+  };
+  const onHill = (x, y0, h) => { const t = (x % 200) / 200, k = 4 * h * t * (1 - t); return x % 400 < 200 ? y0 - k : y0 + k; };
+  const hillPath = (y, h) => 'M0 ' + y + ' Q100 ' + (y - h) + ' 200 ' + y + ' T400 ' + y + ' V200 H0Z';
+  const farC = mix(shade(R.color, -.25), haze, night ? .55 : .6), midC = mix(shade(R.color, -.3), haze, night ? .5 : .25), nearC = night ? mix(R.color, '#1a1440', .55) : R.color;
+  const mtn = 'M0 112 L40 82 L70 98 L110 64 L150 96 L185 78 L230 112Z M220 112 L270 88 L300 100 L345 70 L400 112Z';
+  // far: mountains + realm skyline
+  const far = '<path d="' + mtn + '" fill="' + mix(farC, haze, .35) + '"/>' + (night ? '' : '<path d="M110 64 L98 79 L106 76 L112 81 L120 75Z M345 70 L333 84 L341 81 L347 86 L356 80Z" fill="rgba(255,255,255,.55)"/>') + A.far(farC);
+  // mid: hill + realm props standing on it
+  const mid = '<path d="' + hillPath(126, 26) + '" fill="' + midC + '"/>' + A.mid.map(m => trailProp(m[0], m[1], onHill(m[1], 126, 13) + 2, m[2] * .8, night ? Object.assign({}, A, { leaf: mix(A.leaf, '#1a1440', .45), alt: mix(A.alt, '#1a1440', .45) }) : A)).join('');
+  // near: hill, tufts, flowers
+  let tufts = '';
+  for (let i = 0; i < 14; i++) { const x = (i * 29 + 7) % 400, y = onHill(x, 146, 4) + 1; tufts += i % 3 === 0 ? (A.near === 'wheat' ? SC.wheat(x, y + 1, .55) : A.near === 'rock' ? SC.rock(x, y + 1, .5, night ? '#565a74' : '#9aa0ad') : SC.flower(x, y, night ? mix(A.bloom, '#1a1440', .4) : A.bloom)) : SC.tuft(x, y, shade(nearC, -.25)); }
+  const near = '<path d="M0 146 Q100 138 200 146 T400 146 V200 H0Z" fill="' + nearC + '"/>' + tufts;
+  // road with ruts and pebbles
+  let peb = ''; for (let i = 0; i < 12; i++) { const x = (i * 37 + 11) % 400; peb += '<ellipse cx="' + x + '" cy="' + (156 + (i * 7) % 11) + '" rx="' + (1.2 + i % 3 * .6) + '" ry="1" fill="rgba(60,35,15,.35)"/>'; }
+  const road = '<rect y="148" width="400" height="22" fill="url(#wsRoad' + k + ')"/><path d="M0 154 H400 M0 163 H400" stroke="rgba(60,35,15,.28)" stroke-width="1.4" stroke-dasharray="14 6"/>' + peb;
+  // sky extras
+  let skyX = '';
+  if (night) {
+    for (let i = 0; i < 34; i++) { const x = (i * 53 + 17) % 400, y = (i * 29 + 9) % 92 + 4; skyX += '<circle cx="' + x + '" cy="' + y + '" r="' + (i % 4 ? .7 : 1.2) + '" fill="#fff"' + (i % 5 === 0 ? ' class="twinkle" style="animation-delay:-' + (i % 7) * .2 + 's"' : '') + '/>'; }
+    skyX += '<circle cx="330" cy="38" r="16" fill="url(#wsGlow' + k + ')"/><circle cx="330" cy="38" r="11" fill="#fdf6d8"/><circle cx="335" cy="35" r="10" fill="' + sky[0] + '"/>';
+  } else {
+    skyX += '<circle cx="330" cy="40" r="42" fill="url(#wsGlow' + k + ')"/><circle cx="330" cy="40" r="16" fill="#FFF6C2"/>';
+    const cloud = (x, y, s, t, dl) => '<g class="ws-cloud" style="--t:' + t + 's;animation-delay:-' + dl + 's"><g transform="translate(' + x + ' ' + y + ') scale(' + s + ')" fill="#fff" opacity=".9"><ellipse cx="0" cy="0" rx="22" ry="8"/><circle cx="-8" cy="-5" r="8"/><circle cx="5" cy="-8" r="10"/><circle cx="16" cy="-3" r="6"/></g></g>';
+    skyX += cloud(440, 30, 1, 70, 10) + cloud(440, 58, .7, 95, 55) + cloud(440, 20, .55, 120, 90);
+    if (R.n === 2) for (let i = 0; i < 6; i++) skyX += '<circle cx="' + (40 + i * 61) + '" cy="' + (18 + (i * 23) % 50) + '" r="1.6" fill="#fff" class="twinkle" style="animation-delay:-' + i * .3 + 's"/>';
+    skyX += '<g class="ws-birds"><path class="ws-bird" d="M60 50 q4 -4 8 0 q4 -4 8 0" stroke="#3a2a4a" stroke-width="1.4" fill="none"/><path class="ws-bird" style="animation-delay:-.2s" d="M78 42 q3 -3 6 0 q3 -3 6 0" stroke="#3a2a4a" stroke-width="1.2" fill="none"/></g>';
+  }
+  // landmark coming up: a sign and its icon on the hill
+  const lm = o.lm, dist = lm ? lm.mi - o.miles : 99;
+  const sign = lm && dist <= 40 && dist > 0 ? '<g transform="translate(' + (308 + dist * 2.2).toFixed(1) + ' 0)"><text x="0" y="124" font-size="24" text-anchor="middle">' + lm.icon + '</text>' +
+    '<rect x="18" y="128" width="2.5" height="18" fill="#5a3a20"/><rect x="2" y="124" width="36" height="9" rx="2" fill="#e9d3a0" stroke="#5a3a20" stroke-width="1"/><text x="20" y="131" font-size="5.5" font-weight="900" text-anchor="middle" fill="#3a2414" font-family="Nunito,sans-serif">' + dist + ' mi</text></g>' : '';
+  const rig = o.rig, wx = o.hero ? 150 : 140;
+  const fire = night ? '<g transform="translate(' + (wx - 26) + ' 150)"><circle r="26" fill="url(#wsFire' + k + ')"/><path d="M-7 2 L7 -2 M-7 -2 L7 2" stroke="#5a3a20" stroke-width="2.5" stroke-linecap="round"/>' +
+    '<path class="ws-flame" d="M0 0 C-6 -4 -3 -10 0 -16 C3 -10 6 -4 0 0Z" fill="#ff9a2e"/><path class="ws-flame" style="animation-delay:-.15s" d="M0 0 C-3 -3 -2 -6 0 -10 C2 -6 3 -3 0 0Z" fill="#ffe36b"/></g>' : '';
+  const dust = '<g class="ws-dust" fill="rgba(201,166,107,.75)"><circle cx="' + (wx + 4) + '" cy="150" r="4"/><circle cx="' + (wx - 4) + '" cy="147" r="3" style="animation-delay:-.15s"/><circle cx="' + (wx - 10) + '" cy="151" r="2.5" style="animation-delay:-.3s"/></g>';
+    return '<svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice"><defs>' + RB_DEF(id) +
+    '<linearGradient id="wsSky' + k + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + sky[0] + '"/><stop offset="1" stop-color="' + sky[1] + '"/></linearGradient>' +
+    '<radialGradient id="wsGlow' + k + '"><stop offset="0" stop-color="' + (night ? '#fdf6d8' : '#fff7c8') + '" stop-opacity="' + (night ? .35 : .7) + '"/><stop offset="1" stop-color="#fff7c8" stop-opacity="0"/></radialGradient>' +
+    '<radialGradient id="wsFire' + k + '"><stop offset="0" stop-color="#ffb347" stop-opacity=".55"/><stop offset="1" stop-color="#ff8c00" stop-opacity="0"/></radialGradient>' +
+    '<linearGradient id="wsRoad' + k + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + (night ? '#6b5640' : '#d4b27a') + '"/><stop offset="1" stop-color="' + (night ? '#4a3a2c' : '#b38a52') + '"/></linearGradient>' +
+    '<radialGradient id="wsVig' + k + '" cx=".5" cy=".45" r=".75"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="' + (night ? .45 : .22) + '"/></radialGradient></defs>' +
+    '<rect width="400" height="170" fill="url(#wsSky' + k + ')"/>' + skyX +
+    lay(.12, far) + lay(.35, mid) + sign + lay(1, near + road) +
+    '<ellipse cx="' + (wx + 62) + '" cy="160" rx="62" ry="4" fill="rgba(40,20,10,.28)"/>' + dust + fire +
+    '<g class="wagon" transform="translate(' + wx + ' 104)">' + wagonSVG(rig, id) + '<g transform="translate(96 22)">' + animalSVG(rig) + '</g></g>' +
+    '<rect width="400" height="170" fill="url(#wsVig' + k + ')" pointer-events="none"/></svg>';
+}
 function sceneSVG() {
-  const R = realmAt(S.miles), off = -((S.miles * 6) % 400);
-  const hill = (y, h, c, o) => '<g transform="translate(' + (o % 400) + ' 0)"><path d="M0 ' + y + ' Q100 ' + (y - h) + ' 200 ' + y + ' T400 ' + y + ' T600 ' + y + ' T800 ' + y + ' V200 H0Z" fill="' + c + '"/></g>';
-  const lm = nextLm(), dist = lm.mi - S.miles;
-  return '<svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice"><defs>' + RB_DEF('rbScene') + '<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + R.sky[0] + '"/><stop offset="1" stop-color="' + R.sky[1] + '"/></linearGradient></defs>' +
-    '<rect width="400" height="170" fill="url(#sky)"/><circle cx="320" cy="42" r="18" fill="#FFF3B0" opacity=".9"/>' +
-    hill(110, 30, shade(R.color, -.35), off * .3) + hill(128, 22, shade(R.color, -.15), off * .6) +
-    (dist <= 40 && dist > 0 ? '<text x="' + (360 - dist * 4) + '" y="128" font-size="26" text-anchor="middle">' + lm.icon + '</text>' : '') +
-    hill(146, 12, R.color, off) + '<rect y="146" width="400" height="24" fill="' + shade(R.color, -.45) + '"/><rect y="150" width="400" height="6" fill="#c9a66b" opacity=".75"/>' +
-    '<g class="wagon" transform="translate(140 104)">' + wagonSVG(rigOf(myFinishes()).n, 'rbScene') + '<g transform="translate(96 22)">' + animalSVG(rigOf(myFinishes()).n) + '</g></g></svg>';
+  const left = LOCAL ? localLeft() : LEFT;
+  const slide = SCENE_LAST != null && S.miles > SCENE_LAST && S.miles - SCENE_LAST <= 200 ? S.miles - SCENE_LAST : 0;
+  SCENE_LAST = S.miles;
+  return drawScene({ miles: S.miles, rig: rigOf(myFinishes()).n, night: left <= 0 && !S.done, lm: nextLm(), slide });
 }
 function shade(hex, f) { const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255; const t = f < 0 ? 0 : 255, p = Math.abs(f); r = Math.round((t - r) * p + r); g = Math.round((t - g) * p + g); b = Math.round((t - b) * p + b); return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1); }
 function animate() { const s = $('scene'); s.classList.add('rolling'); clearTimeout(animate.t); animate.t = setTimeout(() => s.classList.remove('rolling'), 900); }
@@ -677,16 +832,16 @@ function render() {
   $('realmTag').textContent = 'Realm ' + R.n + ' · ' + R.name;
   $('dayTag').textContent = 'Trail day ' + S.day;
   $('sceneSvg').innerHTML = sceneSVG();
-  $('prog').innerHTML = '<div class="bar"></div><div class="fill" style="width:' + (S.miles / TOTAL * 100) + '%"></div>' +
+  $('prog').innerHTML = '<div class="bar"></div><div class="fill" style="width:calc((100% - 32px) * ' + (S.miles / TOTAL).toFixed(4) + ')"></div><div class="lmwrap">' +
     LMS.map(l => '<div class="lm' + (l.mi <= S.miles ? ' past' : '') + '" style="left:' + (l.mi / TOTAL * 100) + '%" title="' + esc(l.name) + '">' + l.icon + '</div>').join('') +
-    '<div class="me" style="left:' + clamp(S.miles / TOTAL * 100, 3, 97) + '%">' + S.miles + ' mi</div>';
+    '<div class="me" style="left:' + clamp(S.miles / TOTAL * 100, 4, 96) + '%">' + S.miles + ' mi</div></div>';
   $('today').className = 'today' + (left <= 0 ? ' capped' : '');
   $('today').innerHTML = left > 0 ? '🐂 Miles left today: <b>' + left + '</b> of ' + CAP : '⛺ Camp is set for today. You traveled your 200 miles. The trail opens again at midnight.';
   $('sMiles').textContent = S.miles; $('sNext').textContent = Math.max(0, nx.mi - S.miles) + ' mi'; $('sNextName').textContent = 'to ' + nx.name;
   $('sRight').textContent = S.right; $('sScore').textContent = score();
   const bar = (k, c, label) => '<div class="meter"><span style="color:' + c + '">' + label + '</span><div class="m"><i style="width:' + S.tri[k] + '%;background:' + c + '"></i></div><span>' + S.tri[k] + '</span></div>';
   $('tri').innerHTML = bar('body', 'var(--body)', '💪 Body') + bar('mind', 'var(--mind)', '🧠 Mind') + bar('social', 'var(--social)', '🤝 Social');
-  $('party').innerHTML = S.party.map(p => '<div class="trav ' + p.st + '"><div><div class="nm">' + esc(p.n) + '</div><div class="st">' +
+  $('party').innerHTML = S.party.map(p => '<div class="trav ' + p.st + '"><div class="av">' + esc((p.n || '?').charAt(0).toUpperCase()) + '</div><div><div class="nm">' + esc(p.n) + '</div><div class="st">' +
     (p.st === 'out' ? 'Benched' : p.st === 'ok' ? (p.hp > 70 ? 'Healthy' : p.hp > 35 ? 'Tired' : 'Very weak') : 'Has ' + esc(p.cond)) + '</div></div><div class="hp"><i style="width:' + p.hp + '%;background:' + (p.hp > 60 ? 'var(--emerald)' : p.hp > 30 ? 'var(--gold)' : 'var(--crimson)') + '"></i></div></div>').join('');
   const n = alive().length, days = Math.floor(S.res.food / Math.max(1, RAT[S.rations].food * n));
   $('sup').innerHTML = [['🥖', S.res.food, 'lb food'], ['💧', S.res.water, 'days water'], ['💊', S.res.meds, 'medicine'], ['🔧', S.res.parts, 'parts'], ['🪙', S.res.coins, 'coins']]
@@ -820,13 +975,15 @@ function showStart() {
   $('resumeTitle').textContent = INFO.finished ? 'Your journey (finished ' + INFO.finished + '× · best ' + (INFO.best || 0) + ' pts)' : 'Your journey';
   if (!has && INFO.finished) $('setupTitle').textContent = 'Start journey #' + (INFO.finished + 1) + ' (best so far: ' + (INFO.best || 0) + ' pts)';
   renderConvoy($('convoyStart'));
+  { const hm = INFO.run ? INFO.run.state.miles : (LOCAL && store.get('trail_local') ? (JSON.parse(store.get('trail_local')).miles || 0) : 30);
+    const h = $('hero'); h.querySelectorAll('svg').forEach(x => x.remove()); h.insertAdjacentHTML('afterbegin', drawScene({ miles: hm, rig: rigOf(myFinishes()).n, lm: null, hero: true })); }
   const f = myFinishes(), r = rigOf(f), nx = TRAIL_RIGS[r.n + 1];
   $('rigCard').innerHTML = '<div class="rigcard">' + rigSVG(r.n) + '<div><h3 style="margin-bottom:2px">Your rig: ' + r.icon + ' ' + esc(r.title) + (f >= 5 ? ' ×' + f : '') + '</h3><p class="dim small">' + esc(r.wagon) + ' pulled by ' + (r.n ? 'a ' : 'an ') + esc(r.animal.toLowerCase()) + '. ' +
     (f ? 'You\'ve reached Wellness Valley ' + f + ' time' + (f === 1 ? '' : 's') + ' this trimester. Everyone sees your title on the leaderboard and in convoys.' : 'Finish the trail to upgrade your rig. Every finish unlocks a new animal and wagon, and everyone can see it.') +
     (nx ? '</p><p class="dim small" style="margin-top:4px">Next finish unlocks: <b>' + nx.icon + ' ' + esc(nx.animal) + ' · ' + esc(nx.wagon) + '</b> ("' + esc(nx.title) + '")' : '') + '</p></div></div>';
   $('boardGame').innerHTML = ''; loadBoard();
 }
-function enterGame() { $('start').classList.add('hide'); $('game').classList.remove('hide'); window.scrollTo(0, 0); render(); refreshMarkers(); $('boardStart').innerHTML = ''; loadBoard(); }
+function enterGame() { SCENE_LAST = null; $('start').classList.add('hide'); $('game').classList.remove('hide'); window.scrollTo(0, 0); render(); refreshMarkers(); $('boardStart').innerHTML = ''; loadBoard(); }
 $('resumeBtn').onclick = () => {
   if (LOCAL) { S = JSON.parse(store.get('trail_local')); }
   else { S = INFO.run.state; RUN = INFO.run.id; }
