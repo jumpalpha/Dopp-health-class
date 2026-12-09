@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html data-app-name="Puzzles" lang="en">
+<head>
+<script src="local-guard.js"></script>
+<meta charset="UTF-8">
+<script src="dark_mode.js"></script>
+<script src="term.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Puzzle — Dopp's Arcade</title>
+<meta name="description" content="Logic puzzles in Dopp's Arcade. Train your brain with a calm, no-timer-pressure puzzle break.">
+<link rel="canonical" href="https://doppsclass.com/puzzle_play.html">
+<link rel="icon" type="image/png" href="app/site-32.png">
+<meta property="og:image" content="https://doppsclass.com/og-image.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#ffd166;--emerald:#00E5A0;--sky:#38BFFF;--crimson:#FF3B5C;--pink:#FF6BCB;--card:rgba(255,255,255,.045);--border:rgba(255,255,255,.11);--dim:#B9B0D6;--accent:#ffd166}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(60% 50% at 10% 0%,rgba(56,191,255,.18),transparent 70%),radial-gradient(50% 45% at 95% 15%,rgba(168,85,247,.18),transparent 70%),#07071a fixed;color:#eef0ff;font-family:Geist,Nunito,system-ui,sans-serif}
+.top{display:flex;justify-content:space-between;align-items:center;max-width:1200px;margin:0 auto;padding:10px 16px}
+.top a{color:var(--gold);font-weight:800;text-decoration:none}
+.top h1{font:800 20px 'Bricolage Grotesque',sans-serif;color:var(--gold);margin:0}
+.wrap{max-width:1200px;margin:0 auto;padding:6px 14px 48px}
+.crumb{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 14px}
+.crumb a{color:var(--gold);font-weight:700;text-decoration:none;font-size:14px;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,209,102,.35);background:rgba(255,209,102,.08)}
+.crumb a:hover{background:rgba(255,209,102,.16)}
+.head{display:flex;align-items:center;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+.head .ico{display:grid;place-items:center;width:58px;height:58px;border-radius:18px;font-size:30px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 35%,transparent),rgba(255,255,255,.04));border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);box-shadow:0 0 30px -8px var(--accent)}
+.head h2{font:800 clamp(28px,4vw,40px)/1 'Bricolage Grotesque',sans-serif;margin:0;letter-spacing:-.01em}
+.head p{margin:6px 0 0;color:var(--dim);font-size:15px}
+.chip{display:inline-flex;align-items:center;gap:6px;font:700 12px Geist,sans-serif;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--border);color:#dcd6f5}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+@media (max-width:920px){.layout{grid-template-columns:1fr}}
+
+/* ---------- puzzle frame ---------- */
+.frame{position:relative;border-radius:22px;padding:14px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid var(--border);box-shadow:0 30px 80px -30px rgba(0,0,0,.9),0 0 0 1px color-mix(in srgb,var(--accent) 18%,transparent),0 0 60px -30px var(--accent)}
+#gamemenu{margin:0 0 12px}
+#gamemenu > ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tbtn,#gamemenu > ul > li > div{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:12px;border:1px solid var(--border);background:rgba(255,255,255,.07);color:#fff;font:700 14px Geist,sans-serif;cursor:pointer;user-select:none;white-space:nowrap}
+.tbtn:hover,#gamemenu > ul > li > div:hover{background:rgba(255,255,255,.13)}
+.tbtn:active{transform:translateY(1px)}
+.tbtn:disabled{opacity:.35;cursor:default;transform:none}
+.tbtn.gold{background:linear-gradient(90deg,#ffd166,#ff9f1c);color:#1a1205;border-color:transparent;box-shadow:0 6px 22px -10px rgba(255,209,102,.9)}
+.tbtn.gold:hover{filter:brightness(1.06)}
+.sep{flex:1}
+/* Size & difficulty menu (filled in by the puzzle) */
+#gamemenu li{position:relative}
+#gamemenu > ul > li > div:after{content:'▾';opacity:.7;margin-left:2px}
+#gamemenu ul ul{display:none;position:absolute;z-index:50;top:calc(100% + 6px);left:0;min-width:240px;max-height:60vh;overflow:auto;list-style:none;margin:0;padding:6px;border-radius:14px;background:#151033;border:1px solid rgba(255,209,102,.35);box-shadow:0 20px 50px -12px rgba(0,0,0,.95)}
+#gamemenu li:focus-within > div > ul,#gamemenu li.open > div > ul,#gamemenu li li > div:focus-within > ul,#gamemenu li li:hover > div > ul{display:block}
+#gamemenu ul ul ul{position:static;box-shadow:none;border:0;border-left:2px solid rgba(255,209,102,.25);border-radius:0;margin:4px 0 4px 10px;padding:0 0 0 6px;background:transparent;min-width:0;max-height:none}
+#gamemenu ul ul li label,#gamemenu ul ul li > div{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;font:600 14px Geist,sans-serif;color:#eef0ff;cursor:pointer;white-space:nowrap}
+#gamemenu ul ul li > div{color:var(--gold);flex-wrap:wrap}
+#gamemenu ul ul li label:hover{background:rgba(255,209,102,.12)}
+#gamemenu .tick{appearance:none;-webkit-appearance:none;width:16px;height:16px;margin:0;border-radius:50%;border:2px solid rgba(255,255,255,.35);flex:none;display:inline-block}
+#gamemenu .tick:checked{border-color:var(--gold);background:radial-gradient(circle,var(--gold) 45%,transparent 50%)}
+#gamemenu span.tick{border:0;width:0}
+
+/* The canvas. Its background color sets the puzzle's palette, so keep it light and soft. */
+#puzzlecanvascontain{position:relative;width:100%;height:min(68vh,640px);min-height:300px;display:flex;align-items:center;justify-content:center}
+#puzzlecanvas{display:block;max-width:100%;border-radius:12px;background:#ddd6e5;font-family:Geist,system-ui,sans-serif;box-shadow:0 0 0 3px rgba(255,209,102,.25),0 18px 40px -16px rgba(0,0,0,.9);outline:none;touch-action:none}
+#puzzlecanvas:focus-visible{box-shadow:0 0 0 3px var(--gold),0 18px 40px -16px rgba(0,0,0,.9)}
+@media (max-width:600px){#gamemenu ul ul{position:fixed;left:16px;right:16px;top:auto;min-width:0;margin-top:6px}#puzzlecanvascontain{height:auto;aspect-ratio:1/1;min-height:260px;max-height:70vh}.frame{padding:10px}}
+#statusbar{margin:12px auto 0;max-width:640px;min-height:1.4em;text-align:center;font:700 14px Geist,sans-serif;color:#e9e3ff;padding:7px 12px;border-radius:10px;background:rgba(0,0,0,.28);border:1px solid var(--border);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#statusbar:empty{display:none}
+main.booting{visibility:hidden;position:absolute;left:14px;right:14px;top:14px}
+.frame{min-height:420px}
+#apology{padding:60px 20px;text-align:center;color:var(--dim);font-size:16px}
+#apology b{color:#fff}
+.spin{width:38px;height:38px;margin:0 auto 14px;border-radius:50%;border:4px solid rgba(255,209,102,.2);border-top-color:var(--gold);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#apology .fail{display:none}
+#apology.failed .spin,#apology.failed .loading{display:none}
+#apology.failed .fail{display:block}
+
+/* Options pop-up (Custom size) */
+#dlgdimmer{position:fixed;inset:0;background:rgba(5,3,15,.7);backdrop-filter:blur(3px);z-index:10000}
+#dlgform{position:fixed;z-index:10001;top:50%;left:50%;transform:translate(-50%,-50%);width:min(440px,92vw);max-height:86vh;overflow:auto;background:#151033;color:#eef0ff;border:1px solid rgba(255,209,102,.4);border-radius:18px;padding:20px 22px;box-shadow:0 30px 80px -20px rgba(0,0,0,.95);font:600 15px Geist,sans-serif}
+#dlgform h2{margin:0 0 12px;font:800 22px 'Bricolage Grotesque',sans-serif;color:var(--gold)}
+#dlgform label{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0}
+#dlgform input[type=text],#dlgform select{background:#0c0824;color:#fff;border:1px solid var(--border);border-radius:9px;padding:7px 9px;font:700 14px Geist,sans-serif;min-width:110px}
+#dlgform input[type=checkbox]{width:18px;height:18px;accent-color:#ffd166}
+#dlgform input[type=button]{margin:14px 8px 0 0;padding:9px 18px;border-radius:12px;border:1px solid var(--border);background:rgba(255,255,255,.08);color:#fff;font:800 14px Geist,sans-serif;cursor:pointer}
+#dlgform input[type=button]:first-of-type{background:linear-gradient(90deg,#ffd166,#ff9f1c);color:#1a1205;border-color:transparent}
+#dlgform br{display:none}
+
+/* ---------- side panel ---------- */
+.side{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px}
+.card h3{margin:0 0 8px;font:800 17px 'Bricolage Grotesque',sans-serif;display:flex;align-items:center;gap:8px}
+.card p{margin:0;color:#ddd7f3;line-height:1.5;font-size:15px}
+.card ul{margin:0;padding-left:18px;color:#ddd7f3;line-height:1.55;font-size:14.5px}
+.card li{margin:3px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stats div{background:rgba(0,0,0,.25);border:1px solid var(--border);border-radius:12px;padding:10px 4px}
+.stats b{display:block;font:800 22px 'Bricolage Grotesque',sans-serif;color:#fff}
+.stats span{font:700 11px Geist,sans-serif;color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
+.tip{font-size:13px;color:#bfe9ff;background:rgba(56,191,255,.08);border:1px solid rgba(56,191,255,.25);border-radius:12px;padding:10px 12px;line-height:1.45}
+.master{display:flex;align-items:center;gap:10px}
+.bar{height:9px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden;flex:1}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff6bcb,#ffd166,#00e5a0);transition:width .5s}
+.next{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.next a{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--border);color:#fff;text-decoration:none;font:700 13.5px Geist,sans-serif}
+.next a:hover{background:rgba(255,255,255,.1)}
+
+/* ---------- solved celebration ---------- */
+#win{position:fixed;inset:0;z-index:10002;display:none;align-items:center;justify-content:center;background:rgba(5,3,15,.55);backdrop-filter:blur(2px)}
+#win.show{display:flex}
+.winbox{position:relative;width:min(420px,92vw);text-align:center;padding:26px 22px 22px;border-radius:24px;background:linear-gradient(160deg,#211650,#120c2c);border:1px solid rgba(255,209,102,.5);box-shadow:0 0 80px -20px rgba(255,209,102,.7);animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.winbox .big{font-size:56px;line-height:1}
+.winbox h3{margin:8px 0 6px;font:800 30px 'Bricolage Grotesque',sans-serif;background:linear-gradient(90deg,#ff6bcb,#ffd166,#00e5a0,#38bfff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.winbox p{margin:6px 0;color:#e6e0fb}
+.winbox .row{display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.winbox .note{font-size:13px;color:var(--dim)}
+.winbox a{color:var(--gold)}
+.conf{position:fixed;top:-12px;width:9px;height:14px;border-radius:2px;z-index:10003;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){.conf{display:none}.winbox{animation:none}}
+</style>
+<!-- PWA --><script src="pwa.js" defer></script><!-- /PWA -->
+</head>
+<body>
+<div class="top"><a href="puzzles.html">← Puzzles</a><h1 id="ttl">Puzzle</h1><span></span></div>
+<div class="wrap">
+  <div class="crumb"><a href="puzzles.html">🧩 All Puzzles</a><a href="/arcade#puzzles">🎮 Arcade</a></div>
+  <div class="head">
+    <div class="ico" id="pIco">🧩</div>
+    <div><h2 id="pName">Puzzle</h2><p id="pTag"></p></div>
+    <span class="sep"></span>
+    <span class="chip" id="pGroup"></span><span class="chip" id="pLevel"></span>
+  </div>
+
+  <div class="layout">
+    <div class="frame">
+      <main id="puzzle" class="booting">
+        <form id="gamemenu" onsubmit="return false"><ul>
+          <li><button type="button" class="tbtn gold" id="new">✨ New puzzle</button></li>
+          <li><div tabindex="0" id="typeBtn">📐 Size &amp; difficulty<ul role="menu" id="gametype"></ul></div></li>
+          <li class="sep" role="separator"></li>
+          <li><button type="button" class="tbtn" id="restart" title="Start this same puzzle over">↺ Restart</button></li>
+          <li><button type="button" class="tbtn" id="undo" title="Undo (U or Ctrl+Z)">↶ Undo</button></li>
+          <li><button type="button" class="tbtn" id="redo" title="Redo (R or Ctrl+Y)">↷ Redo</button></li>
+        </ul></form>
+        <div id="puzzlecanvascontain"><canvas id="puzzlecanvas" tabindex="0" aria-label="Puzzle board"></canvas></div>
+        <div id="statusbar"></div>
+      </main>
+      <div id="apology">
+        <div class="spin"></div>
+        <div class="loading">Loading puzzle…</div>
+        <div class="fail"><b>This puzzle didn't load.</b><br>Try refreshing the page. If it still won't start, try a different browser or ask Mr. Dopp.</div>
+      </div>
+    </div>
+
+    <aside class="side">
+      <div class="card"><h3>🎯 Goal</h3><p id="pGoal"></p></div>
+      <div class="card"><h3>🖱️ How to play</h3><ul id="pHow"></ul></div>
+      <div class="card">
+        <h3>⏱️ This puzzle</h3>
+        <div class="stats">
+          <div><b id="sTime">0:00</b><span>Time</span></div>
+          <div><b id="sSolves">0</b><span>Solved</span></div>
+          <div><b id="sBest">—</b><span>Best</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>🧠 Puzzle Master</h3>
+        <div class="master"><div class="bar"><i id="mBar"></i></div><b id="mTxt">0/10</b></div>
+        <p class="note" style="margin-top:8px;font-size:13px;color:var(--dim)" id="mNote">Solve 10 different puzzles to earn the Puzzle Master achievement.</p>
+      </div>
+      <div class="tip">💡 No guessing needed. Every puzzle has one answer you can reach with logic. Stuck? Take a breath, look for the one square you can be sure about, and build from there.</div>
+      <div class="card"><h3>➡️ Try another</h3><div class="next" id="pNext"></div></div>
+    </aside>
+  </div>
+</div>
+
+<div id="win" role="dialog" aria-modal="true" aria-labelledby="winH">
+  <div class="winbox">
+    <div class="big">🏆</div>
+    <h3 id="winH">Solved!</h3>
+    <p id="winTime"></p>
+    <p class="note" id="winNote"></p>
+    <div class="row">
+      <button type="button" class="tbtn gold" id="winNew">✨ Next puzzle</button>
+      <button type="button" class="tbtn" id="winStay">Admire it</button>
+      <a class="tbtn" href="puzzles.html" style="text-decoration:none">🧩 All puzzles</a>
+    </div>
+  </div>
+</div>
+
+<script src="puzzles/puzzle_data.js"></script>
+<script src="puzzles/puzzle_core.js"></script>
+<script>
+(function () {
+  var key = (new URLSearchParams(location.search).get('p') || '').toLowerCase();
+  var P = (window.PUZZLES || []).filter(function (x) { return x.key === key; })[0];
+  if (!P) { location.replace('puzzles.html'); return; }
+  var G = PUZZLE_GROUPS.filter(function (g) { return g.id === P.group; })[0] || {};
+  var $ = function (id) { return document.getElementById(id); };
+
+  document.title = P.name + ' — Puzzles — Dopp\'s Arcade';
+  document.documentElement.style.setProperty('--accent', G.color || '#ffd166');
+  $('ttl').textContent = P.name + ' · Puzzles';
+  $('pIco').textContent = P.icon; $('pName').textContent = P.name; $('pTag').textContent = P.tag;
+  $('pGroup').textContent = G.icon + ' ' + G.name;
+  $('pLevel').textContent = ['', '🟢 Easy to learn', '🟡 Medium to learn', '🔴 Tricky to learn'][P.level] || '';
+  $('pGoal').textContent = P.goal;
+  P.how.concat(['Undo as much as you like, and Restart starts this same puzzle over.']).forEach(function (h) {
+    var li = document.createElement('li'); li.textContent = h; $('pHow').appendChild(li);
+  });
+  // "Try another": two more from the same group, then two from others
+  var same = PUZZLES.filter(function (x) { return x.group === P.group && x.key !== P.key; });
+  var other = PUZZLES.filter(function (x) { return x.group !== P.group; });
+  function pick(a, n) { a = a.slice(); var out = []; while (a.length && out.length < n) out.push(a.splice(Math.floor(Math.random() * a.length), 1)[0]); return out; }
+  pick(same, 2).concat(pick(other, 2)).forEach(function (x) {
+    var a = document.createElement('a'); a.href = 'puzzle_play.html?p=' + x.key; a.textContent = x.icon + ' ' + x.name; $('pNext').appendChild(a);
+  });
+
+  // ---------- stats ----------
+  var solvedSet = {};
+  function showStats(rec) {
+    $('sSolves').textContent = (rec && rec.solves) || 0;
+    $('sBest').textContent = (rec && rec.best_secs) ? DoppPuzzles.fmt(rec.best_secs) : '—';
+  }
+  function showMaster() {
+    var n = Object.keys(solvedSet).length, M = DoppPuzzles.MASTER;
+    $('mBar').style.width = Math.min(100, n / M * 100) + '%';
+    $('mTxt').textContent = Math.min(n, M) + '/' + M;
+    if (n >= M) $('mNote').textContent = '🎉 You\'re a Puzzle Master! ' + n + ' different puzzles solved.';
+  }
+  DoppPuzzles.mine().then(function (r) {
+    solvedSet = r.solves || {}; showStats(solvedSet[P.key]); showMaster();
+    if (!r.signedIn) $('mNote').innerHTML = 'Solve 10 different puzzles to earn Puzzle Master. <a href="/quest.html" style="color:#ffd166">Log in</a> so your solves count.';
+  });
+
+  // ---------- the puzzle engine ----------
+  var status = null, counted = false, startAt = Date.now(), moved = false;
+  function newGame() { counted = false; startAt = Date.now(); moved = false; }
+  // New game, a different size, or the N key starts a fresh puzzle (Restart and Undo don't).
+  $('new').addEventListener('click', newGame);
+  $('gametype').addEventListener('click', function (e) { if (e.target && e.target.type === 'radio') newGame(); });
+  document.addEventListener('keydown', function (e) { if (!e.ctrlKey && !e.metaKey && (e.key === 'n' || e.key === 'N')) newGame(); }, true);
+  // Keep the size menu open on touch screens (tap to toggle).
+  $('typeBtn').parentNode.addEventListener('click', function (e) {
+    if (e.target === $('typeBtn')) this.classList.toggle('open');
+    else if (e.target && e.target.type === 'radio') this.classList.remove('open');
+  });
+  document.addEventListener('click', function (e) { if (!e.target.closest || !e.target.closest('#gamemenu li')) { var li = $('typeBtn').parentNode; li.classList.remove('open'); } });
+  $('puzzlecanvas').addEventListener('pointerdown', function () { moved = true; });
+
+  setInterval(function () {
+    if (!counted) $('sTime').textContent = DoppPuzzles.fmt(Math.floor((Date.now() - startAt) / 1000)) || '0:00';
+    if (!status) {
+      if (window.Module && Module.calledRun && Module.cwrap && window.onscreen_canvas && onscreen_canvas.width > 20) {
+        try { status = Module.cwrap('puzzle_status', 'number', []); } catch (e) { return; }
+        $('puzzle').classList.remove('booting'); $('apology').style.display = 'none';
+        try { Module.cwrap('rescale_puzzle', 'void', [])(); } catch (e) {}
+        newGame();
+      }
+      return;
+    }
+    var s = 0; try { s = status(); } catch (e) {}
+    if (s > 0 && !counted) { counted = true; win(); }
+  }, 400);
+
+  function win() {
+    var secs = Math.max(1, Math.round((Date.now() - startAt) / 1000));
+    var first = !solvedSet[P.key];
+    $('winTime').textContent = 'Solved in ' + DoppPuzzles.fmt(secs) + '. Your brain just got a workout.';
+    $('winNote').textContent = 'Saving…';
+    $('win').classList.add('show'); confetti();
+    DoppPuzzles.solved(P.key, secs).then(function (r) {
+      var rec = r.server || r.local;
+      solvedSet[P.key] = { solves: rec.solves, best_secs: rec.best_secs };
+      showStats(solvedSet[P.key]); showMaster();
+      var n = Object.keys(solvedSet).length, M = DoppPuzzles.MASTER;
+      var msg = first ? '🆕 First time solving ' + P.name + '! ' : '';
+      msg += n >= M ? (n === M && first ? '🧠 You just became a Puzzle Master!' : 'Puzzle Master: ' + n + ' different puzzles solved.') : n + '/' + M + ' toward Puzzle Master.';
+      if (!r.signedIn) msg += ' Log in so your solves count for your achievements.';
+      $('winNote').innerHTML = '';
+      $('winNote').appendChild(document.createTextNode(msg));
+      if (!r.signedIn) { var a = document.createElement('a'); a.href = '/quest.html'; a.textContent = ' Log in →'; $('winNote').appendChild(a); }
+    });
+  }
+  $('winStay').onclick = function () { $('win').classList.remove('show'); $('puzzlecanvas').focus(); };
+  $('winNew').onclick = function () { $('win').classList.remove('show'); $('new').click(); $('puzzlecanvas').focus(); };
+  $('win').addEventListener('click', function (e) { if (e.target === this) $('winStay').click(); });
+  function confetti() {
+    var cols = ['#ffd166', '#00e5a0', '#38bfff', '#ff6bcb', '#ff3b5c', '#a855f7'];
+    for (var i = 0; i < 70; i++) {
+      var c = document.createElement('i'); c.className = 'conf';
+      c.style.left = Math.random() * 100 + 'vw'; c.style.background = cols[i % cols.length];
+      c.style.animationDuration = (1.6 + Math.random() * 1.8) + 's'; c.style.animationDelay = (Math.random() * .4) + 's';
+      document.body.appendChild(c); setTimeout(function (x) { return function () { x.remove(); }; }(c), 4200);
+    }
+  }
+
+  // Site gem colors for the puzzles that are all about color: [engine name, first color slot, how many].
+  var GEMS = ['f5b82e', '19c48a', '2fa8f0', 'f0569e', '8b5cf6', 'f0445e', 'ff8a3d', '14b8a6', '84cc16', '6366f1'];
+  var PAL = { map: ['MAP', 2, 4], flood: ['FLOOD', 2, 10], samegame: ['SAMEGAME', 1, 9], guess: ['GUESS', 6, 10] }[P.key];
+  if (PAL) {
+    var env = {};
+    for (var i = 0; i < PAL[2]; i++) env[PAL[0] + '_COLOUR_' + (PAL[1] + i)] = GEMS[i];
+    var es = document.createElement('script'); es.type = 'application/json'; es.id = 'environment';
+    es.textContent = JSON.stringify(env); document.body.appendChild(es);
+  }
+
+  // Load this puzzle's engine (it finds the page parts above by their ids).
+  var s = document.createElement('script');
+  s.src = 'puzzles/engine/' + P.key + '.js';
+  s.onerror = function () { $('apology').classList.add('failed'); };
+  document.body.appendChild(s);
+  setTimeout(function () { if (!status) $('apology').classList.add('failed'); }, 20000);
+})();
+</script>
+</body>
+</html>

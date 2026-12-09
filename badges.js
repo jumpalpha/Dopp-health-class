@@ -53,6 +53,7 @@ var ACHIEVEMENTS = [
   { id:'mastery16', icon:'📜', name:'Mastery Legend', desc:'Pass Mastery Checks for all of chapters 1–16', req: s => (s.masteredCore || 0) >= 16 },
   { id:'voice', icon:'🗳️', name:'Class Voice', desc:'Vote in 20 Surveys of the Day', req: s => (s.surveyVotes || 0) >= 20 },
   { id:'money', icon:'💰', name:'Money Smart', desc:'Submit The Cost of Your Future', req: s => !!s.financeDone },
+  { id:'puzzles10', icon:'🧩', name:'Puzzle Master', desc:'Solve 10 different arcade puzzles', req: s => (s.puzzlesSolved || 0) >= 10 },
 ];
 
 var idahoDate = function (d) { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Denver' }).format(d); };
@@ -65,7 +66,7 @@ function streakFrom(daySet) {
 }
 
 // Extra counts from get_badge_data (arcade, trail, shop, mastery, surveys, finance)
-var EXTRA_KEYS = ['arcadeGames','arcadeTops','trailFinishes','upgrades','mastered','masteredCore','surveyVotes','financeDone','petFades'];
+var EXTRA_KEYS = ['arcadeGames','arcadeTops','trailFinishes','upgrades','mastered','masteredCore','surveyVotes','financeDone','petFades','puzzlesSolved'];
 var XP_PER_FADE = 25;   // 2026-11-18: each time your sprite fades costs 25 XP (fades from 2026-11-19 on)
 function withExtra(s, extra) { EXTRA_KEYS.forEach(function (k) { if (extra && extra[k] != null) s[k] = extra[k]; }); return s; }
 

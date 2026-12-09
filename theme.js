@@ -445,6 +445,68 @@
   }
 })();
 
+/* Arcade "Puzzles" section on the Next.js /arcade/ page (added 2026-12-09).
+   40 logic puzzles live on puzzles.html (play page: puzzle_play.html?p=<key>). This adds a "🧩 Puzzles" tab
+   in the sticky game bar and a section after Activities (copied from Partner Games so it matches the page),
+   showing the featured puzzles plus a "See all 40" card. Featured list = PUZZ below. */
+(function () {
+  if (window.DoppArcadePuzzles) return; window.DoppArcadePuzzles = true;
+  var PUZZ = [
+    { key: 'lightup', title: 'Light Up', text: 'Place light bulbs so every square is lit, without two bulbs shining on each other.' },
+    { key: 'tents', title: 'Tents', text: 'Camp next to every tree. Edge numbers say how many tents go in each row.' },
+    { key: 'bridges', title: 'Bridges', text: 'Connect the islands with the right number of bridges. No crossing!' },
+    { key: 'mines', title: 'Mines', text: 'Minesweeper where you never have to guess. Pure logic.' }
+  ];
+  function build() {
+    if (!/^\/arcade\/?$/.test(location.pathname)) return;
+    var partner = document.getElementById('partner');
+    if (!partner || document.getElementById('puzzles')) return;
+    var after = document.getElementById('activities') || partner;
+    var sec = partner.cloneNode(true);
+    sec.id = 'puzzles';
+    var eyebrow = sec.querySelector('.font-mono');
+    if (eyebrow && eyebrow.lastChild) eyebrow.lastChild.textContent = 'Brain training · 40 puzzles';
+    var h2 = sec.querySelector('h2'); if (h2) h2.textContent = 'Puzzles';
+    var p = sec.querySelector('h2 + p'); if (p) p.textContent = 'Logic puzzles with one true answer and no guessing. Solve 10 different ones to become a Puzzle Master.';
+    var grid = sec.querySelector('.grid'), tpl = grid && grid.querySelector('a');
+    if (!grid || !tpl) return;
+    grid.innerHTML = '';
+    function card(href, img, title, badge, text, cta, accent) {
+      var c = tpl.cloneNode(true);
+      c.setAttribute('href', href); c.style.setProperty('--accent', accent);
+      var im = c.querySelector('img'); if (im) { im.setAttribute('src', img); im.removeAttribute('srcset'); im.style.objectFit = 'cover'; im.style.background = '#ddd6e5'; }
+      var b = c.querySelector('.rounded-full'); if (b) b.textContent = badge;
+      var h3 = c.querySelector('h3'); if (h3) h3.textContent = title;
+      var d = c.querySelector('h3 + p'); if (d) d.textContent = text;
+      var play = c.querySelector('.mt-auto .inline-flex'); if (play && play.lastChild) play.lastChild.textContent = ' ' + cta;
+      grid.appendChild(c);
+    }
+    PUZZ.forEach(function (z) { card('/puzzle_play.html?p=' + z.key, '/puzzles/thumbs/' + z.key + '.png', z.title, '🧩 Puzzle', z.text, 'Solve', '#38BFFF'); });
+    card('/puzzles.html', '/puzzles/thumbs/all.png', 'See all 40 puzzles', '✨ New', 'Numbers, grids, loops, sliders and detective puzzles. Track which ones you have solved.', 'Browse', '#FFD700');
+    after.parentNode.insertBefore(sec, after.nextSibling);
+  }
+  function tab() {
+    if (!/^\/arcade\/?$/.test(location.pathname)) return;
+    var t = document.querySelector('main a[href="#activities"]') || document.querySelector('main a[href="#partner"]');
+    if (!t || t.parentNode.querySelector('a[href="#puzzles"]')) return;
+    var n = t.cloneNode(false); n.setAttribute('href', '#puzzles'); n.textContent = '🧩 Puzzles';
+    t.parentNode.insertBefore(n, t.nextSibling);
+  }
+  var queued = false;
+  function run() { queued = false; build(); tab(); }
+  function schedule() { if (!queued) { queued = true; setTimeout(run, 80); } }
+  function start() {
+    if (!document.querySelector('link[href*="/_next/static/"], script[src*="/_next/static/"]')) return;
+    run();
+    new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'complete') setTimeout(start, 350);
+  else window.addEventListener('load', function () { setTimeout(start, 350); });
+  if (location.hash === '#puzzles') {
+    var tries = 0, iv = setInterval(function () { var s = document.getElementById('puzzles'); if (s || ++tries > 40) { clearInterval(iv); if (s) s.scrollIntoView(); } }, 150);
+  }
+})();
+
 /* Coin Quest card on the Next.js /arcade/ page (added 2026-11-13).
    Copies the "How Smart Am I?" card so it matches, and puts Coin Quest right after it. */
 (function () {

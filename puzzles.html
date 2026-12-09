@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html data-app-name="Puzzles" lang="en">
+<head>
+<script src="local-guard.js"></script>
+<meta charset="UTF-8">
+<script src="dark_mode.js"></script>
+<script src="term.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Puzzles — Dopp's Arcade</title>
+<meta name="description" content="40 logic puzzles in Dopp's Arcade: number logic, grid logic, loops, sliding puzzles and detective puzzles. A calm brain break with no guessing needed.">
+<link rel="canonical" href="https://doppsclass.com/puzzles.html">
+<link rel="icon" type="image/png" href="app/site-32.png">
+<meta property="og:image" content="https://doppsclass.com/og-image.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#ffd166;--card:rgba(255,255,255,.045);--border:rgba(255,255,255,.1);--dim:#B9B0D6}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(60% 50% at 10% 0%,rgba(56,191,255,.18),transparent 70%),radial-gradient(50% 45% at 95% 15%,rgba(168,85,247,.18),transparent 70%),#07071a fixed;color:#eef0ff;font-family:Geist,Nunito,system-ui,sans-serif}
+.top{display:flex;justify-content:space-between;align-items:center;max-width:1200px;margin:0 auto;padding:10px 16px}
+.top a{color:var(--gold);font-weight:800;text-decoration:none}
+.top h1{font:800 20px 'Bricolage Grotesque',sans-serif;color:var(--gold);margin:0}
+.wrap{max-width:1200px;margin:0 auto;padding:6px 16px 60px}
+.hero{position:relative;overflow:hidden;border-radius:28px;padding:34px 28px 28px;margin:6px 0 22px;background:linear-gradient(135deg,rgba(255,107,203,.14),rgba(56,191,255,.1) 50%,rgba(0,229,160,.1));border:1px solid var(--border)}
+.hero:before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:34px 34px;mask-image:radial-gradient(ellipse at 80% 20%,#000 0%,transparent 65%);-webkit-mask-image:radial-gradient(ellipse at 80% 20%,#000 0%,transparent 65%)}
+.hero > *{position:relative}
+.eyebrow{font:700 12px Geist,monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.hero h2{margin:8px 0 8px;font:800 clamp(34px,5.4vw,58px)/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.02em}
+.hero h2 span{background:linear-gradient(90deg,#ff6bcb,#ffd166,#00e5a0,#38bfff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:0;max-width:620px;color:#ddd7f3;font-size:16px;line-height:1.5}
+.heroRow{display:flex;gap:14px;align-items:stretch;flex-wrap:wrap;margin-top:20px}
+.pm{flex:1 1 300px;max-width:440px;padding:14px 16px;border-radius:18px;background:rgba(7,7,26,.55);border:1px solid rgba(255,209,102,.35)}
+.pm b{font:800 16px 'Bricolage Grotesque',sans-serif}
+.pm .bar{height:10px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden;margin:9px 0 6px}
+.pm .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff6bcb,#ffd166,#00e5a0);transition:width .6s}
+.pm small{color:var(--dim);font-size:13px}
+.pm a{color:var(--gold)}
+.rand{display:inline-flex;align-items:center;gap:8px;align-self:center;padding:13px 20px;border-radius:14px;border:0;background:linear-gradient(90deg,#ffd166,#ff9f1c);color:#1a1205;font:800 15px Geist,sans-serif;cursor:pointer;text-decoration:none;box-shadow:0 10px 30px -10px rgba(255,209,102,.9)}
+.rand:hover{filter:brightness(1.06)}
+.tools{position:sticky;top:76px;z-index:20;display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px;margin:0 0 18px;border-radius:16px;background:rgba(7,7,26,.82);border:1px solid var(--border);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.tools a{padding:8px 13px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,.05);color:#eef0ff;text-decoration:none;font:700 13.5px Geist,sans-serif;white-space:nowrap}
+.tools a:hover{background:rgba(255,255,255,.11)}
+.tools input{flex:1 1 170px;min-width:150px;padding:9px 12px;border-radius:12px;border:1px solid var(--border);background:rgba(0,0,0,.35);color:#fff;font:600 14px Geist,sans-serif}
+.tools input::placeholder{color:#8e86ad}
+section{margin:0 0 34px;scroll-margin-top:150px}
+.sh{display:flex;align-items:flex-end;gap:12px;margin:0 0 14px;flex-wrap:wrap}
+.sh h3{margin:0;font:800 clamp(24px,3vw,30px) 'Bricolage Grotesque',sans-serif;letter-spacing:-.01em}
+.sh p{margin:0 0 3px;color:var(--dim);font-size:14.5px}
+.sh .cnt{margin-left:auto;font:700 13px Geist,sans-serif;color:var(--dim)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.pc{--accent:#ffd166;position:relative;display:flex;flex-direction:column;border-radius:20px;overflow:hidden;text-decoration:none;color:#eef0ff;background:var(--card);border:1px solid var(--border);transition:transform .18s,border-color .18s,box-shadow .18s}
+.pc:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--accent) 65%,transparent);box-shadow:0 18px 40px -18px color-mix(in srgb,var(--accent) 70%,transparent)}
+.thumb{position:relative;aspect-ratio:4/3;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 70%),#0d0a24;overflow:hidden}
+.thumb img{width:84%;height:84%;object-fit:contain;border-radius:10px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.6));transition:transform .3s}
+.pc:hover .thumb img{transform:scale(1.05) rotate(-1deg)}
+.thumb .emo{position:absolute;left:10px;top:10px;display:grid;place-items:center;width:36px;height:36px;border-radius:11px;font-size:19px;background:rgba(7,7,26,.75);border:1px solid color-mix(in srgb,var(--accent) 50%,transparent)}
+.thumb .done{position:absolute;right:10px;top:10px;padding:4px 9px;border-radius:999px;font:800 12px Geist,sans-serif;background:#00e5a0;color:#05261c;box-shadow:0 4px 14px -4px rgba(0,229,160,.8)}
+.body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.body h4{margin:0;font:800 19px 'Bricolage Grotesque',sans-serif}
+.body p{margin:0;color:#cfc8ea;font-size:13.5px;line-height:1.4;flex:1}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;font:700 12px Geist,sans-serif;color:var(--dim)}
+.play{color:var(--accent)}
+.lv i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:3px;background:rgba(255,255,255,.18)}
+.lv i.on{background:var(--accent)}
+.empty{display:none;text-align:center;color:var(--dim);padding:40px}
+.calm{margin-top:10px;font-size:13px;color:#bfe9ff;background:rgba(56,191,255,.08);border:1px solid rgba(56,191,255,.25);border-radius:12px;padding:10px 14px;line-height:1.45}
+</style>
+<!-- PWA --><script src="pwa.js" defer></script><!-- /PWA -->
+</head>
+<body>
+<div class="top"><a href="arcade.html">← Arcade</a><h1>Puzzles</h1><span></span></div>
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">🧩 Arcade · Brain training</div>
+    <h2>The <span>Puzzle Vault</span></h2>
+    <p>40 logic puzzles, endless new boards. Every puzzle has exactly one answer you can reach with careful thinking: no luck, no guessing, no timer pressure. A great brain break between chapters.</p>
+    <div class="heroRow">
+      <div class="pm">
+        <b>🧠 Puzzle Master</b> <span id="pmTxt" style="float:right;font-weight:800">0/10</span>
+        <div class="bar"><i id="pmBar"></i></div>
+        <small id="pmNote">Solve 10 different puzzles to earn the Puzzle Master achievement.</small>
+      </div>
+      <a class="rand" id="rand" href="#">🎲 Surprise me</a>
+    </div>
+    <div class="calm">💡 New to logic puzzles? Start with anything marked <b>●○○</b>. Each puzzle page explains the goal and the controls, and you can make the board smaller from <b>Size &amp; difficulty</b>.</div>
+  </div>
+
+  <div class="tools" id="tools"><input id="q" type="search" placeholder="Find a puzzle…" aria-label="Find a puzzle"></div>
+  <div id="groups"></div>
+  <div class="empty" id="empty">No puzzle matches that. Try another word.</div>
+</div>
+
+<script src="puzzles/puzzle_data.js"></script>
+<script src="puzzles/puzzle_core.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var host = $('groups'), tools = $('tools'), cards = [];
+  PUZZLE_GROUPS.forEach(function (g) {
+    var list = PUZZLES.filter(function (p) { return p.group === g.id; });
+    var a = document.createElement('a'); a.href = '#' + g.id; a.textContent = g.icon + ' ' + g.name; tools.insertBefore(a, $('q'));
+    var sec = document.createElement('section'); sec.id = g.id;
+    sec.innerHTML = '<div class="sh"><h3></h3><p></p><span class="cnt"></span></div><div class="grid"></div>';
+    sec.querySelector('h3').textContent = g.icon + ' ' + g.name;
+    sec.querySelector('p').textContent = g.blurb;
+    sec.querySelector('.cnt').textContent = list.length + ' puzzles';
+    var grid = sec.querySelector('.grid');
+    list.forEach(function (p) {
+      var c = document.createElement('a'); c.className = 'pc'; c.href = 'puzzle_play.html?p=' + p.key;
+      c.style.setProperty('--accent', g.color);
+      c.innerHTML = '<div class="thumb"><img loading="lazy" alt=""><span class="emo"></span></div>' +
+        '<div class="body"><h4></h4><p></p><div class="meta"><span class="lv"></span><span class="play">Play →</span></div></div>';
+      c.querySelector('img').src = 'puzzles/thumbs/' + p.key + '.png';
+      c.querySelector('img').onerror = function () { this.remove(); };
+      c.querySelector('.emo').textContent = p.icon;
+      c.querySelector('h4').textContent = p.name;
+      c.querySelector('p').textContent = p.tag;
+      var lv = c.querySelector('.lv'); lv.title = ['', 'Easy to learn', 'Medium to learn', 'Tricky to learn'][p.level];
+      for (var i = 1; i <= 3; i++) { var d = document.createElement('i'); if (i <= p.level) d.className = 'on'; lv.appendChild(d); }
+      lv.appendChild(document.createTextNode(' ' + lv.title));
+      c.dataset.find = (p.name + ' ' + p.tag + ' ' + p.goal + ' ' + g.name).toLowerCase();
+      c.dataset.key = p.key;
+      grid.appendChild(c); cards.push(c);
+    });
+    host.appendChild(sec);
+  });
+
+  $('q').addEventListener('input', function () {
+    var q = this.value.trim().toLowerCase(), any = false;
+    cards.forEach(function (c) { var hit = !q || c.dataset.find.indexOf(q) > -1; c.style.display = hit ? '' : 'none'; any = any || hit; });
+    Array.prototype.forEach.call(host.children, function (s) { s.style.display = Array.prototype.some.call(s.querySelectorAll('.pc'), function (c) { return c.style.display !== 'none'; }) ? '' : 'none'; });
+    $('empty').style.display = any ? 'none' : 'block';
+  });
+  $('rand').addEventListener('click', function (e) {
+    e.preventDefault();
+    var p = PUZZLES[Math.floor(Math.random() * PUZZLES.length)];
+    location.href = 'puzzle_play.html?p=' + p.key;
+  });
+
+  DoppPuzzles.mine().then(function (r) {
+    var s = r.solves || {}, n = 0, M = DoppPuzzles.MASTER;
+    cards.forEach(function (c) {
+      var rec = s[c.dataset.key];
+      if (rec && rec.solves) {
+        n++;
+        var b = document.createElement('span'); b.className = 'done';
+        b.textContent = '✓ ' + (rec.best_secs ? DoppPuzzles.fmt(rec.best_secs) : rec.solves + '×');
+        b.title = 'Solved ' + rec.solves + ' time' + (rec.solves === 1 ? '' : 's') + (rec.best_secs ? ', best ' + DoppPuzzles.fmt(rec.best_secs) : '');
+        c.querySelector('.thumb').appendChild(b);
+      }
+    });
+    $('pmBar').style.width = Math.min(100, n / M * 100) + '%';
+    $('pmTxt').textContent = Math.min(n, M) + '/' + M;
+    if (n >= M) $('pmNote').textContent = '🎉 Puzzle Master earned! ' + n + ' of 40 puzzles solved.';
+    else if (!r.signedIn) $('pmNote').innerHTML = 'Solve 10 different puzzles to earn Puzzle Master. <a href="/quest.html">Log in</a> so your solves count.';
+  });
+})();
+</script>
+</body>
+</html>
