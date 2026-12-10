@@ -22,7 +22,7 @@
     const avg = list.length ? Math.round(list.reduce((a, r) => a + r.used, 0) / list.length * 10) / 10 : 0;
     $('hq-root').innerHTML = `
       <div class="card"><p class="bt-note" style="margin:0">🧭 Students open <b>Hallway Quest</b> from the Quest page on their own signed-in Chromebook, start a quest (jungle show on their screen), leave the Chromebook on your desk, and tap <b>I’m back</b>.
-        60-minute bank per trimester · 1.5 bonus points per minute out (rounded up per trip) · max 2 out per class · bank empty = still allowed. Trips left open 2 hours close themselves at 20 min.</p></div>
+        60-minute bank per trimester · 1.5 bonus points per minute out (rounded up per trip) · max 2 out per class · bank empty = still allowed. Trips left open 2 hours close themselves at 20 min. Quests you start with 🧭 Start close themselves at 15 min.</p></div>
       <div class="card"><div class="page-title" style="font-size:18px">Out right now (${outNow.length})</div>
         ${outNow.length ? `<table class="hq-t"><tr><th>Student</th><th>Class</th><th>Out for</th><th></th></tr>${outNow.map(r => `<tr><td><b>${esc(r.first)} ${esc(r.last)}</b></td><td>${esc(per(r.class_code))}</td>
           <td class="hq-clock" data-out="${esc(r.open.out_at)}"></td><td><button class="btn btn-sm" data-hq="back" data-id="${esc(r.open.id)}">Mark back</button></td></tr>`).join('')}</table>`

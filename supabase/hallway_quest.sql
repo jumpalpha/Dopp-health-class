@@ -44,8 +44,11 @@ returns boolean language sql stable security definer set search_path = public as
                     and (s.trimester = p_trimester or s.permanent or s.is_demo));
 $$;
 
+-- 2026-12-10: teacher-started quests max out at 15 minutes — closed at 15 and charged 15.
 create or replace function public._hq_autoclose(p_trimester text)
 returns void language sql security definer set search_path = public as $$
+  update public.hallway_trips set back_at = out_at + interval '15 minutes', closed_by = 'auto (15-min teacher max)'
+   where trimester = p_trimester and back_at is null and started_by = 'teacher' and out_at < now() - interval '15 minutes';
   update public.hallway_trips set back_at = out_at + interval '20 minutes', closed_by = 'auto'
    where trimester = p_trimester and back_at is null and out_at < now() - interval '2 hours';
 $$;
