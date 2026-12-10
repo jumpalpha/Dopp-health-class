@@ -2,7 +2,7 @@
  * hallway_teacher.js — Teacher Dashboard → "Hallway Quest" (added 2026-11-30).
  * Who is out right now (live), and each student's 60-minute bank: minutes used, minutes left,
  * bonus points (1.5 per unused minute, max 90). Fix buttons: mark a forgotten trip back,
- * refund a trip started by mistake. CSV of bonus points for the Schoology "Hallway Quest Bonus".
+ * refund a trip started by mistake. Start button (2026-12-10) starts a quest for a student from here. CSV of bonus points for the Schoology "Hallway Quest Bonus".
  * Needs (from teacher.html): db, teacherPass(), TRIMESTER. Server: supabase/hallway_quest.sql.
  */
 (function () {
@@ -33,10 +33,10 @@
         <a class="btn btn-sm" href="hallway_quest.html" target="_blank" rel="noopener">👁 Student page</a>
         <span class="bt-note" style="margin:0"><b>${list.length}</b> students · average <b>${avg}</b> min used</span></div>
       <div class="card" style="overflow-x:auto"><table class="hq-t">
-        <tr><th>Student</th><th>Class</th><th class="n">Trips</th><th class="n">Min used</th><th class="n">Min left</th><th class="n">Bonus</th></tr>
+        <tr><th>Student</th><th>Class</th><th class="n">Trips</th><th class="n">Min used</th><th class="n">Min left</th><th class="n">Bonus</th><th></th></tr>
         ${list.map(r => `<tr class="hq-row${r.left === 0 ? ' hq-empty' : ''}" data-id="${esc(r.id)}"><td><b>${esc(r.first)} ${esc(r.last)}</b>${r.open ? ' <span class="hq-pill">out</span>' : ''}</td><td>${esc(per(r.class_code))}</td>
-          <td class="n">${r.trips.length}</td><td class="n">${r.used}</td><td class="n">${r.left}</td><td class="n"><b>${pts(r.bonus)}</b></td></tr>
-          ${open === r.id ? `<tr><td colspan="6"><div class="hq-log">${r.trips.length ? r.trips.map(t => `<div>${esc(when(t.out_at))} · ${t.back_at ? t.mins + ' min' : 'out now'}${t.closed_by ? ' · closed by ' + esc(t.closed_by) : ''}
+          <td class="n">${r.trips.length}</td><td class="n">${r.used}</td><td class="n">${r.left}</td><td class="n"><b>${pts(r.bonus)}</b></td><td class="n">${r.open ? '' : `<button class="btn btn-sm" data-hq="start" data-id="${esc(r.id)}" data-name="${esc(r.first)}">🧭 Start</button>`}</td></tr>
+          ${open === r.id ? `<tr><td colspan="7"><div class="hq-log">${r.trips.length ? r.trips.map(t => `<div>${esc(when(t.out_at))} · ${t.back_at ? t.mins + ' min' : 'out now'}${t.started_by ? ' · started by ' + esc(t.started_by) : ''}${t.closed_by ? ' · closed by ' + esc(t.closed_by) : ''}
             ${t.back_at ? '' : ` <button class="btn btn-sm" data-hq="back" data-id="${esc(t.id)}">Mark back</button>`} <button class="btn btn-sm" data-hq="refund" data-id="${esc(t.id)}">Refund trip</button></div>`).join('') : 'No quests yet.'}</div></td></tr>` : ''}`).join('')}
       </table>${list.length ? '' : '<p class="bt-note">No students signed up for this trimester yet.</p>'}</div>`;
     tickClocks();
@@ -87,6 +87,12 @@
     if (error) return alert('Could not change the trip: ' + error.message);
     load(true);
   }
+  async function start(id, name) {
+    const { data, error } = await db.rpc('hq_teacher_start', { p_teacher_pass: teacherPass(), p_student_id: id, p_trimester: TRIMESTER });
+    if (error) return alert('Could not start the quest: ' + error.message);
+    if (data && data.full) return alert(`Two students from this class are already out (${(data.out || []).join(', ')}). ${name} has to wait.`);
+    load(true);
+  }
   function wire() {
     if (wired) return; wired = true;
     const st = document.createElement('style');
@@ -98,7 +104,7 @@
     $('hq-root').addEventListener('change', e => { if (e.target.id === 'hq-cls') { cls = e.target.value; open = null; draw(); } });
     $('hq-root').addEventListener('click', e => {
       const b = e.target.closest('[data-hq]');
-      if (b) { e.stopPropagation(); const a = b.dataset.hq; if (a === 'refresh') load(); else if (a === 'csv') csv(); else if (a === 'board') board(); else fix(b.dataset.id, a); return; }
+      if (b) { e.stopPropagation(); const a = b.dataset.hq; if (a === 'refresh') load(); else if (a === 'csv') csv(); else if (a === 'board') board(); else if (a === 'start') start(b.dataset.id, b.dataset.name); else fix(b.dataset.id, a); return; }
       const row = e.target.closest('.hq-row'); if (row) { open = open === row.dataset.id ? null : row.dataset.id; draw(); }
     });
   }

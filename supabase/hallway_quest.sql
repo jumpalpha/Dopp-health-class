@@ -25,6 +25,7 @@ create table if not exists public.hallway_trips (
   back_at     timestamptz,
   closed_by   text            -- null = student tapped "I'm back"; 'teacher' or 'auto' otherwise
 );
+alter table public.hallway_trips add column if not exists started_by text;   -- null = student, 'teacher'
 create index if not exists hallway_trips_student on public.hallway_trips (student_id, trimester);
 create index if not exists hallway_trips_class on public.hallway_trips (class_code, trimester) where back_at is null;
 alter table public.hallway_trips enable row level security;   -- no policies on purpose
@@ -127,7 +128,7 @@ begin
       'bonus', greatest(60 - coalesce(sum(public._hq_mins(t.out_at, t.back_at)) filter (where t.back_at is not null), 0), 0) * 1.5,
       'open', (select jsonb_build_object('id', o.id, 'out_at', o.out_at) from public.hallway_trips o
                 where o.student_id = s.id and o.trimester = p_trimester and o.back_at is null order by o.out_at desc limit 1),
-      'trips', coalesce(jsonb_agg(jsonb_build_object('id', t.id, 'out_at', t.out_at, 'back_at', t.back_at, 'closed_by', t.closed_by,
+      'trips', coalesce(jsonb_agg(jsonb_build_object('id', t.id, 'out_at', t.out_at, 'back_at', t.back_at, 'closed_by', t.closed_by, 'started_by', t.started_by,
                                                      'mins', public._hq_mins(t.out_at, t.back_at)) order by t.out_at desc)
                         filter (where t.id is not null), '[]'::jsonb)) as r
       from public.students s
@@ -149,6 +150,31 @@ begin
   else raise exception 'bad action'; end if;
   return jsonb_build_object('ok', true);
 end $$;
+
+-- Teacher start (2026-12-10): Mr. Dopp starts a quest for a student from the dashboard
+-- (no Chromebook needed). Same rules as hq_start: never two open trips, max 2 out per class.
+create or replace function public.hq_teacher_start(p_teacher_pass text, p_student_id uuid, p_trimester text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare code text; busy jsonb;
+begin
+  if not public._teacher_ok(p_teacher_pass) then raise exception 'not allowed'; end if;
+  perform public._hq_autoclose(p_trimester);
+  select s.class_code into code from public.students s where s.id = p_student_id;
+  if code is null then raise exception 'student not found'; end if;
+  if exists (select 1 from public.hallway_trips where student_id = p_student_id and trimester = p_trimester and back_at is null) then
+    return jsonb_build_object('ok', true, 'already_out', true);
+  end if;
+  perform pg_advisory_xact_lock(hashtext('hq:' || coalesce(code, '') || ':' || p_trimester));
+  select jsonb_agg(s.display_name order by h.out_at) into busy
+    from public.hallway_trips h join public.students s on s.id = h.student_id
+   where h.class_code = code and h.trimester = p_trimester and h.back_at is null;
+  if jsonb_array_length(coalesce(busy, '[]'::jsonb)) >= 2 then
+    return jsonb_build_object('ok', false, 'full', true, 'out', busy);
+  end if;
+  insert into public.hallway_trips (student_id, trimester, class_code, started_by) values (p_student_id, p_trimester, code, 'teacher');
+  return jsonb_build_object('ok', true);
+end $$;
+grant execute on function public.hq_teacher_start(text, uuid, text) to anon, authenticated;
 
 grant execute on function public.hq_status(uuid, text, text) to anon, authenticated;
 grant execute on function public.hq_start(uuid, text, text) to anon, authenticated;
