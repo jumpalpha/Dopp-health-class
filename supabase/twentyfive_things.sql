@@ -3,8 +3,8 @@
 -- Part 2 (speed round): pick a classmate from the same class period, read their shared list, and take notes.
 -- Lists are visible only to signed-in classmates in the same class_code + trimester (and Mr. Dopp).
 -- Score (Orion 2026-11-30; Schoology "02 - 25 Things About Me", 50 pts, id 8664748231):
---   70% own list = 35 x (items filled / 25)   +   30% notes = 15 x (classmates with notes / half the class), capped.
---   "Half the class" = ceil(classmates in the same period / 2). Partial credit both ways. Same 3-week rule.
+--   70% own list = 35 x (items filled / 25)   +   30% notes = 15 x (classmates with notes / 10), capped.
+--   Need = 10 classmates (2026-12-10, was half the class; fewer if the period has under 10 classmates). Partial credit both ways. Same 3-week rule.
 
 create table if not exists public.tt_lists (
   student_id   uuid not null references public.students(id) on delete cascade,
@@ -54,7 +54,7 @@ create or replace function public._tt_score(p_student_id uuid, p_trimester text)
                   from public.tt_lists where student_id = p_student_id and trimester = p_trimester),
        v as (select coalesce((select filled from mine), 0)::int filled, coalesce((select status from mine), '') = 'shared' shared,
                     (select count(*) from mates)::int mates, (select n from noted)::int noted,
-                    greatest(1, ceil((select count(*) from mates) / 2.0))::int need)
+                    greatest(1, least(10, (select count(*) from mates)))::int need)
   select jsonb_build_object('shared', shared, 'filled', filled, 'mates', mates, 'noted', noted, 'need', need,
     'list_pts', round(35.0 * least(filled, 25) / 25)::int,
     'notes_pts', round(15.0 * least(noted, need) / need)::int,

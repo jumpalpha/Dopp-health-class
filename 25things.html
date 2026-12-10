@@ -66,7 +66,7 @@ h1 { font:900 34px 'Cinzel',serif; color:var(--gold); margin-top:8px; }
  * 25 Things About Me (added 2026-11-30, T2 on). Schoology "02 - 25 Things About Me", 50 points, due Dec 15.
  * Part 1: write 25 things about yourself (saves as you type; "Share my list" needs all 25).
  * Part 2: speed round — pick a classmate from your period, read their list, take a few notes.
- * Grading (Orion): 70% (35 pts) = your list, 35 x items/25; 30% (15 pts) = notes on at least half your class,
+ * Grading (Orion): 70% (35 pts) = your list, 35 x items/25; 30% (15 pts) = notes on 10 classmates,
  * partial credit below that. Must be signed in. Server: supabase/twentyfive_things.sql.
  */
 {
@@ -113,7 +113,7 @@ h1 { font:900 34px 'Cinzel',serif; color:var(--gold); margin-top:8px; }
     return `<section class="card"><h2>How it’s graded (50 points)</h2>
       <ul class="rules">
         <li><b>70% (35 points): your own list.</b> Write 25 things about yourself, then click <b>Share my list</b>. Each thing is worth 1.4 points, so a full list of 25 gets all 35.</li>
-        <li><b>30% (15 points): notes on your classmates.</b> During the speed round, take a few notes on each classmate as they share. Notes on at least <b>half your class</b> (${s.need || '?'} classmates) gets all 15. Fewer notes get part of it.</li>
+        <li><b>30% (15 points): notes on your classmates.</b> During the speed round, take a few notes on each classmate as they share. Notes on <b>${s.need || 10} classmates</b> gets all 15. Fewer notes get part of it.</li>
         <li>You can score under 100%. A few words per classmate is enough, just enough to remember them.</li>
         <li>Keep it school-appropriate: your classmates and Mr. Dopp will read your list. Don’t share private things like your address or phone number.</li>
       </ul>
@@ -225,7 +225,7 @@ h1 { font:900 34px 'Cinzel',serif; color:var(--gold); margin-top:8px; }
   function speed() {
     const m = D.mates || [];
     $('pane').innerHTML = `<section class="card"><h2>Speed Round</h2>
-      <p class="dim">When a classmate shares their 25 things, pick their name, read along, and write a few notes, just enough to remember them. Notes save as you type. You need notes on at least <b>${(D.score || {}).need || '?'}</b> classmates (half your class) for full credit.</p>
+      <p class="dim">When a classmate shares their 25 things, pick their name, read along, and write a few notes, just enough to remember them. Notes save as you type. You need notes on at least <b>${(D.score || {}).need || '?'}</b> classmates for full credit.</p>
       <select class="pick" id="who"><option value="">Choose a classmate…</option>${m.map(x => `<option value="${esc(x.id)}"${cur === x.id ? ' selected' : ''}>${x.noted ? '✓ ' : ''}${esc(x.first)} ${esc(x.last)}${x.shared ? '' : ' (hasn’t shared yet)'}</option>`).join('')}
         ${OTH.map(o => `<option value="o:${esc(o.id)}"${cur === 'o:' + o.id ? ' selected' : ''}>✓ Other: ${esc(o.name || '(no name yet)')}</option>`).join('')}
         <option value="new"${cur === 'new' ? ' selected' : ''}>➕ Other (classmate not listed)</option></select>

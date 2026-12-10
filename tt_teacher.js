@@ -1,6 +1,6 @@
 /*
  * tt_teacher.js — Teacher Dashboard → "25 Things" (added 2026-11-30, T2).
- * Every student: items written, shared or not, classmate notes (of half the class needed), score /50.
+ * Every student: items written, shared or not, classmate notes (10 needed), score /50.
  * Click a student to read their 25 things and the notes they wrote. Grading Time posts the score to
  * Schoology "02 - 25 Things About Me" (8664748231). Server: supabase/twentyfive_things.sql.
  */
@@ -13,7 +13,7 @@
     const codes = [...new Set(R.map(r => r.class_code))].sort(), list = R.filter(r => cls === 'all' || r.class_code === cls);
     $('tt-root').innerHTML = `
       <div class="card"><p class="bt-note" style="margin:0">📝 Students write 25 things on <b>25 Things About Me</b> (Quest page link), then take notes on classmates in the speed round.
-        Score /50 = <b>35</b> × (things written ÷ 25) + <b>15</b> × (classmates with notes ÷ half the class, capped). Grading Time posts it to Schoology.</p></div>
+        Score /50 = <b>35</b> × (things written ÷ 25) + <b>15</b> × (classmates with notes ÷ 10, capped). Grading Time posts it to Schoology.</p></div>
       <div class="rt-bar"><select id="tt-cls"><option value="all">All classes</option>${codes.map(c => `<option value="${esc(c)}"${c === cls ? ' selected' : ''}>${esc(per(c))}</option>`).join('')}</select>
         <button class="btn btn-sm" data-tt="refresh">↻ Refresh</button><a class="btn btn-sm" href="25things.html" target="_blank" rel="noopener">👁 Student page</a></div>
       <div class="card" style="overflow-x:auto"><table class="tt-t"><tr><th>Student</th><th>Class</th><th class="n">Written</th><th>Shared</th><th class="n">Notes</th><th class="n">Score</th></tr>
