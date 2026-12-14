@@ -19,7 +19,7 @@ window.GRADES_T2 = {
     { n: 'Chapter 2 Test (doppsclass)', cat: 'Tests', pts: 100, due: '2026-12-15', src: 'ch:2' },
     { n: '04 - Unit 1 (Chapter 1 & 2) - Classwork', cat: 'Classwork', pts: 100, due: '2026-12-15', src: 'cw:1' },
     { n: 'Unit 1 Test (doppsclass)', cat: 'Tests', pts: 200, due: '2026-12-15', src: 'ut:1' },
-    { n: 'Chapter 3 Test (doppsclass)', cat: 'Tests', pts: 100, due: '2026-12-16', src: 'ch:3' },
+    { n: 'Chapter 3 Test (doppsclass)', cat: 'Tests', pts: 100, due: '2027-01-05', src: 'ch:3' },
     { n: '09 - Goal Writing', cat: 'Classwork', pts: 100, due: '2026-12-16', src: 'gc' },
     { n: 'Chapter 4 Test (doppsclass)', cat: 'Tests', pts: 100, due: '2027-01-06', src: 'ch:4' },
     { n: 'Chapter 5 Test (doppsclass)', cat: 'Tests', pts: 100, due: '2027-01-11', src: 'ch:5' },
