@@ -49,7 +49,7 @@ window.GRADES_T2 = {
     { n: '17 - Unit 5 (Ch 13, 14, 15, 16 & 27) - Classwork', cat: 'Classwork', pts: 250, due: '2027-02-24', src: 'cw:5' },
     { n: 'Unit 5 Test (doppsclass)', cat: 'Tests', pts: 200, due: '2027-02-24', src: 'ut:5' },
     { n: '00 - Poster (Optional)', cat: 'Projects', pts: 100, due: '2027-02-24', src: 'pf:poster' },
-    { n: '28 - Wellness Final Outcomes Paper', cat: 'Projects', pts: 200, due: '2027-03-02', src: 'op' },
+    { n: '28 - Wellness Final Outcomes Paper', cat: 'Projects', pts: 200, due: '2027-02-23', src: 'op' },
     { n: 'Final Exam (doppsclass)', cat: 'Tests', pts: 400, due: '2027-03-03', src: 'fe' },
     { n: 'Doppsclass.com "Checklist" Progress', cat: 'Classwork', pts: 300, due: '2027-03-03', src: 'cl' }
   ]
