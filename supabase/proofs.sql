@@ -33,7 +33,7 @@ returns jsonb language sql immutable as $$
      "how":"Sign up with Advanced Opportunities. Upload a screenshot of the green Approved dot (your name must show)."},
     {"key":"imagemaker","name":"Magic School - Image Maker","pts":10,"due":"2026-12-10","sg":"8664748172",
      "how":"Make a picture that represents you in Magic School Image Maker. Upload the picture (bonus: hide the word Dopp in it)."},
-    {"key":"poster","name":"00 - Poster (Optional)","pts":100,"due":"2027-02-26","sg":"8664748189",
+    {"key":"poster","name":"00 - Poster (Optional)","pts":100,"due":"2027-02-24","sg":"8664748189",
      "how":"Optional. Make a poster about anything related to health. Upload a clear photo of the whole poster."}
   ]'::jsonb else '[]'::jsonb end;
 $$;

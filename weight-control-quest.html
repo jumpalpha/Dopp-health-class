@@ -1083,9 +1083,9 @@ function render8() {
   if (!D.certSeen) { D.certSeen = true; queueSave(); renderPath(); }
   if (CERT_TURNIN) {
     $('certnote').innerHTML = '🏆 <b>Turn it in:</b> your certificate is your Weight Control Project. Tap <b>Turn in my certificate</b> below it. Mr. Dopp grades it from here.';
-    const early = TRI === '2026-T2' && new Date().toLocaleDateString('en-CA', { timeZone: 'America/Denver' }) < '2027-01-14';
+    const early = TRI === '2026-T2' && new Date().toLocaleDateString('en-CA', { timeZone: 'America/Denver' }) < '2027-01-13';
     $('turnin8').innerHTML = D.submitted ? '<div class="okbox"><b>Certificate turned in ✓</b> Mr. Dopp can see it. If you change anything it still saves.</div>'
-      : early ? '<div class="note">🔒 Turning in opens <b>Thu, Jan 14</b> (3 weeks before it\'s due Feb 4). Your work keeps saving, so you can finish now and turn it in then.</div>'
+      : early ? '<div class="note">🔒 Turning in opens <b>Wed, Jan 13</b> (3 weeks before it\'s due Feb 3). Your work keeps saving, so you can finish now and turn it in then.</div>'
       : MODE !== 'cloud' ? '<div class="warn">You are in practice mode, so this can\'t be turned in. <a href="quest.html">Sign in on the Quest page</a>, then come back.</div>'
       : '<button class="btn btn-gold" type="button" id="submitbtn">Turn in my certificate 🏆</button>';
   }

@@ -2,7 +2,7 @@
 -- One Main Goal, 3 Supporting Goals, and 3 more under each Supporting Goal (13 goals). The coach teaches
 -- S.M.A.R.T. as students write and checks each goal (Specific, Measurable, Achievable, Relevant, Time-bound).
 -- Grading (Orion): Main Goal 50%, the 3 Supporting Goals 30%, the 9 under them 20%; partial credit by SMART
--- parts met. Schoology "09 - Goal Writing", 100 pts, id 8664748496, due Dec 18 (opens 21 days before).
+-- parts met. Schoology "09 - Goal Writing", 100 pts, id 8664748496, due Dec 16 (opens 21 days before).
 -- The page's checker gives an estimate (est); Grading Time reads the goals and makes the final call.
 
 create table if not exists public.goal_work (
@@ -19,7 +19,7 @@ create table if not exists public.goal_work (
 alter table public.goal_work enable row level security;
 
 create or replace function public._gc_due(p_trimester text) returns date language sql immutable as $$
-  select case when p_trimester = '2026-T2' then date '2026-12-18' else null end;
+  select case when p_trimester = '2026-T2' then date '2026-12-16' else null end;
 $$;
 
 create or replace function public.gc_get(p_student_id uuid, p_pin_hash text, p_trimester text)
