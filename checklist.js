@@ -173,6 +173,16 @@
     return out;
   }
 
+  // school days (Mon–Fri) from start to end, winter break Dec 21–Jan 1 skipped
+  function schoolDays(a, b) {
+    const out = []; if (!a || !b) return out;
+    for (let d = a; d <= b; d = addDays(d, 1)) {
+      const wd = new Date(d + 'T12:00:00Z').getUTCDay(), md = d.slice(5);
+      if (wd > 0 && wd < 6 && !(md >= '12-21' || md <= '01-01')) out.push(d);
+    }
+    return out;
+  }
+
   const DONE = { complete: 1, teacher_done: 1, reported: 1 };
   const LABEL = {
     complete: 'Complete', in_progress: 'In progress', not_started: 'Not started', no_record: 'No record yet',
@@ -435,9 +445,14 @@
     const dueNow = counted.filter(i => (dueOf.get(i) || cfg.end) <= today).length;
     const pacePct = dueNow ? Math.min(100, Math.round(done * 100 / dueNow)) : null;
     const tally = {}; counted.forEach(i => { tally[i.status] = (tally[i.status] || 0) + 1; });
+    // SHOULD BE (Orion 2026-12-15): share of the trimester's school days used up so far, so it moves every school day.
+    // Weekdays only; winter break (Dec 21–Jan 1) skipped. Shown next to the real % with school days left.
+    const sch = schoolDays(cfg.start, cfg.end), used = sch.filter(d => d <= today).length;
+    const shouldPct = sch.length ? Math.min(100, Math.round(used * 100 / sch.length)) : 0;
     return {
       cfg, today, targets: tgt, start, realms, ongoing, games, xp, bonus: { chapters: bonusCh, quests },
       summary: { done, total: counted.length, pct: counted.length ? Math.round(done * 100 / counted.length) : 0, dueNow, pacePct, tally,
+                 shouldPct, daysLeft: sch.length - used, daysTotal: sch.length,
                  excused: required.length - counted.length }
     };
   }
@@ -468,6 +483,20 @@
       <span class="cl-detail">${esc(it.detail || '')}${it.note ? ' · ' + esc(it.note) : ''}</span>${st}${control}</span>${tctl}</li>`;
   }
 
+  // "Where you are" vs "Where you should be" — the should-be % climbs every school day
+  function paceHTML(s, student) {
+    if (s.shouldPct == null) return '';
+    const gap = s.pct - s.shouldPct, you = student ? 'you' : 'they';
+    const verdict = s.daysLeft <= 0 ? (s.pct >= 100 ? '✓ Finished' : 'Trimester is over')
+      : gap >= 0 ? (gap ? `✓ ${gap}% ahead` : '✓ Right on track') : `⏰ ${-gap}% behind`;
+    const cls = gap >= 0 || s.daysLeft <= 0 && s.pct >= 100 ? 'ok' : gap >= -10 ? 'warn' : 'bad';
+    return `<div class="cl-pace">
+      <div><span>Where ${you} are</span><b>${s.pct}%</b></div>
+      <div><span>Where ${you} should be</span><b>${s.shouldPct}%</b></div>
+      <div><span>School days left</span><b>${Math.max(0, s.daysLeft)}</b><small>of ${s.daysTotal}</small></div>
+      <div class="cl-pv cl-pv-${cls}">${verdict}</div></div>`;
+  }
+
   function render(v, o) {
     o = o || {};
     const s = v.summary, xp = v.xp, student = !o.teacher;
@@ -482,8 +511,9 @@
     h += `<div class="cl-head">
       <div><div class="cl-name">${esc(o.title || 'My Trimester Checklist')}</div>
         <div class="cl-sub">${esc(fmt(v.cfg.start))} – ${esc(fmt(v.cfg.end))} · Chapters ${Number(v.cfg.excuse_before) > 1 ? v.cfg.excuse_before : 1}–16 are required.${v.cfg.light_required !== false ? ' Chapters 17–28 are a required light track: do them in any order, any time.' : ' Chapters 17–28 are bonus.'}</div></div>
-      <div class="cl-pct"><b>${s.pct}%</b><span>${s.done} of ${s.total} done</span>${s.pacePct != null ? `<span title="Done ÷ what's due so far. Your Schoology Checklist grade = 3 × this.">On pace: <b>${s.pacePct}%</b></span>` : ''}</div></div>
-      <div class="cl-bar"><i style="width:${s.pct}%"></i></div>
+      <div class="cl-pct"><b>${s.pct}%</b><span>${s.done} of ${s.total} done</span>${s.pacePct != null ? `<span title="Done ÷ what's due so far. Your Schoology Checklist grade = 3 × this.">On pace (grade): <b>${s.pacePct}%</b></span>` : ''}</div></div>
+      <div class="cl-bar" title="Green = where you are. Line = where you should be today."><i style="width:${s.pct}%"></i><em style="left:${s.shouldPct}%"></em></div>
+      ${paceHTML(s, student)}
       <div class="cl-pills">${tallyHTML}</div>`;
     if (o.intro) h += o.intro;
     if (o.afterHead) h += o.afterHead;
@@ -562,7 +592,15 @@
 .cl-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-end;flex-wrap:wrap}
 .cl-name{font-family:'Cinzel',serif;font-size:20px;font-weight:700}.cl-sub{font-size:13px;color:var(--cl-dim);margin-top:2px}
 .cl-pct{text-align:right}.cl-pct b{font-size:30px;display:block;line-height:1}.cl-pct span{font-size:12px;color:var(--cl-dim)}
-.cl-bar{height:10px;border-radius:6px;background:rgba(28,26,46,.08);overflow:hidden;margin:10px 0}.cl-bar i{display:block;height:100%;background:linear-gradient(90deg,#00b37d,#00E5A0)}
+.cl-pct span{display:block}.cl-pct span b{font-size:inherit;display:inline;line-height:inherit}
+.cl-bar{position:relative;height:10px;border-radius:6px;background:rgba(28,26,46,.08);overflow:hidden;margin:10px 0}.cl-bar i{display:block;height:100%;background:linear-gradient(90deg,#00b37d,#00E5A0)}
+.cl-bar em{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;background:#1C1A2E}
+.cl-pace{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 10px}
+.cl-pace>div{border:1px solid var(--cl-bd);border-radius:10px;padding:7px 10px;background:var(--cl-bg)}
+.cl-pace span{display:block;font-size:11.5px;font-weight:800;color:var(--cl-dim)}.cl-pace b{font-size:20px}.cl-pace small{font-size:11px;color:var(--cl-dim);margin-left:4px}
+.cl-pace .cl-pv{display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;text-align:center}
+.cl-pv-ok{color:#00875f}.cl-pv-warn{color:#b36b00}.cl-pv-bad{color:#c0392b}
+@media(max-width:560px){.cl-pace{grid-template-columns:1fr 1fr}}
 .cl-pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.cl-pill{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(28,26,46,.06)}
 .cl-xp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 16px}.cl-xp>div{background:var(--cl-bg);border:1px solid var(--cl-bd);border-radius:12px;padding:10px 12px}
 .cl-xp b{font-size:22px;display:block}.cl-xp span{font-weight:800;font-size:13px}.cl-xp small{display:block;font-size:11.5px;color:var(--cl-dim);margin-top:2px}
