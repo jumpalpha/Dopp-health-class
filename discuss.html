@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Discuss Today — WELL 255 T2</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400..800&family=Nunito+Sans:wght@400;600;700&display=swap">
+<style>
+html,body{margin:0;height:100%;background:#0d0d1f;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+#stage>section{position:absolute;inset:0;width:1920px;height:1080px;box-sizing:border-box;display:none;overflow:hidden}
+#stage>section.on{display:block}
+section ul{margin:0}
+#bar{position:fixed;right:10px;top:10px;display:flex;gap:8px;align-items:center;z-index:5;
+ background:rgba(13,13,38,.85);border-radius:999px;padding:6px 10px;font:600 15px system-ui,sans-serif;color:#eef0ff;opacity:.25;transition:opacity .2s}
+#bar:hover,#bar:focus-within{opacity:1}
+#bar button,#bar select{font:inherit;color:#eef0ff;background:rgba(255,255,255,.1);border:0;border-radius:999px;padding:8px 14px;cursor:pointer}
+#bar select option{color:#111}
+@media print{#bar{display:none}html,body{overflow:visible;height:auto}#stage{position:static;transform:none!important}#stage>section{display:block!important;position:relative;page-break-after:always}}
+
+:root{--ink:#1D1838;--body:#3B3752;--paper:#FBF7EE;--panel:#F2EBDB;--dark:#1D1838;--gold:#F2C14E}
+section{padding:128px;background:var(--paper);color:var(--body);font-family:'Nunito Sans',Arial,sans-serif;font-size:24px}
+h1,h2,h3{font-family:'Rubik',Arial,sans-serif;color:var(--ink);margin:0}
+.eyebrow{font-family:'Rubik',Arial,sans-serif;font-weight:700;font-size:24px;letter-spacing:.06em;margin:0 0 8px}
+section.day{padding:72px 112px 200px 136px}
+.day .abar{position:absolute;left:0;top:0;width:20px;height:1080px}
+.day h2{font-size:52px;line-height:1.1;font-weight:700;margin:0 0 24px}
+.cols{display:flex;gap:48px;align-items:flex-start}
+.left{flex:0 0 820px}
+.right{flex:1;background:var(--panel);border-radius:16px;padding:20px 28px 22px}
+.day h3{font-size:28px;font-weight:700;margin:0 0 8px}
+.left h3+ul{margin:0 0 20px}
+.day ul{margin:0;padding-left:30px}
+.day li{font-size:24px;line-height:1.22;margin:0 0 7px;color:var(--body)}
+.day ul.out li{color:var(--ink);font-weight:600}
+.v{font-size:24px;line-height:1.2;margin:0 0 7px;color:var(--body)}
+.band{position:absolute;left:136px;bottom:40px;width:1672px;border-top:4px solid;padding-top:12px}
+.band p{font-size:24px;line-height:1.25;margin:0 0 4px;color:var(--ink)}
+.cover{background:var(--dark);color:#E9E4F7}
+.cover .cbar{position:absolute;left:0;top:0;width:1920px;height:20px;background:var(--gold)}
+.ceye{font-family:'Rubik',Arial,sans-serif;font-weight:700;font-size:28px;letter-spacing:.06em;color:var(--gold);margin:40px 0 24px}
+.cover h1{font-size:150px;line-height:1;font-weight:800;color:#FBF7EE;margin:0 0 32px}
+.csub{font-size:36px;line-height:1.3;color:#CFC8E6;width:1300px;margin:0 0 72px}
+.cfacts{display:flex;gap:40px}
+.cf{border-left:6px solid var(--gold);padding:4px 28px 4px 24px}
+.cfn{font-family:'Rubik',Arial,sans-serif;font-size:64px;font-weight:700;color:#FBF7EE;margin:0}
+.cfl{font-size:26px;color:#CFC8E6;margin:0}
+.plain h2{font-size:56px;margin:0 0 40px}
+table.map{width:100%;border-collapse:collapse}
+.map th{font-family:'Rubik',Arial,sans-serif;text-align:left;font-size:24px;color:var(--ink);border-bottom:3px solid var(--ink);padding:8px 12px}
+.map td{font-size:26px;padding:12px;border-bottom:1px solid #D9CFB8;color:var(--body)}
+.map td.mu{font-family:'Rubik',Arial,sans-serif;font-weight:700}
+.mapnote{font-size:24px;margin:28px 0 0;color:var(--body)}
+.divider{background:var(--dark);color:#E9E4F7}
+.divider .dbar{position:absolute;left:0;top:0;width:28px;height:1080px}
+.deye{font-family:'Rubik',Arial,sans-serif;font-weight:700;font-size:26px;letter-spacing:.08em;color:var(--gold);margin:0 0 12px}
+.dh{font-size:88px;line-height:1.05;font-weight:800;color:#FBF7EE;margin:0 0 12px}
+.dsub{font-size:34px;color:#CFC8E6;margin:0 0 44px}
+table.dlist{border-collapse:collapse;width:100%}
+.dlist td{font-size:26px;padding:9px 14px 9px 0;border-bottom:1px solid #3A3460;color:#E9E4F7}
+.dlist td.dn{font-family:'Rubik',Arial,sans-serif;font-weight:700;color:var(--gold);width:130px}
+.dlist td.dd{color:#CFC8E6;width:190px}
+
+</style></head><body>
+<div id="stage"><section id="cover" class="cover">
+<div class="cbar"></div>
+<p class="ceye">WELL 255 · Wellness Through Healthy Living · Trimester 2, 2026–27</p>
+<h1>Discuss Today</h1>
+<p class="csub">The teacher’s day-by-day list: what to cover, the key words, and what students should walk out knowing.</p>
+<div class="cfacts">
+<div class="cf"><p class="cfn">47</p><p class="cfl">class days, Tue–Fri</p></div>
+<div class="cf"><p class="cfn">Dec 1</p><p class="cfl">first day</p></div>
+<div class="cf"><p class="cfn">Mar 4</p><p class="cfl">Final Exam</p></div>
+<div class="cf"><p class="cfn">Mar 5</p><p class="cfl">trimester ends</p></div>
+</div>
+
+</section>
+<section id="map" class="plain">
+<p class="eyebrow" style="color:#2E4A7A">THE TRIMESTER AT A GLANCE</p>
+<h2>47 class days, paced to the Schoology due dates</h2>
+<table class="map"><tr><th>Block</th><th>Content</th><th>Days</th></tr><tr><td class="mu" style="color:#2E4A7A">Start</td><td>Introduction, rules &amp; college sign-up</td><td>Days 1–4 · Dec 1–4</td></tr><tr><td class="mu" style="color:#1F6FA8">Unit 1 · Foundation Keep</td><td>Ch 1–2 · Health &amp; skills</td><td>Days 5–9 · Dec 8–15</td></tr><tr><td class="mu" style="color:#7A3FC7">Unit 2 · Mind Citadel</td><td>Ch 3–5 · Mental &amp; emotional health</td><td>Days 10–16 · Dec 16 – Jan 8</td></tr><tr><td class="mu" style="color:#BE2F48">Unit 3 · Relationship Realm</td><td>Ch 6–9 · Relationships, family, conflict</td><td>Days 17–26 · Jan 12–27</td></tr><tr><td class="mu" style="color:#0B7553">Unit 4 · Nourish Dungeon</td><td>Ch 10–12 · Nutrition, weight, fitness</td><td>Days 27–32 · Jan 28 – Feb 9</td></tr><tr><td class="mu" style="color:#A84F05">Unit 5 · Body Labyrinth</td><td>Ch 13–16, 27 · Body care, systems, first aid</td><td>Days 33–40 · Feb 10–23</td></tr><tr><td class="mu" style="color:#6B3FA0">Light track spotlights</td><td>Ch 17–28 · self-paced, required</td><td>Days 41–43 · Feb 24–26</td></tr><tr><td class="mu" style="color:#2E4A7A">Finish</td><td>Catch-up &amp; Final Exam</td><td>Days 44–47 · Mar 2–5</td></tr></table>
+<p class="mapnote">Each day slide: learning outcomes · key concepts · vocabulary with definitions · a discussion starter · what’s due. Full definitions are in the speaker notes.</p>
+</section>
+<section id="u0" class="divider" data-transition="fade">
+<div class="dbar" style="background:#2E4A7A"></div>
+<p class="deye">DAYS 1–4 · DEC 1–4</p>
+<h2 class="dh">Start</h2>
+<p class="dsub">Introduction, rules &amp; college sign-up</p>
+<table class="dlist"><tr><td class="dn">Day 1</td><td class="dd">Tue Dec 1</td><td>Welcome to WELL 255</td></tr><tr><td class="dn">Day 2</td><td class="dd">Wed Dec 2</td><td>Rules & expectations</td></tr><tr><td class="dn">Day 3</td><td class="dd">Thu Dec 3</td><td>College sign-up · Part 1: CSI</td></tr><tr><td class="dn">Day 4</td><td class="dd">Fri Dec 4</td><td>College sign-up · Part 2: Advanced Opportunities</td></tr></table>
+</section>
+<section id="d01" class="day">
+<div class="abar" style="background:#2E4A7A"></div>
+<p class="eyebrow" style="color:#2E4A7A">DAY 1 · TUE DEC 1 · START · INTRO</p>
+<h2>Welcome to WELL 255</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Know what this dual-credit class is and how it runs</li><li>Sign in to doppsclass.com, choose a hero and set a 4-digit PIN</li></ul><h3>Key concepts</h3><ul class="con"><li><b>WELL 255: Wellness Through Healthy Living</b> = 3 CSI college credits</li><li>doppsclass.com does the work; Schoology is the gradebook</li><li>Welcome letter: always at the top of the checklist</li><li><b>My Trimester Checklist</b> is the one to-do list</li><li>Today page: briefings, what’s due, time per item</li><li><b>Reading Check (00c)</b>: 5 pts for completing it; level and speed never count</li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v"><b style="color:#2E4A7A">Dual credit</b>: One class earns high school and college credit at the same time.</p><p class="v"><b style="color:#2E4A7A">Credit hour</b>: College unit of work; WELL 255 is worth 3.</p><p class="v"><b style="color:#2E4A7A">Checklist</b>: Your doppsclass.com list of every required item, in order.</p><p class="v"><b style="color:#2E4A7A">Health</b>: A combination of physical, mental/emotional, and social well-being.</p><p class="v"><b style="color:#2E4A7A">Wellness</b>: The quality of life that results from taking positive steps toward achieving your full…</p></div>
+</div>
+<div class="band" style="border-color:#2E4A7A"><p class="dis"><b>Discuss:</b> What does a “healthy” person look like to you?</p><p class="due"><b>Due / remind:</b> Reading Check · Welcome letter</p></div>
+
+</section>
+<section id="d02" class="day">
+<div class="abar" style="background:#2E4A7A"></div>
+<p class="eyebrow" style="color:#2E4A7A">DAY 2 · WED DEC 2 · START · INTRO</p>
+<h2>Rules & expectations</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Explain how grades are earned and posted</li><li>Follow class routines: Hallway Quest, devices, turning work in</li></ul><h3>Key concepts</h3><ul class="con"><li>Grade = <b>cumulative points</b>: Classwork, Tests, Projects (no weights)</li><li>Schoology → PowerSchool sync daily; missed work is marked <b>Missing</b> (0) until turned in</li><li>Graded work opens 3 weeks before due; due dates are Mon–Wed</li><li>Classwork: pass Learn at 80% to open the next chapter; 3 true stories (25+ words, 2 vocab words)</li><li>Chapter Test = 20 Qs; Unit Test = 40 Qs, 80% to pass, retakes allowed</li><li><b>Hallway Quest</b>: start it on your Chromebook, leave it on my desk; 60-min bank, 1.5 bonus pts per unused minute, 2 out max</li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v"><b style="color:#2E4A7A">Cumulative points</b>: Your grade is every point earned ÷ every point possible.</p><p class="v"><b style="color:#2E4A7A">Checklist Progress</b>: 300 pts = 3 × your on-pace checklist %.</p><p class="v"><b style="color:#2E4A7A">Missing</b>: Past due and not turned in; shows 0 until you submit.</p><p class="v"><b style="color:#2E4A7A">Excused</b>: Removed from your grade by Mr. Dopp; not a 0.</p><p class="v"><b style="color:#2E4A7A">Hallway Quest</b>: Your sign-out for restroom, drink or walk; time comes out of your bank.</p><p class="v"><b style="color:#2E4A7A">Academic honesty</b>: Your own work in your own words.</p></div>
+</div>
+<div class="band" style="border-color:#2E4A7A"><p class="dis"><b>Discuss:</b> Which class rule matters most for learning, and why?</p><p class="due"><b>Due / remind:</b> 16 Personalities · 25 Things About Me (started)</p></div>
+
+</section>
+<section id="d03" class="day">
+<div class="abar" style="background:#2E4A7A"></div>
+<p class="eyebrow" style="color:#2E4A7A">DAY 3 · THU DEC 3 · START · COLLEGE</p>
+<h2>College sign-up · Part 1: CSI</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Register for WELL 255 through CSI DualEnroll</li><li>Turn in screenshot proof on doppsclass.com (00a)</li></ul><h3>Key concepts</h3><ul class="con"><li>Why: a real CSI college transcript for this class</li><li>Register in <b>CSI DualEnroll</b> for WELL 255</li><li>Screenshot the confirmation → <b>Proof</b> page (00a, 10 pts)</li><li>Mr. Dopp checks it against CSI’s registration list</li><li>You can replace your proof until it’s approved; after that, ask with a reason</li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v"><b style="color:#2E4A7A">Dual enrollment</b>: Being enrolled in high school and college at the same time.</p><p class="v"><b style="color:#2E4A7A">Transcript</b>: Your official record of college classes and grades.</p><p class="v"><b style="color:#2E4A7A">Registration</b>: Signing up for a specific college course and term.</p><p class="v"><b style="color:#2E4A7A">Proof</b>: A screenshot showing the step is done, with the correct info.</p></div>
+</div>
+<div class="band" style="border-color:#2E4A7A"><p class="dis"><b>Discuss:</b> How could 3 college credits now save you time or money later?</p><p class="due"><b>Due / remind:</b> 00a CSI Sign-up proof</p></div>
+
+</section>
+<section id="d04" class="day">
+<div class="abar" style="background:#2E4A7A"></div>
+<p class="eyebrow" style="color:#2E4A7A">DAY 4 · FRI DEC 4 · START · COLLEGE</p>
+<h2>College sign-up · Part 2: Advanced Opportunities</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Request Advanced Opportunities funding for WELL 255 (00b)</li><li>Start the get-to-know-you items: 16 Personalities, Image Maker, 25 Things</li></ul><h3>Key concepts</h3><ul class="con"><li><b>Advanced Opportunities</b> = Idaho funding that pays for dual-credit classes</li><li>Sign in, request funding for WELL 255, screenshot it → Proof page (00b, 10 pts)</li><li><b>16 Personalities</b>: take the test, then Meet Your Type (what fits, what doesn’t) → screenshot (50 pts)</li><li><b>Image Maker</b>: an image that represents you (10 pts); hiding “Dopp” is bragging rights only</li><li><b>25 Things About Me</b>: your list + notes on 10 classmates (50 pts)</li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v"><b style="color:#2E4A7A">Advanced Opportunities</b>: Idaho program that pays for students’ dual-credit costs.</p><p class="v"><b style="color:#2E4A7A">Funding request</b>: Asking AO to cover a specific course.</p><p class="v"><b style="color:#2E4A7A">Personality type</b>: A four-letter summary of how you tend to think and act.</p><p class="v"><b style="color:#2E4A7A">Introvert / Extravert</b>: Recharges alone vs. recharges around people.</p></div>
+</div>
+<div class="band" style="border-color:#2E4A7A"><p class="dis"><b>Discuss:</b> Which of your four letters surprised you?</p><p class="due"><b>Due / remind:</b> 00b AO proof · 16 Personalities · Image Maker</p></div>
+
+</section>
+<section id="u1" class="divider" data-transition="fade">
+<div class="dbar" style="background:#1F6FA8"></div>
+<p class="deye">DAYS 5–9 · DEC 8–15</p>
+<h2 class="dh">Unit 1 · Foundation Keep</h2>
+<p class="dsub">Ch 1–2 · Health &amp; skills</p>
+<table class="dlist"><tr><td class="dn">Day 5</td><td class="dd">Tue Dec 8</td><td>Your total health & what affects it</td></tr><tr><td class="dn">Day 6</td><td class="dd">Wed Dec 9</td><td>Health risks & promoting wellness</td></tr><tr><td class="dn">Day 7</td><td class="dd">Thu Dec 10</td><td>Health skills, decisions & goals</td></tr><tr><td class="dn">Day 8</td><td class="dd">Fri Dec 11</td><td>Being a health-literate consumer</td></tr><tr><td class="dn">Day 9</td><td class="dd">Tue Dec 15</td><td>Unit 1 review & test</td></tr></table>
+</section>
+<section id="d05" class="day">
+<div class="abar" style="background:#1F6FA8"></div>
+<p class="eyebrow" style="color:#1F6FA8">DAY 5 · TUE DEC 8 · UNIT 1 · CH 1 · L1–2</p>
+<h2>Your total health & what affects it</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Define health and wellness and tell them apart</li><li>Explain how the health triangle stays in balance</li><li>Name the influences on health and which ones you control</li></ul><h3>Key concepts</h3><ul class="con"><li>Health = physical + mental/emotional + social well-being, not just no disease</li><li>Wellness is a direction: steps toward your full potential</li><li>Health triangle: one low side pulls the others down</li><li>Other dimensions: spiritual, financial, environmental, cultural</li><li>Influences: heredity, environment, culture, peers, media, technology</li><li>You can’t pick your genes; you do pick your behaviors</li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v"><b style="color:#1F6FA8">Health</b>: A combination of physical, mental/emotional, and social well-being.</p><p class="v"><b style="color:#1F6FA8">Wellness</b>: The quality of life that results from taking positive steps toward achieving your full…</p><p class="v"><b style="color:#1F6FA8">Health Triangle</b>: A model showing the three sides of health: physical, mental/emotional, and social.</p><p class="v"><b style="color:#1F6FA8">Spiritual health</b>: A deep-seated sense of meaning and purpose in life.</p><p class="v"><b style="color:#1F6FA8">Heredity</b>: The passing of traits from biological parents to their children through genes.</p><p class="v"><b style="color:#1F6FA8">Environment</b>: All living and nonliving things around you.</p><p class="v"><b style="color:#1F6FA8">Culture</b>: The beliefs, values, and practices shared by a group of people.</p><p class="v"><b style="color:#1F6FA8">Peers</b>: People of the same age who share similar interests.</p><p class="v"><b style="color:#1F6FA8">Media</b>: The various methods for communicating information.</p></div>
+</div>
+<div class="band" style="border-color:#1F6FA8"><p class="dis"><b>Discuss:</b> Which side of your health triangle is lowest right now?</p><p class="due"><b>Due / remind:</b> Ch 1 Test due Thu Dec 10</p></div>
+
+</section>
+<section id="d06" class="day">
+<div class="abar" style="background:#1F6FA8"></div>
+<p class="eyebrow" style="color:#1F6FA8">DAY 6 · WED DEC 9 · UNIT 1 · CH 1 · L3–4</p>
+<h2>Health risks & promoting wellness</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Explain how risk behaviors and cumulative risks affect long-term health</li><li>Use prevention, abstinence and protective factors in real choices</li></ul><h3>Key concepts</h3><ul class="con"><li>Top teen risks: tobacco/vaping, poor diet, inactivity, unsafe driving, alcohol and drugs</li><li><b>Cumulative risk</b>: small risks add up over years</li><li>Prevention is cheaper and easier than treatment</li><li>Abstinence: avoiding high-risk behaviors completely</li><li>Protective factors: family support, school involvement, goals</li><li>Healthy People 2030: national health goals; health disparities</li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v"><b style="color:#1F6FA8">Risk behaviors</b>: Actions or habits that increase the likelihood of negative outcomes to one’s health or…</p><p class="v"><b style="color:#1F6FA8">Cumulative risks</b>: Related risks that increase in effect with each added risk.</p><p class="v"><b style="color:#1F6FA8">Prevention</b>: Taking action to avoid disease, injury, and other health problems before they occur.</p><p class="v"><b style="color:#1F6FA8">Abstinence</b>: The deliberate decision to refrain from a risky behavior.</p><p class="v"><b style="color:#1F6FA8">Protective factors</b>: Conditions or attributes that reduce the impact of risk factors on health outcomes.</p><p class="v"><b style="color:#1F6FA8">Lifestyle factors</b>: Personal behaviors and habits that affect your long-term health, both positively and…</p><p class="v"><b style="color:#1F6FA8">Chronic disease</b>: An ongoing condition or illness such as heart disease, obesity, or cancer.</p><p class="v"><b style="color:#1F6FA8">Healthy People 2030</b>: A nationwide health promotion and disease prevention plan with goals set for the current…</p><p class="v"><b style="color:#1F6FA8">Health disparities</b>: Differences in health outcomes among groups based on gender, race, education, disability…</p></div>
+</div>
+<div class="band" style="border-color:#1F6FA8"><p class="dis"><b>Discuss:</b> Which teen risk behavior do people underestimate most?</p><p class="due"><b>Due / remind:</b> Ch 1 Test due Thu Dec 10</p></div>
+
+</section>
+<section id="d07" class="day">
+<div class="abar" style="background:#1F6FA8"></div>
+<p class="eyebrow" style="color:#1F6FA8">DAY 7 · THU DEC 10 · UNIT 1 · CH 2 · L1–2</p>
+<h2>Health skills, decisions & goals</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Use the health skills in real situations</li><li>Walk through a decision-making model</li><li>Write a SMART goal with an action plan</li></ul><h3>Key concepts</h3><ul class="con"><li>Skills: accessing info, analyzing influences, self-management, communication, refusal, conflict resolution, advocacy</li><li>Decide: state it → list options → weigh outcomes (Healthy? Ethical? Legal? Parents OK?) → check values → act → evaluate</li><li><b>SMART</b>: Specific, Measurable, Achievable, Relevant, Time-bound</li><li>Short-term goals are steps to long-term goals</li><li>An action plan names the steps, the checkpoints and the reward</li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v"><b style="color:#1F6FA8">Health skills</b>: Specific tools and strategies to maintain, protect, and improve all aspects of your health.</p><p class="v"><b style="color:#1F6FA8">Refusal skills</b>: Strategies that help you say no to things that are harmful or illegal.</p><p class="v"><b style="color:#1F6FA8">Decision making</b>: A five-step process for making healthy, responsible choices.</p><p class="v"><b style="color:#1F6FA8">Values</b>: The beliefs and principles that guide your behavior and decisions.</p><p class="v"><b style="color:#1F6FA8">SMART goals</b>: Goals that are Specific, Measurable, Achievable, Realistic, and Time-bound.</p><p class="v"><b style="color:#1F6FA8">Short-term goal</b>: A goal you can reach in a short period of time.</p><p class="v"><b style="color:#1F6FA8">Long-term goal</b>: A goal you plan to reach over an extended period of time.</p><p class="v"><b style="color:#1F6FA8">Action plan</b>: A multistep strategy to identify and achieve your goals.</p></div>
+</div>
+<div class="band" style="border-color:#1F6FA8"><p class="dis"><b>Discuss:</b> What’s one goal you’ve actually reached? What made it work?</p><p class="due"><b>Due / remind:</b> Goal Writing (09) due Wed Dec 16</p></div>
+
+</section>
+<section id="d08" class="day">
+<div class="abar" style="background:#1F6FA8"></div>
+<p class="eyebrow" style="color:#1F6FA8">DAY 8 · FRI DEC 11 · UNIT 1 · CH 2 · L3–4</p>
+<h2>Being a health-literate consumer</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Judge health products, information and ads</li><li>Spot health fraud and fix a consumer problem</li></ul><h3>Key concepts</h3><ul class="con"><li>Health literacy: find it, understand it, judge it, use it</li><li>Ad tricks: bandwagon, testimonial, “free”, scare tactics, science-y words</li><li>Comparison shop: cost, quality, warranty, reviews</li><li>Fraud red flags: “miracle”, “secret formula”, “quick cure”, “doctors hate this”</li><li>Problem? Receipt → store → company → consumer advocates (BBB, FTC, FDA)</li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v"><b style="color:#1F6FA8">Health literacy</b>: The ability to find, understand, evaluate, and apply health information to make responsible…</p><p class="v"><b style="color:#1F6FA8">Health consumer</b>: Someone who purchases or uses health products or services.</p><p class="v"><b style="color:#1F6FA8">Advertising</b>: A written or spoken media message designed to interest consumers in purchasing a product or…</p><p class="v"><b style="color:#1F6FA8">Comparison shopping</b>: Judging the benefits of different products by comparing factors such as quality, features…</p><p class="v"><b style="color:#1F6FA8">Warranty</b>: A company’s or store’s written agreement to repair a product or refund your money if it…</p><p class="v"><b style="color:#1F6FA8">Health fraud</b>: The sale of worthless products or services that claim to prevent disease or cure health…</p><p class="v"><b style="color:#1F6FA8">Consumer advocates</b>: People or groups whose purpose is to take on consumer issues and inform the public about…</p><p class="v"><b style="color:#1F6FA8">Malpractice</b>: Failure by a health professional to meet accepted standards of care.</p></div>
+</div>
+<div class="band" style="border-color:#1F6FA8"><p class="dis"><b>Discuss:</b> What ad has fooled you (or almost fooled you)?</p><p class="due"><b>Due / remind:</b> Ch 2 Test · Unit 1 Classwork · 25 Things due Tue Dec 15</p></div>
+
+</section>
+<section id="d09" class="day">
+<div class="abar" style="background:#1F6FA8"></div>
+<p class="eyebrow" style="color:#1F6FA8">DAY 9 · TUE DEC 15 · UNIT 1 · UNIT 1 REVIEW</p>
+<h2>Unit 1 review & test</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Connect Ch 1–2: health triangle, influences, risk, skills, goals</li><li>Pass the Unit 1 Test at 80%</li></ul><h3>Key concepts</h3><ul class="con"><li>Quick recall: 3 sides of health, 5 influences, SMART letters</li><li>Boss game: Health Jeopardy</li><li>Unit 1 Test: 40 questions, 80% to pass, retakes allowed</li><li>Finish Unit 1 Classwork: Learn, Chapter Tests, 3 stories per chapter</li><li>Goal Writing due tomorrow</li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v"><b style="color:#1F6FA8">Health Triangle</b>: A model showing the three sides of health: physical, mental/emotional, and social.</p><p class="v"><b style="color:#1F6FA8">Cumulative risks</b>: Related risks that increase in effect with each added risk.</p><p class="v"><b style="color:#1F6FA8">Protective factors</b>: Conditions or attributes that reduce the impact of risk factors on health outcomes.</p><p class="v"><b style="color:#1F6FA8">SMART goals</b>: Goals that are Specific, Measurable, Achievable, Realistic, and Time-bound.</p><p class="v"><b style="color:#1F6FA8">Refusal skills</b>: Strategies that help you say no to things that are harmful or illegal.</p><p class="v"><b style="color:#1F6FA8">Health fraud</b>: The sale of worthless products or services that claim to prevent disease or cure health…</p></div>
+</div>
+<div class="band" style="border-color:#1F6FA8"><p class="dis"><b>Discuss:</b> Which skill from Unit 1 will you actually use this week?</p><p class="due"><b>Due / remind:</b> TODAY: Ch 2 Test · Unit 1 Classwork · Unit 1 Test · 25 Things</p></div>
+
+</section>
+<section id="u2" class="divider" data-transition="fade">
+<div class="dbar" style="background:#7A3FC7"></div>
+<p class="deye">DAYS 10–16 · DEC 16 – JAN 8</p>
+<h2 class="dh">Unit 2 · Mind Citadel</h2>
+<p class="dsub">Ch 3–5 · Mental &amp; emotional health</p>
+<table class="dlist"><tr><td class="dn">Day 10</td><td class="dd">Wed Dec 16</td><td>Self-esteem, identity & character</td></tr><tr><td class="dn">Day 11</td><td class="dd">Thu Dec 17</td><td>Expressing emotions in healthy ways</td></tr><tr><td class="dn">Day 12</td><td class="dd">Fri Dec 18</td><td>What stress is & how the body responds</td></tr><tr><td class="dn">Day 13</td><td class="dd">Tue Jan 5</td><td>Managing stress & building resilience</td></tr><tr><td class="dn">Day 14</td><td class="dd">Wed Jan 6</td><td>Mental disorders, depression & anxiety</td></tr><tr><td class="dn">Day 15</td><td class="dd">Thu Jan 7</td><td>Suicide prevention & getting help</td></tr><tr><td class="dn">Day 16</td><td class="dd">Fri Jan 8</td><td>Unit 2 review & test</td></tr></table>
+</section>
+<section id="d10" class="day">
+<div class="abar" style="background:#7A3FC7"></div>
+<p class="eyebrow" style="color:#7A3FC7">DAY 10 · WED DEC 16 · UNIT 2 · CH 3 · L1–2</p>
+<h2>Self-esteem, identity & character</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Explain how self-concept and self-esteem develop</li><li>Describe Maslow’s hierarchy of needs</li><li>Name the traits of good character</li></ul><h3>Key concepts</h3><ul class="con"><li>Self-concept = how you see yourself; self-esteem = how much you value yourself</li><li>Build it: realistic goals, effort, helping others, honest self-talk</li><li>Maslow: body needs → safety → belonging → esteem → self-actualization</li><li>Identity is shaped by role models, family, culture, experiences</li><li>Character: trustworthy, respectful, responsible, fair, caring, a good citizen</li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v"><b style="color:#7A3FC7">Mental/emotional health</b>: The ability to accept yourself and others, express and manage emotions, and deal with the…</p><p class="v"><b style="color:#7A3FC7">Self-esteem</b>: The confidence and satisfaction you have in yourself and your own abilities.</p><p class="v"><b style="color:#7A3FC7">Competence</b>: Having enough skills to do something successfully.</p><p class="v"><b style="color:#7A3FC7">Hierarchy of needs</b>: A ranked list of needs essential to human growth and development, from basic physical needs…</p><p class="v"><b style="color:#7A3FC7">Self-actualization</b>: The drive to reach your full potential and become the best version of yourself.</p><p class="v"><b style="color:#7A3FC7">Personal identity</b>: Your sense of yourself as a unique individual, shaped by your values, relationships…</p><p class="v"><b style="color:#7A3FC7">Role model</b>: Someone whose success or behavior serves as an example for others.</p><p class="v"><b style="color:#7A3FC7">Character</b>: The distinctive qualities that describe how a person thinks, feels, and behaves.</p><p class="v"><b style="color:#7A3FC7">Integrity</b>: A firm, consistent commitment to core ethical values.</p></div>
+</div>
+<div class="band" style="border-color:#7A3FC7"><p class="dis"><b>Discuss:</b> Who is a role model you’ve never met? Why them?</p><p class="due"><b>Due / remind:</b> Goal Writing due today</p></div>
+
+</section>
+<section id="d11" class="day">
+<div class="abar" style="background:#7A3FC7"></div>
+<p class="eyebrow" style="color:#7A3FC7">DAY 11 · THU DEC 17 · UNIT 2 · CH 3 · L3</p>
+<h2>Expressing emotions in healthy ways</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Name emotions and express them in healthy ways</li><li>Explain emotional intelligence, empathy and defense mechanisms</li></ul><h3>Key concepts</h3><ul class="con"><li>Emotions are signals, not good or bad</li><li>Teen hormones can make moods swing faster</li><li>Healthy: name it → pause → talk, write, move</li><li>Defense mechanisms (denial, projection, rationalizing) help short term, hurt long term</li><li>Empathy and constructive criticism build relationships</li><li>Mindfulness and positive affirmations calm the body</li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v"><b style="color:#7A3FC7">Emotions</b>: Signals that tell your mind and body how to react to situations.</p><p class="v"><b style="color:#7A3FC7">Emotional intelligence</b>: The ability to recognize, understand, and manage your own emotions and recognize emotions…</p><p class="v"><b style="color:#7A3FC7">Empathy</b>: The ability to understand and share the feelings of another person.</p><p class="v"><b style="color:#7A3FC7">Resiliency</b>: The ability to recover from setbacks, adapt to change, and keep going in the face of…</p><p class="v"><b style="color:#7A3FC7">Defense mechanisms</b>: Unconscious mental strategies used to protect yourself from uncomfortable emotions.</p><p class="v"><b style="color:#7A3FC7">Hostility</b>: The intentional use of unfriendly or offensive behavior toward others.</p><p class="v"><b style="color:#7A3FC7">Mindfulness</b>: The practice of focusing attention on the present moment with openness and without judgment.</p><p class="v"><b style="color:#7A3FC7">Constructive criticism</b>: Honest, non-hostile feedback that points out problems and encourages improvement.</p></div>
+</div>
+<div class="band" style="border-color:#7A3FC7"><p class="dis"><b>Discuss:</b> What do you do when you’re angry that actually helps?</p><p class="due"><b>Due / remind:</b> Ch 3 Test due Tue Jan 5</p></div>
+
+</section>
+<section id="d12" class="day">
+<div class="abar" style="background:#7A3FC7"></div>
+<p class="eyebrow" style="color:#7A3FC7">DAY 12 · FRI DEC 18 · UNIT 2 · CH 4 · L1–2</p>
+<h2>What stress is & how the body responds</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Define stress, stressors, eustress and distress</li><li>Explain fight-or-flight and the General Adaptation Syndrome</li></ul><h3>Key concepts</h3><ul class="con"><li>Stress is your reaction to a demand; perception decides how big it feels</li><li>Eustress pushes you forward; distress wears you down</li><li>Fight-or-flight: adrenaline, faster heart and breathing, tense muscles</li><li>Cortisol keeps stress going long term</li><li>GAS: alarm → resistance → exhaustion</li><li>Chronic stress → headaches, illness, burnout</li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v"><b style="color:#7A3FC7">Stress</b>: The reaction of the body and mind to everyday challenges and demands.</p><p class="v"><b style="color:#7A3FC7">Stressor</b>: Any situation, event, or person that causes stress.</p><p class="v"><b style="color:#7A3FC7">Perception</b>: The way you see, understand and interpret a situation.</p><p class="v"><b style="color:#7A3FC7">Eustress</b>: Positive stress that motivates and energizes, such as excitement before a sports event.</p><p class="v"><b style="color:#7A3FC7">Distress</b>: Negative stress that feels overwhelming and harmful to health.</p><p class="v"><b style="color:#7A3FC7">Fight-or-flight response</b>: The body’s automatic physiological reaction to a perceived threat.</p><p class="v"><b style="color:#7A3FC7">Adrenaline</b>: The hormone released during stress that increases heart rate, blood pressure, and energy.</p><p class="v"><b style="color:#7A3FC7">Cortisol</b>: The primary stress hormone.</p><p class="v"><b style="color:#7A3FC7">General Adaptation Syndrome</b>: The three-stage process (alarm, resistance, exhaustion) the body goes through when exposed…</p><p class="v"><b style="color:#7A3FC7">Psychosomatic Response</b>: A physical reaction, like a headache or upset stomach, caused by stress or emotions instead…</p></div>
+</div>
+<div class="band" style="border-color:#7A3FC7"><p class="dis"><b>Discuss:</b> What’s your #1 stressor right now? Is it eustress or distress?</p><p class="due"><b>Due / remind:</b> Winter break Dec 21 – Jan 1 · Ch 3 Test due Tue Jan 5</p></div>
+
+</section>
+<section id="d13" class="day">
+<div class="abar" style="background:#7A3FC7"></div>
+<p class="eyebrow" style="color:#7A3FC7">DAY 13 · TUE JAN 5 · UNIT 2 · CH 4 · L3–4</p>
+<h2>Managing stress & building resilience</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Use at least two stress-management techniques</li><li>Explain resilience and post-traumatic growth</li></ul><h3>Key concepts</h3><ul class="con"><li>Welcome back: reset the checklist and on-pace %</li><li>Time management: plan, prioritize, break big jobs into small ones</li><li>Relaxation: deep breathing, progressive muscle relaxation</li><li>Reframing: see the problem another way</li><li>Sleep, exercise and a support network lower stress</li><li>Resilience: bounce back; post-traumatic growth: come back stronger</li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v"><b style="color:#7A3FC7">Time management</b>: The practice of organizing and prioritizing tasks to reduce stress and increase…</p><p class="v"><b style="color:#7A3FC7">Relaxation response</b>: The body’s ability to slow down and recover after a stressful event.</p><p class="v"><b style="color:#7A3FC7">Progressive muscle relaxation</b>: A stress technique of tensing and then relaxing muscle groups one at a time.</p><p class="v"><b style="color:#7A3FC7">Reframing</b>: Changing how you interpret a stressor.</p><p class="v"><b style="color:#7A3FC7">Support network</b>: Friends, family, and others who provide emotional encouragement and practical help.</p><p class="v"><b style="color:#7A3FC7">Burnout</b>: A state of physical and emotional exhaustion from prolonged, unmanaged stress.</p><p class="v"><b style="color:#7A3FC7">Resilience</b>: The ability to recover from stress, trauma, and adversity.</p><p class="v"><b style="color:#7A3FC7">Post-traumatic growth</b>: Developing greater strength, deeper relationships and clearer priorities after a very…</p><p class="v"><b style="color:#7A3FC7">Coping</b>: Dealing successfully with difficult changes or problems in your life.</p></div>
+</div>
+<div class="band" style="border-color:#7A3FC7"><p class="dis"><b>Discuss:</b> What helped you most over the break: rest, people, or a plan?</p><p class="due"><b>Due / remind:</b> TODAY: Ch 3 Test · Ch 4 Test due Wed Jan 6</p></div>
+
+</section>
+<section id="d14" class="day">
+<div class="abar" style="background:#7A3FC7"></div>
+<p class="eyebrow" style="color:#7A3FC7">DAY 14 · WED JAN 6 · UNIT 2 · CH 5 · L1–2</p>
+<h2>Mental disorders, depression & anxiety</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Recognize signs of common mental disorders</li><li>Tell normal sadness and worry apart from depression and anxiety disorders</li><li>Explain how stigma keeps people from help</li></ul><h3>Key concepts</h3><ul class="con"><li>Mental disorders are real illnesses, and they’re treatable</li><li>Anxiety disorders: phobia, panic, social anxiety, OCD, PTSD</li><li>Depression: 2+ weeks of low mood, apathy, sleep and appetite changes, withdrawal</li><li>ADHD affects focus and impulse control</li><li>Stigma = shame that stops people from asking for help</li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v"><b style="color:#7A3FC7">Mental disorder</b>: An illness that affects a person’s thinking, feeling, or behavior significantly enough to…</p><p class="v"><b style="color:#7A3FC7">Stigma</b>: Negative attitudes or discrimination against people with mental health conditions.</p><p class="v"><b style="color:#7A3FC7">Anxiety disorder</b>: A category of mental health conditions characterized by excessive, persistent fear or worry.</p><p class="v"><b style="color:#7A3FC7">Phobia</b>: An intense, irrational fear of a specific object or situation.</p><p class="v"><b style="color:#7A3FC7">Panic disorder</b>: An anxiety disorder with repeated, sudden attacks of intense fear and physical symptoms…</p><p class="v"><b style="color:#7A3FC7">Obsessive-compulsive disorder (OCD)</b>: A disorder involving recurring, unwanted thoughts and repetitive behaviors.</p><p class="v"><b style="color:#7A3FC7">PTSD</b>: Post-Traumatic Stress Disorder.</p><p class="v"><b style="color:#7A3FC7">Depression</b>: A mood disorder marked by persistent sadness, hopelessness, loss of interest, and low…</p><p class="v"><b style="color:#7A3FC7">Apathy</b>: A lack of strong feeling, interest or concern about things.</p><p class="v"><b style="color:#7A3FC7">ADHD</b>: Attention-deficit/hyperactivity disorder.</p></div>
+</div>
+<div class="band" style="border-color:#7A3FC7"><p class="dis"><b>Discuss:</b> Why do people hide mental illness but not a broken arm?</p><p class="due"><b>Due / remind:</b> TODAY: Ch 4 Test</p></div>
+
+</section>
+<section id="d15" class="day">
+<div class="abar" style="background:#7A3FC7"></div>
+<p class="eyebrow" style="color:#7A3FC7">DAY 15 · THU JAN 7 · UNIT 2 · CH 5 · L3–4</p>
+<h2>Suicide prevention & getting help</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Know the warning signs of suicide and how to respond</li><li>Know where and how to get help</li></ul><h3>Key concepts</h3><ul class="con"><li>Warning signs: talk of death, giving things away, pulling away, sudden calm</li><li>Respond: take it seriously, ask directly, listen, never keep it secret</li><li>Tell a trusted adult now; call or text <b>988</b> (Suicide & Crisis Lifeline)</li><li>Help: school counselor, doctor, therapist, psychiatrist (can prescribe)</li><li>Cognitive therapy changes unhelpful thought patterns</li><li><i>Teacher: have counselor info ready</i></li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v"><b style="color:#7A3FC7">Suicide prevention</b>: Strategies and actions to recognize warning signs and connect people to help before a…</p><p class="v"><b style="color:#7A3FC7">Crisis line</b>: A free, confidential phone or text service for people in crisis, such as 988, open 24/7.</p><p class="v"><b style="color:#7A3FC7">Alienation</b>: Feeling isolated and separated from everyone else.</p><p class="v"><b style="color:#7A3FC7">Therapy</b>: Treatment by a trained mental health professional using evidence-based psychological…</p><p class="v"><b style="color:#7A3FC7">Cognitive Therapy</b>: Therapy that helps a person notice and change negative or unhelpful ways of thinking.</p><p class="v"><b style="color:#7A3FC7">Therapist</b>: A professional who provides talk therapy to help people understand and change thought and…</p><p class="v"><b style="color:#7A3FC7">Psychiatrist</b>: A medical doctor who can diagnose mental disorders and prescribe medication.</p></div>
+</div>
+<div class="band" style="border-color:#7A3FC7"><p class="dis"><b>Discuss:</b> Who are three adults you could go to if a friend was in trouble?</p><p class="due"><b>Due / remind:</b> Ch 5 Test · Unit 2 Classwork · Unit 2 Test due Mon Jan 11</p></div>
+
+</section>
+<section id="d16" class="day">
+<div class="abar" style="background:#7A3FC7"></div>
+<p class="eyebrow" style="color:#7A3FC7">DAY 16 · FRI JAN 8 · UNIT 2 · UNIT 2 REVIEW</p>
+<h2>Unit 2 review & test</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Connect Ch 3–5: self-esteem, emotions, stress, mental health</li><li>Pass the Unit 2 Test at 80%</li></ul><h3>Key concepts</h3><ul class="con"><li>Quick recall: Maslow’s 5 levels, GAS stages, depression signs</li><li>Boss game: Who Wants to Be a Millionaire</li><li>Unit 2 Test: 40 questions, 80% to pass, retakes allowed</li><li>Finish Unit 2 Classwork: Learn, Chapter Tests, stories</li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v"><b style="color:#7A3FC7">Self-esteem</b>: The confidence and satisfaction you have in yourself and your own abilities.</p><p class="v"><b style="color:#7A3FC7">Empathy</b>: The ability to understand and share the feelings of another person.</p><p class="v"><b style="color:#7A3FC7">Eustress</b>: Positive stress that motivates and energizes, such as excitement before a sports event.</p><p class="v"><b style="color:#7A3FC7">General Adaptation Syndrome</b>: The three-stage process (alarm, resistance, exhaustion) the body goes through when exposed…</p><p class="v"><b style="color:#7A3FC7">Resilience</b>: The ability to recover from stress, trauma, and adversity.</p><p class="v"><b style="color:#7A3FC7">Stigma</b>: Negative attitudes or discrimination against people with mental health conditions.</p></div>
+</div>
+<div class="band" style="border-color:#7A3FC7"><p class="dis"><b>Discuss:</b> What’s one healthy coping move you’ll use next time stress hits?</p><p class="due"><b>Due / remind:</b> Ch 5 Test · Unit 2 Classwork · Unit 2 Test due Mon Jan 11</p></div>
+
+</section>
+<section id="u3" class="divider" data-transition="fade">
+<div class="dbar" style="background:#BE2F48"></div>
+<p class="deye">DAYS 17–26 · JAN 12–27</p>
+<h2 class="dh">Unit 3 · Relationship Realm</h2>
+<p class="dsub">Ch 6–9 · Relationships, family, conflict</p>
+<table class="dlist"><tr><td class="dn">Day 17</td><td class="dd">Tue Jan 12</td><td>Healthy relationships & communication</td></tr><tr><td class="dn">Day 18</td><td class="dd">Wed Jan 13</td><td>Peer pressure & unhealthy relationships</td></tr><tr><td class="dn">Day 19</td><td class="dd">Thu Jan 14</td><td>Healthy family relationships</td></tr><tr><td class="dn">Day 20</td><td class="dd">Fri Jan 15</td><td>Help for families + family project launch</td></tr><tr><td class="dn">Day 21</td><td class="dd">Tue Jan 19</td><td>Family project work day</td></tr><tr><td class="dn">Day 22</td><td class="dd">Wed Jan 20</td><td>Safe friendships & peer pressure</td></tr><tr><td class="dn">Day 23</td><td class="dd">Thu Jan 21</td><td>Dating & practicing abstinence</td></tr><tr><td class="dn">Day 24</td><td class="dd">Fri Jan 22</td><td>Causes of conflict & resolving it</td></tr><tr><td class="dn">Day 25</td><td class="dd">Tue Jan 26</td><td>Violence, bullying & abuse</td></tr><tr><td class="dn">Day 26</td><td class="dd">Wed Jan 27</td><td>Unit 3 review & test</td></tr></table>
+</section>
+<section id="d17" class="day">
+<div class="abar" style="background:#BE2F48"></div>
+<p class="eyebrow" style="color:#BE2F48">DAY 17 · TUE JAN 12 · UNIT 3 · CH 6 · L1–2</p>
+<h2>Healthy relationships & communication</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Name the traits of a healthy relationship</li><li>Use active listening, I-statements and assertive communication</li></ul><h3>Key concepts</h3><ul class="con"><li>Relationships: family, friends, romantic, school/work</li><li>Healthy = respect, trust, reciprocity, boundaries</li><li>Styles: passive (gives in), aggressive (attacks), assertive (honest + respectful)</li><li>I-statement: “I feel ___ when ___ because ___”</li><li>Active listening: eye contact, reflect back, ask questions</li><li>Body language carries much of the message</li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v"><b style="color:#BE2F48">Relationship</b>: A bond or connection between people based on shared experiences, trust, and mutual care.</p><p class="v"><b style="color:#BE2F48">Reciprocity</b>: The mutual exchange of benefits, care, or support between people in a healthy relationship.</p><p class="v"><b style="color:#BE2F48">Active listening</b>: Fully concentrating on what someone is saying, showing you understand, and responding…</p><p class="v"><b style="color:#BE2F48">Assertiveness</b>: The ability to express your thoughts and feelings confidently and respectfully, without…</p><p class="v"><b style="color:#BE2F48">Passive communication</b>: Avoiding conflict by not expressing your needs, which builds resentment.</p><p class="v"><b style="color:#BE2F48">Aggressive communication</b>: Expressing needs in a hostile or blaming way that can win arguments but damages trust.</p><p class="v"><b style="color:#BE2F48">I statements</b>: Phrases that express personal feelings without blaming others, beginning with "I feel...".</p><p class="v"><b style="color:#BE2F48">Nonverbal communication</b>: Messages sent without words, such as eye contact, posture and tone of voice.</p></div>
+</div>
+<div class="band" style="border-color:#BE2F48"><p class="dis"><b>Discuss:</b> Turn “You never listen!” into an I-statement.</p><p class="due"><b>Due / remind:</b> Ch 6 Test due Wed Jan 13</p></div>
+
+</section>
+<section id="d18" class="day">
+<div class="abar" style="background:#BE2F48"></div>
+<p class="eyebrow" style="color:#BE2F48">DAY 18 · WED JAN 13 · UNIT 3 · CH 6 · L3–4</p>
+<h2>Peer pressure & unhealthy relationships</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Use refusal skills against negative peer pressure</li><li>Spot unhealthy relationships and set boundaries</li></ul><h3>Key concepts</h3><ul class="con"><li>Peer pressure can be positive or negative</li><li>Refuse: say no firmly, give a reason, offer another idea, walk away</li><li>Broken record: repeat your no; delay tactic: “not now”</li><li>Warning signs: jealousy, control, manipulation, put-downs</li><li>Boundaries protect you; compromise only when it’s safe</li><li>Stereotypes shut down respect</li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v"><b style="color:#BE2F48">Peer pressure</b>: Influence from people your own age to act or think in a certain way.</p><p class="v"><b style="color:#BE2F48">Broken record technique</b>: A refusal strategy of calmly repeating no.</p><p class="v"><b style="color:#BE2F48">Delay tactic</b>: A refusal strategy that buys time, such as saying "I need to think about it.".</p><p class="v"><b style="color:#BE2F48">Boundary</b>: A limit you set to protect your physical, emotional, and mental well-being in relationships.</p><p class="v"><b style="color:#BE2F48">Manipulation</b>: Using unfair or dishonest methods to control or influence another person.</p><p class="v"><b style="color:#BE2F48">Jealousy</b>: A feeling of insecurity or fear of losing something or someone to another.</p><p class="v"><b style="color:#BE2F48">Compromise</b>: A solution where each person gives up something to reach an agreement that works for…</p><p class="v"><b style="color:#BE2F48">Stereotype</b>: An exaggerated or oversimplified belief about people who belong to a certain group.</p></div>
+</div>
+<div class="band" style="border-color:#BE2F48"><p class="dis"><b>Discuss:</b> Is jealousy ever a sign someone cares? Defend your side.</p><p class="due"><b>Due / remind:</b> TODAY: Ch 6 Test</p></div>
+
+</section>
+<section id="d19" class="day">
+<div class="abar" style="background:#BE2F48"></div>
+<p class="eyebrow" style="color:#BE2F48">DAY 19 · THU JAN 14 · UNIT 3 · CH 7 · L1–2</p>
+<h2>Healthy family relationships</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Describe family types and what families provide</li><li>Name ways to strengthen family relationships</li></ul><h3>Key concepts</h3><ul class="con"><li>Family types: nuclear, single-parent, blended, extended, foster, adoptive</li><li>Families meet basic needs, give love and teach values</li><li>Strengthen: talk, spend time, show affirmation, keep commitments</li><li>Changes: separation, divorce, custody, moving, death</li><li><b>You can’t pick your family</b>: improve what you can, accept what you can’t control</li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v"><b style="color:#BE2F48">Nuclear family</b>: Two parents and one or more children living in the same home.</p><p class="v"><b style="color:#BE2F48">Single-parent family</b>: One parent raising one or more children, often after divorce, separation or death.</p><p class="v"><b style="color:#BE2F48">Blended family</b>: A family formed when a single parent remarries, bringing together children from previous…</p><p class="v"><b style="color:#BE2F48">Extended family</b>: A family that includes relatives beyond parents and children.</p><p class="v"><b style="color:#BE2F48">Foster care</b>: The temporary placement of children in the homes of adults who are not related to them.</p><p class="v"><b style="color:#BE2F48">Adoption</b>: Becoming a permanent legal family for a child.</p><p class="v"><b style="color:#BE2F48">Siblings</b>: Brothers and sisters.</p><p class="v"><b style="color:#BE2F48">Affirmation</b>: Positive feedback that helps others feel appreciated and supported.</p><p class="v"><b style="color:#BE2F48">Custody</b>: The legal right to make decisions affecting children and the responsibility for their care.</p></div>
+</div>
+<div class="band" style="border-color:#BE2F48"><p class="dis"><b>Discuss:</b> What’s one family tradition worth keeping? Worth dropping?</p><p class="due"><b>Due / remind:</b> Ch 7 Test due Wed Jan 20</p></div>
+
+</section>
+<section id="d20" class="day">
+<div class="abar" style="background:#BE2F48"></div>
+<p class="eyebrow" style="color:#BE2F48">DAY 20 · FRI JAN 15 · UNIT 3 · CH 7 · L3</p>
+<h2>Help for families + family project launch</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Recognize abuse and neglect and where to get help</li><li>Start the Unit 3 family project</li></ul><h3>Key concepts</h3><ul class="con"><li>Abuse: physical, emotional, sexual, neglect; child, spousal, elder</li><li>Cycle of violence: tension → explosion → apology → calm → repeat</li><li>Help: trusted adult, counselor, crisis center, Childhelp 1-800-422-4453</li><li><b>Family Relationship Chart (18)</b>: draw your family relationships, photograph it, attach in Schoology, keep the drawing</li><li><b>Four Generations (19)</b>: FamilySearch.org encouraged, optional</li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v"><b style="color:#BE2F48">Abuse</b>: The physical, mental, emotional, or sexual mistreatment of one person by another.</p><p class="v"><b style="color:#BE2F48">Domestic violence</b>: Acts of violence or abuse involving family members.</p><p class="v"><b style="color:#BE2F48">Child abuse</b>: Domestic abuse directed at a child, including physical, emotional, or sexual harm.</p><p class="v"><b style="color:#BE2F48">Neglect</b>: The failure to provide for a child’s basic needs.</p><p class="v"><b style="color:#BE2F48">Elder abuse</b>: The abuse or neglect of older family members.</p><p class="v"><b style="color:#BE2F48">Cycle of violence</b>: The pattern of repeating violent or abusive behaviors from one generation to the next.</p><p class="v"><b style="color:#BE2F48">Crisis center</b>: A facility that offers advice and support to people dealing with personal emergencies.</p></div>
+</div>
+<div class="band" style="border-color:#BE2F48"><p class="dis"><b>Discuss:</b> Why do people stay in unhealthy family situations?</p><p class="due"><b>Due / remind:</b> Family Chart + Four Generations due Wed Jan 27</p></div>
+
+</section>
+<section id="d21" class="day">
+<div class="abar" style="background:#BE2F48"></div>
+<p class="eyebrow" style="color:#BE2F48">DAY 21 · TUE JAN 19 · UNIT 3 · CH 7 · PROJECT</p>
+<h2>Family project work day</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Finish a draft of the family relationship drawing</li><li>Trace your family back four generations</li></ul><h3>Key concepts</h3><ul class="con"><li>4 days start to finish</li><li>Drawing is required; FamilySearch account is optional</li><li>Theme: family is messy; work on the relationships you can improve</li><li>Photograph the drawing → attach to the Schoology assignment</li><li>Keep the drawing; it’s yours</li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v"><b style="color:#BE2F48">Extended family</b>: A family that includes relatives beyond parents and children.</p><p class="v"><b style="color:#BE2F48">Commitment</b>: Making time for family members and working on problems together.</p><p class="v"><b style="color:#BE2F48">Separation</b>: A decision by two married people to live apart from each other.</p><p class="v"><b style="color:#BE2F48">Divorce</b>: A legal end to a marriage contract.</p><p class="v"><b style="color:#BE2F48">Generation</b>: One step in a family line: you, parents, grandparents, great-grandparents.</p></div>
+</div>
+<div class="band" style="border-color:#BE2F48"><p class="dis"><b>Discuss:</b> Who in your family do you know the least about?</p><p class="due"><b>Due / remind:</b> Ch 7 Test due Wed Jan 20</p></div>
+
+</section>
+<section id="d22" class="day">
+<div class="abar" style="background:#BE2F48"></div>
+<p class="eyebrow" style="color:#BE2F48">DAY 22 · WED JAN 20 · UNIT 3 · CH 8 · L1–2</p>
+<h2>Safe friendships & peer pressure</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Build safe, healthy friendships, in person and online</li><li>Use refusal skills under pressure</li></ul><h3>Key concepts</h3><ul class="con"><li>Casual vs. close friendships; platonic = no romance</li><li>Good friends: honest, loyal, supportive, respect your no</li><li>Cliques exclude; harassment is unwanted, repeated behavior</li><li>Online: keep personal info private, think before you share images</li><li>Refusal: state your position → suggest alternatives → stand your ground</li><li>Positive peer pressure is real; use it</li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v"><b style="color:#BE2F48">Casual friendship</b>: A friendship built on shared interests without deep emotional bonds.</p><p class="v"><b style="color:#BE2F48">Close friendship</b>: A friendship with deep emotional ties, where you can share thoughts and struggles without…</p><p class="v"><b style="color:#BE2F48">Platonic friendship</b>: A friendship with someone of a different gender involving genuine affection, but without…</p><p class="v"><b style="color:#BE2F48">Clique</b>: A small circle of friends who exclude people viewed as outsiders.</p><p class="v"><b style="color:#BE2F48">Harassment</b>: Persistently annoying or targeting others through hurtful behaviors like name-calling…</p><p class="v"><b style="color:#BE2F48">Positive peer pressure</b>: Influence from peers that pushes you to try new activities, work harder or avoid risky…</p><p class="v"><b style="color:#BE2F48">Suggest alternatives</b>: The second refusal step: offer another activity so you stay connected without giving up…</p><p class="v"><b style="color:#BE2F48">Online safety</b>: Habits that protect you online.</p></div>
+</div>
+<div class="band" style="border-color:#BE2F48"><p class="dis"><b>Discuss:</b> What makes someone a close friend instead of a casual one?</p><p class="due"><b>Due / remind:</b> TODAY: Ch 7 Test</p></div>
+
+</section>
+<section id="d23" class="day">
+<div class="abar" style="background:#BE2F48"></div>
+<p class="eyebrow" style="color:#BE2F48">DAY 23 · THU JAN 21 · UNIT 3 · CH 8 · L3</p>
+<h2>Dating & practicing abstinence</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Tell infatuation apart from real intimacy</li><li>Explain the benefits of abstinence and setting limits ahead of time</li></ul><h3>Key concepts</h3><ul class="con"><li>Infatuation = intense, short; intimacy = closeness built over time</li><li>Set limits before the moment, not during it</li><li>Abstinence is the only 100% way to avoid pregnancy and STIs</li><li>Benefits: health, emotions, goals, self-respect</li><li>Self-control comes from your priorities</li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v"><b style="color:#BE2F48">Infatuation</b>: Exaggerated feelings of intense passion that can feel overwhelming but are often…</p><p class="v"><b style="color:#BE2F48">Intimacy</b>: A closeness between two people that develops over time through genuine connection and trust.</p><p class="v"><b style="color:#BE2F48">Priorities</b>: The goals, tasks, values, and activities you judge to be most important.</p><p class="v"><b style="color:#BE2F48">Abstinence</b>: The deliberate decision to refrain from a risky behavior.</p><p class="v"><b style="color:#BE2F48">Self-control</b>: The ability to use responsibility and values to override emotions in the moment.</p><p class="v"><b style="color:#BE2F48">Sexually transmitted infections (STIs)</b>: Infectious diseases spread from person to person through sexual contact.</p></div>
+</div>
+<div class="band" style="border-color:#BE2F48"><p class="dis"><b>Discuss:</b> What should a healthy first date look like?</p><p class="due"><b>Due / remind:</b> Ch 8 Test due Mon Jan 25</p></div>
+
+</section>
+<section id="d24" class="day">
+<div class="abar" style="background:#BE2F48"></div>
+<p class="eyebrow" style="color:#BE2F48">DAY 24 · FRI JAN 22 · UNIT 3 · CH 9 · L1–2</p>
+<h2>Causes of conflict & resolving it</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Spot the causes and warning signs of conflict</li><li>Use negotiation and mediation to resolve it</li></ul><h3>Key concepts</h3><ul class="con"><li>Causes: power, jealousy, resources, territory, misunderstandings</li><li>Escalation signs: yelling, insults, crowd gathering, threats</li><li>Cool down first, then talk</li><li>T.A.L.K.: Take a time-out, Allow each side, Let each ask questions, Keep brainstorming</li><li>Negotiation → compromise; mediation uses a neutral third person</li><li>Peer mediators keep it confidential</li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v"><b style="color:#BE2F48">Conflict</b>: Any disagreement, struggle, or fight.</p><p class="v"><b style="color:#BE2F48">Interpersonal conflicts</b>: Conflicts between two or more people or groups.</p><p class="v"><b style="color:#BE2F48">Escalate</b>: To become more serious or intense.</p><p class="v"><b style="color:#BE2F48">Negotiation</b>: The use of communication and compromise to settle a disagreement.</p><p class="v"><b style="color:#BE2F48">Mediation</b>: Bringing in a neutral third party to help others resolve their conflicts peacefully.</p><p class="v"><b style="color:#BE2F48">Peer mediation</b>: A process in which specially trained students help other students resolve conflicts…</p><p class="v"><b style="color:#BE2F48">Confidentiality</b>: Respecting the privacy of both parties and keeping details of a discussion secret.</p></div>
+</div>
+<div class="band" style="border-color:#BE2F48"><p class="dis"><b>Discuss:</b> Is walking away from a fight weak or smart?</p><p class="due"><b>Due / remind:</b> Ch 8 Test due Mon Jan 25</p></div>
+
+</section>
+<section id="d25" class="day">
+<div class="abar" style="background:#BE2F48"></div>
+<p class="eyebrow" style="color:#BE2F48">DAY 25 · TUE JAN 26 · UNIT 3 · CH 9 · L3–4</p>
+<h2>Violence, bullying & abuse</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Recognize forms of violence, bullying and abuse</li><li>Act as an upstander and know how to report</li></ul><h3>Key concepts</h3><ul class="con"><li>Bullying: repeated, on purpose, with a power imbalance</li><li>Cyberbullying follows you home; save evidence, block, report</li><li>Upstander: speak up, support the target, get an adult</li><li>Hate crimes target who someone is</li><li>Stalking: repeated, unwanted following or contact</li><li>Report to a trusted adult, school or police</li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v"><b style="color:#BE2F48">Violence</b>: The threatened or actual use of physical force or power to harm another person or damage…</p><p class="v"><b style="color:#BE2F48">Bullying</b>: Repeated, deliberate hurtful behavior by someone who has more power than the target.</p><p class="v"><b style="color:#BE2F48">Cyberbullying</b>: Bullying that happens through phones, social media, games, or other technology.</p><p class="v"><b style="color:#BE2F48">Upstander</b>: Someone who speaks up, supports the target or gets help when they see bullying.</p><p class="v"><b style="color:#BE2F48">Hate crime</b>: A crime motivated by hatred of a group because of race, religion, disability, sexual…</p><p class="v"><b style="color:#BE2F48">Stalking</b>: Repeatedly following, harassing, or threatening an individual in person or online.</p><p class="v"><b style="color:#BE2F48">Emotional abuse</b>: A pattern of attacking another person’s emotional development and sense of worth.</p><p class="v"><b style="color:#BE2F48">Verbal abuse</b>: The use of words to mistreat or injure another person; a form of emotional abuse.</p></div>
+</div>
+<div class="band" style="border-color:#BE2F48"><p class="dis"><b>Discuss:</b> Why don’t more people step in when they see bullying?</p><p class="due"><b>Due / remind:</b> Ch 9 · Unit 3 Classwork · Unit 3 Test · Family projects due Wed Jan 27</p></div>
+
+</section>
+<section id="d26" class="day">
+<div class="abar" style="background:#BE2F48"></div>
+<p class="eyebrow" style="color:#BE2F48">DAY 26 · WED JAN 27 · UNIT 3 · UNIT 3 REVIEW</p>
+<h2>Unit 3 review & test</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Connect Ch 6–9: communication, family, friends, conflict</li><li>Pass the Unit 3 Test at 80%</li></ul><h3>Key concepts</h3><ul class="con"><li>Quick recall: 3 communication styles, refusal steps, T.A.L.K.</li><li>Boss game: Health Jeopardy</li><li>Unit 3 Test: 40 questions, 80% to pass, retakes allowed</li><li>Turn in Family Chart and Four Generations</li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v"><b style="color:#BE2F48">Assertiveness</b>: The ability to express your thoughts and feelings confidently and respectfully, without…</p><p class="v"><b style="color:#BE2F48">Boundary</b>: A limit you set to protect your physical, emotional, and mental well-being in relationships.</p><p class="v"><b style="color:#BE2F48">Blended family</b>: A family formed when a single parent remarries, bringing together children from previous…</p><p class="v"><b style="color:#BE2F48">Upstander</b>: Someone who speaks up, supports the target or gets help when they see bullying.</p><p class="v"><b style="color:#BE2F48">Mediation</b>: Bringing in a neutral third party to help others resolve their conflicts peacefully.</p><p class="v"><b style="color:#BE2F48">Abstinence</b>: The deliberate decision to refrain from a risky behavior.</p></div>
+</div>
+<div class="band" style="border-color:#BE2F48"><p class="dis"><b>Discuss:</b> Which relationship skill was hardest to practice?</p><p class="due"><b>Due / remind:</b> TODAY: Ch 9 Test · Unit 3 Classwork · Unit 3 Test · Family Chart · Four Generations</p></div>
+
+</section>
+<section id="u4" class="divider" data-transition="fade">
+<div class="dbar" style="background:#0B7553"></div>
+<p class="deye">DAYS 27–32 · JAN 28 – FEB 9</p>
+<h2 class="dh">Unit 4 · Nourish Dungeon</h2>
+<p class="dsub">Ch 10–12 · Nutrition, weight, fitness</p>
+<table class="dlist"><tr><td class="dn">Day 27</td><td class="dd">Thu Jan 28</td><td>Nutrients & MyPlate</td></tr><tr><td class="dn">Day 28</td><td class="dd">Tue Feb 2</td><td>Food labels & healthy eating patterns</td></tr><tr><td class="dn">Day 29</td><td class="dd">Wed Feb 3</td><td>Healthy weight & the Weight Control Quest</td></tr><tr><td class="dn">Day 30</td><td class="dd">Thu Feb 4</td><td>Eating disorders & a positive relationship with food</td></tr><tr><td class="dn">Day 31</td><td class="dd">Fri Feb 5</td><td>Physical activity, fitness & Dance Day</td></tr><tr><td class="dn">Day 32</td><td class="dd">Tue Feb 9</td><td>Unit 4 review & projects</td></tr></table>
+</section>
+<section id="d27" class="day">
+<div class="abar" style="background:#0B7553"></div>
+<p class="eyebrow" style="color:#0B7553">DAY 27 · THU JAN 28 · UNIT 4 · CH 10 · L1–2</p>
+<h2>Nutrients & MyPlate</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Name the six nutrients and what each does</li><li>Build a meal with MyPlate and the Dietary Guidelines</li></ul><h3>Key concepts</h3><ul class="con"><li>Six nutrients: carbohydrates, proteins, fats, vitamins, minerals, water</li><li>Calories per gram: carbs 4, protein 4, fat 9</li><li>Fats: unsaturated (better) vs. saturated and trans (limit)</li><li>MyPlate: half fruits and vegetables, half grains whole, lean protein, dairy</li><li>Limit added sugars, sodium and saturated fat</li><li><i>No school Fri Jan 29</i></li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v"><b style="color:#0B7553">Nutrients</b>: Substances in food that provide energy and materials the body needs to grow, repair, and…</p><p class="v"><b style="color:#0B7553">Calorie</b>: A unit of energy; the amount of energy in food that the body uses to perform functions.</p><p class="v"><b style="color:#0B7553">Carbohydrates</b>: The body’s primary energy source; should make up 45–65% of daily calories.</p><p class="v"><b style="color:#0B7553">Dietary fiber</b>: Indigestible plant material that supports digestive health, lowers cholesterol, and…</p><p class="v"><b style="color:#0B7553">Proteins</b>: Nutrients that build and repair cells, muscles, and tissues; made of amino acids.</p><p class="v"><b style="color:#0B7553">Unsaturated fat</b>: A healthier type of fat, found in foods like nuts, fish and olive oil, that should replace…</p><p class="v"><b style="color:#0B7553">Saturated fat</b>: A type of fat found in animal products that raises LDL (bad) cholesterol when consumed in…</p><p class="v"><b style="color:#0B7553">Trans fat</b>: An artificially created fat that raises bad cholesterol and lowers good cholesterol.</p><p class="v"><b style="color:#0B7553">MyPlate</b>: The USDA visual guide showing the five food groups and recommended proportions for healthy…</p></div>
+</div>
+<div class="band" style="border-color:#0B7553"><p class="dis"><b>Discuss:</b> What did you eat yesterday? Which MyPlate group was missing?</p><p class="due"><b>Due / remind:</b> Ch 10 Test due Mon Feb 1</p></div>
+
+</section>
+<section id="d28" class="day">
+<div class="abar" style="background:#0B7553"></div>
+<p class="eyebrow" style="color:#0B7553">DAY 28 · TUE FEB 2 · UNIT 4 · CH 10 · L3–4</p>
+<h2>Food labels & healthy eating patterns</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Read a Nutrition Facts label</li><li>Choose nutrient-dense foods and handle food safely</li></ul><h3>Key concepts</h3><ul class="con"><li>Check serving size first</li><li>%DV: 5% or less is low, 20% or more is high</li><li>Watch added sugars and sodium</li><li>Ultra-processed foods: long ingredient lists, low nutrients</li><li>Food safety: clean, separate, cook, chill</li><li>Appetite (want) vs. hunger (need)</li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v"><b style="color:#0B7553">Nutrition label</b>: The panel on food packaging showing calorie count, nutrients, and percent daily values.</p><p class="v"><b style="color:#0B7553">Serving size</b>: The amount of food that all the numbers on a Nutrition Facts label are based on.</p><p class="v"><b style="color:#0B7553">Percent Daily Value</b>: How much a serving adds to a day’s needs; 5% or less is low and 20% or more is high.</p><p class="v"><b style="color:#0B7553">Added sugars</b>: Sugars put into foods during processing.</p><p class="v"><b style="color:#0B7553">Sodium</b>: A mineral found in salt; the Dietary Guidelines say to keep it under 2,300 mg per day.</p><p class="v"><b style="color:#0B7553">Ultra-processed foods</b>: Packaged foods like chips and fast food that are engineered to override your hunger signals.</p><p class="v"><b style="color:#0B7553">Nutrient-Dense</b>: Foods with a lot of nutrients compared with the number of calories they have.</p><p class="v"><b style="color:#0B7553">Cross-Contamination</b>: The spread of bacteria or other germs from one food or surface to another.</p><p class="v"><b style="color:#0B7553">Appetite</b>: A desire to eat that comes from emotions or the look and smell of food, not physical need.</p></div>
+</div>
+<div class="band" style="border-color:#0B7553"><p class="dis"><b>Discuss:</b> Which “healthy” food surprised you on its label?</p><p class="due"><b>Due / remind:</b> Ch 11 Test · Weight Control Project due Wed Feb 3</p></div>
+
+</section>
+<section id="d29" class="day">
+<div class="abar" style="background:#0B7553"></div>
+<p class="eyebrow" style="color:#0B7553">DAY 29 · WED FEB 3 · UNIT 4 · CH 11 · L1–2</p>
+<h2>Healthy weight & the Weight Control Quest</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Explain energy balance, metabolism and BMI’s limits</li><li>Plan an island menu that stays within ±10 lb a year</li></ul><h3>Key concepts</h3><ul class="con"><li>Calories in vs. calories out = caloric balance</li><li>BMR: calories burned at rest; activity adds more</li><li>BMI screens; it doesn’t measure muscle or health</li><li>Fad diets → weight cycling</li><li><b>Weight Control Quest</b>: island, 15 foods, 3 days of meals, must land between −10 and +10 lb a year</li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v"><b style="color:#0B7553">Caloric balance</b>: The relationship between calories consumed and calories burned through activity.</p><p class="v"><b style="color:#0B7553">Metabolism</b>: The rate at which your body converts food into energy — affects weight management.</p><p class="v"><b style="color:#0B7553">Basal metabolic rate</b>: The number of calories your body needs to maintain basic functions at rest.</p><p class="v"><b style="color:#0B7553">Body Mass Index (BMI)</b>: A ratio of weight to height used as a screening tool for healthy weight — not a diagnosis.</p><p class="v"><b style="color:#0B7553">Body composition</b>: The ratio of fat mass to lean (muscle, bone, water) mass in the body.</p><p class="v"><b style="color:#0B7553">Fad diet</b>: A popular diet promising quick weight loss that typically lacks scientific support and is…</p><p class="v"><b style="color:#0B7553">Weight Cycling</b>: Repeatedly losing and then regaining weight.</p><p class="v"><b style="color:#0B7553">Weight management</b>: A long-term approach to maintaining a healthy weight through balanced nutrition and…</p></div>
+</div>
+<div class="band" style="border-color:#0B7553"><p class="dis"><b>Discuss:</b> If you could only eat 15 foods forever, what’s #1?</p><p class="due"><b>Due / remind:</b> TODAY: Ch 11 Test · Weight Control Project</p></div>
+
+</section>
+<section id="d30" class="day">
+<div class="abar" style="background:#0B7553"></div>
+<p class="eyebrow" style="color:#0B7553">DAY 30 · THU FEB 4 · UNIT 4 · CH 11 · L3–4</p>
+<h2>Eating disorders & a positive relationship with food</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Recognize warning signs of eating disorders and how to get help</li><li>Describe healthy ways to think about food</li></ul><h3>Key concepts</h3><ul class="con"><li>Body image is shaped by media, family and peers</li><li>Anorexia, bulimia and binge eating are serious illnesses that need professional help</li><li>Warning signs: skipping meals, secrecy, obsessing over weight</li><li>Intuitive and mindful eating: hunger cues, no guilt</li><li>Supplements and performance enhancers carry real risks</li><li><i>Teacher: no one’s numbers in front of the class</i></li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v"><b style="color:#0B7553">Body image</b>: The way you see and feel about your physical appearance.</p><p class="v"><b style="color:#0B7553">Eating disorder</b>: A serious mental illness involving extreme disturbances in eating behavior and body image.</p><p class="v"><b style="color:#0B7553">Anorexia nervosa</b>: An eating disorder involving severe restriction of food intake driven by fear of weight…</p><p class="v"><b style="color:#0B7553">Bulimia nervosa</b>: An eating disorder involving cycles of binge eating followed by purging behaviors.</p><p class="v"><b style="color:#0B7553">Binge eating disorder</b>: Recurrent episodes of eating large amounts of food rapidly without purging — most common ED.</p><p class="v"><b style="color:#0B7553">Intuitive eating</b>: An approach to food that honors internal hunger and fullness cues rather than external diet…</p><p class="v"><b style="color:#0B7553">Emotional eating</b>: Eating in response to feelings rather than hunger.</p><p class="v"><b style="color:#0B7553">Dietary Supplements</b>: Pills, powders or liquids taken to add nutrients to your diet.</p></div>
+</div>
+<div class="band" style="border-color:#0B7553"><p class="dis"><b>Discuss:</b> Where do teens get their ideas of the “ideal body”?</p><p class="due"><b>Due / remind:</b> Ch 12 · Unit 4 Classwork · Unit 4 Test · PSA · Financial due Tue Feb 9</p></div>
+
+</section>
+<section id="d31" class="day">
+<div class="abar" style="background:#0B7553"></div>
+<p class="eyebrow" style="color:#0B7553">DAY 31 · FRI FEB 5 · UNIT 4 · CH 12 + DANCE DAY</p>
+<h2>Physical activity, fitness & Dance Day</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Explain the parts of fitness and the FITT principle</li><li>Prevent injuries, then dance</li></ul><h3>Key concepts</h3><ul class="con"><li>Health fitness: heart and lungs, strength, endurance, flexibility, body composition</li><li>Skill fitness: agility, balance, coordination, reaction time</li><li>Aerobic (with oxygen, long) vs. anaerobic (short bursts)</li><li><b>FITT</b>: Frequency, Intensity, Time, Type; overload to improve</li><li>Teens: 60 min a day; warm up, cool down; RICE for sprains</li><li><b>Dance Day</b>: Ch 12 Test = one question, “Dancing can be fun?” (True)</li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v"><b style="color:#0B7553">Aerobic exercise</b>: Sustained activity that increases heart and breathing rate.</p><p class="v"><b style="color:#0B7553">Anaerobic exercise</b>: Short, intense bursts of activity that don’t rely on oxygen — builds strength and power.</p><p class="v"><b style="color:#0B7553">Cardiovascular endurance</b>: The ability of the heart and lungs to supply oxygen during sustained physical activity.</p><p class="v"><b style="color:#0B7553">Flexibility</b>: The range of motion available at a joint — maintained through stretching.</p><p class="v"><b style="color:#0B7553">FITT principle</b>: Frequency, Intensity, Time, and Type.</p><p class="v"><b style="color:#0B7553">Overload principle</b>: To improve fitness, you must gradually increase the demand placed on the body.</p><p class="v"><b style="color:#0B7553">Coordination</b>: The ability to use body parts together smoothly.</p><p class="v"><b style="color:#0B7553">RICE</b>: Rest, Ice, Compression, Elevation: first steps for sprains, strains and minor injuries.</p><p class="v"><b style="color:#0B7553">Sedentary</b>: Spending most of the day sitting or inactive.</p></div>
+</div>
+<div class="band" style="border-color:#0B7553"><p class="dis"><b>Discuss:</b> Check resting heart rate before and after dancing. What changed?</p><p class="due"><b>Due / remind:</b> Ch 12 Test due Tue Feb 9</p></div>
+
+</section>
+<section id="d32" class="day">
+<div class="abar" style="background:#0B7553"></div>
+<p class="eyebrow" style="color:#0B7553">DAY 32 · TUE FEB 9 · UNIT 4 · UNIT 4 REVIEW</p>
+<h2>Unit 4 review & projects</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Connect Ch 10–12: nutrition, weight, fitness</li><li>Pass the Unit 4 Test and finish the Unit 4 projects</li></ul><h3>Key concepts</h3><ul class="con"><li>Quick recall: 6 nutrients, calories per gram, FITT</li><li>Boss game: Who Wants to Be a Millionaire</li><li>Unit 4 Test: 40 questions, 80% to pass, retakes allowed</li><li><b>PSA Video (20)</b>: group project, upload by the form</li><li><b>Financial Health (21)</b>: The Cost of Your Future; MIT Living Wage Calculator only; screenshot the certificate</li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v"><b style="color:#0B7553">Nutrients</b>: Substances in food that provide energy and materials the body needs to grow, repair, and…</p><p class="v"><b style="color:#0B7553">Caloric balance</b>: The relationship between calories consumed and calories burned through activity.</p><p class="v"><b style="color:#0B7553">FITT principle</b>: Frequency, Intensity, Time, and Type.</p><p class="v"><b style="color:#0B7553">Living wage</b>: Pay needed to cover basic costs where you live.</p><p class="v"><b style="color:#0B7553">Budget</b>: A plan for money in and money out.</p></div>
+</div>
+<div class="band" style="border-color:#0B7553"><p class="dis"><b>Discuss:</b> What does it really cost to live on your own here?</p><p class="due"><b>Due / remind:</b> TODAY: Ch 12 Test · Unit 4 Classwork · Unit 4 Test · PSA Video · Financial Health</p></div>
+
+</section>
+<section id="u5" class="divider" data-transition="fade">
+<div class="dbar" style="background:#A84F05"></div>
+<p class="deye">DAYS 33–40 · FEB 10–23</p>
+<h2 class="dh">Unit 5 · Body Labyrinth</h2>
+<p class="dsub">Ch 13–16, 27 · Body care, systems, first aid</p>
+<table class="dlist"><tr><td class="dn">Day 33</td><td class="dd">Wed Feb 10</td><td>Personal health care: skin, teeth, eyes, ears</td></tr><tr><td class="dn">Day 34</td><td class="dd">Thu Feb 11</td><td>Skeletal & muscular systems</td></tr><tr><td class="dn">Day 35</td><td class="dd">Fri Feb 12</td><td>The nervous system</td></tr><tr><td class="dn">Day 36</td><td class="dd">Tue Feb 16</td><td>Heart, lungs & digestion</td></tr><tr><td class="dn">Day 37</td><td class="dd">Wed Feb 17</td><td>Endocrine system, puberty & reproductive health</td></tr><tr><td class="dn">Day 38</td><td class="dd">Thu Feb 18</td><td>First aid, CPR & AED</td></tr><tr><td class="dn">Day 39</td><td class="dd">Fri Feb 19</td><td>Medical emergencies & disaster prep</td></tr><tr><td class="dn">Day 40</td><td class="dd">Tue Feb 23</td><td>Unit 5 review & test</td></tr></table>
+</section>
+<section id="d33" class="day">
+<div class="abar" style="background:#A84F05"></div>
+<p class="eyebrow" style="color:#A84F05">DAY 33 · WED FEB 10 · UNIT 5 · CH 13</p>
+<h2>Personal health care: skin, teeth, eyes, ears</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Explain how to care for skin, teeth, eyes and ears</li><li>Know when to get checkups and how to judge health products</li></ul><h3>Key concepts</h3><ul class="con"><li>Skin: epidermis (melanin) over dermis (oil glands, follicles)</li><li>Sun: SPF 30+, reapply; check moles (melanoma)</li><li>Teeth: plaque → cavities and gum disease; brush 2×, floss, fluoride</li><li>Eyes: 20-20-20 rule for screens; ears: loud noise → tinnitus</li><li>Preventive care: checkups, dental cleanings, immunizations</li><li>OTC vs. prescription; be a smart consumer</li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v"><b style="color:#A84F05">Epidermis</b>: The outer, thinner layer of skin composed of living and dead cells.</p><p class="v"><b style="color:#A84F05">Dermis</b>: The thicker inner layer of skin containing blood vessels, nerves, and glands.</p><p class="v"><b style="color:#A84F05">Melanin</b>: The pigment that gives skin, hair, and eyes their color and provides some UV protection.</p><p class="v"><b style="color:#A84F05">Sebaceous glands</b>: Structures in the dermis that produce sebum.</p><p class="v"><b style="color:#A84F05">Melanoma</b>: The most serious and potentially fatal form of skin cancer — detected using the ABCDE rule.</p><p class="v"><b style="color:#A84F05">SPF</b>: Sun Protection Factor — a measure of how well sunscreen blocks UV radiation.</p><p class="v"><b style="color:#A84F05">Plaque</b>: A sticky film of bacteria and food particles on teeth that produces acids causing decay.</p><p class="v"><b style="color:#A84F05">Periodontal disease</b>: Inflammation and infection of the gum and supporting structures of the teeth.</p><p class="v"><b style="color:#A84F05">Tinnitus</b>: A ringing, buzzing, or hissing sound in the ear with no external source.</p><p class="v"><b style="color:#A84F05">Preventive care</b>: Health services aimed at preventing disease before it occurs.</p></div>
+</div>
+<div class="band" style="border-color:#A84F05"><p class="dis"><b>Discuss:</b> Which habit do teens skip most: sunscreen, flossing or ear protection?</p><p class="due"><b>Due / remind:</b> TODAY: Ch 13 Test</p></div>
+
+</section>
+<section id="d34" class="day">
+<div class="abar" style="background:#A84F05"></div>
+<p class="eyebrow" style="color:#A84F05">DAY 34 · THU FEB 11 · UNIT 5 · CH 14 · L1–2</p>
+<h2>Skeletal & muscular systems</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Name the jobs of bones, joints and muscles</li><li>Explain how to keep them healthy</li></ul><h3>Key concepts</h3><ul class="con"><li>206 bones; axial (skull, spine, ribs) vs. appendicular (limbs)</li><li>Bones support, protect, move, make blood cells, store minerals</li><li>Ligaments join bone to bone; tendons join muscle to bone</li><li>Osteoporosis: build bone now with calcium, vitamin D, weight-bearing exercise</li><li>Muscles: skeletal, smooth, cardiac; flexors and extensors work in pairs</li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v"><b style="color:#A84F05">Axial skeleton</b>: The skull, vertebral column and rib cage, which protect the brain, spinal cord and vital…</p><p class="v"><b style="color:#A84F05">Appendicular skeleton</b>: The arms, legs, and shoulder and hip girdles, which enable movement.</p><p class="v"><b style="color:#A84F05">Cartilage</b>: Strong, flexible connective tissue that cushions joints and forms soft structures like the…</p><p class="v"><b style="color:#A84F05">Ossification</b>: The process by which cartilage is converted into bone during development.</p><p class="v"><b style="color:#A84F05">Ligament</b>: A band of fibrous connective tissue that connects bone to bone at a joint.</p><p class="v"><b style="color:#A84F05">Tendon</b>: A fibrous cord that connects muscle to bone.</p><p class="v"><b style="color:#A84F05">Osteoporosis</b>: A condition of progressive bone tissue loss that makes bones weak and fracture-prone.</p><p class="v"><b style="color:#A84F05">Scoliosis</b>: An abnormal lateral (side-to-side) curvature of the spine.</p><p class="v"><b style="color:#A84F05">Cardiac muscle</b>: The involuntary striated muscle that forms the walls of the heart.</p><p class="v"><b style="color:#A84F05">Flexor</b>: A muscle that bends (closes) a joint, like the biceps at the elbow.</p></div>
+</div>
+<div class="band" style="border-color:#A84F05"><p class="dis"><b>Discuss:</b> What do you do now that your 70-year-old bones will thank you for?</p><p class="due"><b>Due / remind:</b> Ch 14 Test due Wed Feb 17</p></div>
+
+</section>
+<section id="d35" class="day">
+<div class="abar" style="background:#A84F05"></div>
+<p class="eyebrow" style="color:#A84F05">DAY 35 · FRI FEB 12 · UNIT 5 · CH 14 · L3–4</p>
+<h2>The nervous system</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Describe the brain, spinal cord and nerves</li><li>Explain how to protect the nervous system</li></ul><h3>Key concepts</h3><ul class="con"><li>Neurons pass messages across synapses</li><li>CNS = brain + spinal cord; PNS = every other nerve</li><li>Cerebrum: thinking; cerebellum: balance; brain stem: breathing and heartbeat</li><li>Reflexes go through the spinal cord, not the brain</li><li>Protect it: helmets, seat belts, sleep, no drugs or alcohol</li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v"><b style="color:#A84F05">Neurons</b>: Nerve cells that transmit messages to and from the brain and spinal cord.</p><p class="v"><b style="color:#A84F05">Synapse</b>: The gap between neurons where chemical neurotransmitters pass signals.</p><p class="v"><b style="color:#A84F05">Central nervous system</b>: The brain and spinal cord, which process information and send commands.</p><p class="v"><b style="color:#A84F05">Peripheral nervous system</b>: All the nerves outside the brain and spinal cord, which relay signals between the CNS and…</p><p class="v"><b style="color:#A84F05">Cerebrum</b>: The largest part of the brain.</p><p class="v"><b style="color:#A84F05">Cerebellum</b>: The part of the brain that coordinates skeletal muscle movement, balance, and posture.</p><p class="v"><b style="color:#A84F05">Brain stem</b>: The stalk connecting the spinal cord to the rest of the brain.</p><p class="v"><b style="color:#A84F05">Reflex</b>: An automatic, involuntary response to a stimulus, processed in the spinal cord.</p><p class="v"><b style="color:#A84F05">Epilepsy</b>: A neurological disorder characterized by recurrent, unpredictable seizures.</p></div>
+</div>
+<div class="band" style="border-color:#A84F05"><p class="dis"><b>Discuss:</b> Should helmets be required for every sport? Why or why not?</p><p class="due"><b>Due / remind:</b> Ch 14 Test due Wed Feb 17</p></div>
+
+</section>
+<section id="d36" class="day">
+<div class="abar" style="background:#A84F05"></div>
+<p class="eyebrow" style="color:#A84F05">DAY 36 · TUE FEB 16 · UNIT 5 · CH 15</p>
+<h2>Heart, lungs & digestion</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Trace blood, air and food through the body</li><li>Name habits that protect each system</li></ul><h3>Key concepts</h3><ul class="con"><li>Heart has 4 chambers; arteries away, veins back, capillaries exchange</li><li>Blood: plasma, red cells (hemoglobin), white cells, platelets</li><li>Hypertension and high cholesterol strain the heart</li><li>Air: nose → trachea → bronchi → alveoli; the diaphragm pulls air in</li><li>Food: chew → esophagus (peristalsis) → stomach → small intestine (villi) → large intestine</li><li>Kidneys’ nephrons filter blood</li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v"><b style="color:#A84F05">Artery</b>: A blood vessel that carries oxygenated blood away from the heart.</p><p class="v"><b style="color:#A84F05">Vein</b>: A blood vessel that returns deoxygenated blood back to the heart.</p><p class="v"><b style="color:#A84F05">Capillaries</b>: The smallest blood vessels; the site of gas and nutrient exchange between blood and cells.</p><p class="v"><b style="color:#A84F05">Hemoglobin</b>: The oxygen-carrying protein in red blood cells, containing iron.</p><p class="v"><b style="color:#A84F05">Hypertension</b>: Persistently high blood pressure; a major risk factor for heart attack and stroke.</p><p class="v"><b style="color:#A84F05">Alveoli</b>: Tiny air sacs in the lungs where oxygen and carbon dioxide are exchanged.</p><p class="v"><b style="color:#A84F05">Diaphragm</b>: The dome-shaped muscle below the lungs that drives breathing.</p><p class="v"><b style="color:#A84F05">Peristalsis</b>: Rhythmic, involuntary muscle contractions that move food through the digestive tract.</p><p class="v"><b style="color:#A84F05">Villi</b>: Tiny finger-like projections in the small intestine that absorb nutrients.</p></div>
+</div>
+<div class="band" style="border-color:#A84F05"><p class="dis"><b>Discuss:</b> Vaping, fast food, no sleep: which hurts these systems most?</p><p class="due"><b>Due / remind:</b> Ch 14 Test due Wed Feb 17 · Outcomes Paper due Tue Feb 23</p></div>
+
+</section>
+<section id="d37" class="day">
+<div class="abar" style="background:#A84F05"></div>
+<p class="eyebrow" style="color:#A84F05">DAY 37 · WED FEB 17 · UNIT 5 · CH 16</p>
+<h2>Endocrine system, puberty & reproductive health</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Explain how hormones control body functions</li><li>Describe puberty and basic reproductive health care</li></ul><h3>Key concepts</h3><ul class="con"><li>Endocrine glands release hormones into the blood</li><li>Pituitary = master gland; thyroid sets metabolism</li><li>Pancreas: insulin and glucagon balance blood sugar</li><li>Puberty: testosterone and estrogen drive changes; timing varies</li><li>Menstrual cycle about 28 days; ovulation mid-cycle</li><li>Care: hygiene, checkups, self-exams; <i>keep it clinical and respectful</i></li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v"><b style="color:#A84F05">Endocrine system</b>: The system of glands that produce and release hormones into the bloodstream.</p><p class="v"><b style="color:#A84F05">Hormones</b>: Chemicals produced by your glands that regulate the activities of different body cells.</p><p class="v"><b style="color:#A84F05">Pituitary gland</b>: The 'master gland' that regulates all other endocrine glands.</p><p class="v"><b style="color:#A84F05">Thyroid gland</b>: Neck gland that produces thyroxine, regulating metabolism, body heat, and bone growth.</p><p class="v"><b style="color:#A84F05">Pancreas</b>: Dual-function organ that regulates blood sugar through insulin (lowers) and glucagon…</p><p class="v"><b style="color:#A84F05">Insulin</b>: A hormone produced by the pancreas that regulates blood sugar levels.</p><p class="v"><b style="color:#A84F05">Puberty</b>: The biological process by which the body develops adult reproductive and secondary sex…</p><p class="v"><b style="color:#A84F05">Menstrual cycle</b>: A roughly 28-day hormone cycle that prepares the uterus for a possible pregnancy.</p><p class="v"><b style="color:#A84F05">Ovulation</b>: The monthly release of a mature egg from an ovary into the fallopian tube.</p></div>
+</div>
+<div class="band" style="border-color:#A84F05"><p class="dis"><b>Discuss:</b> (Written) What question about puberty do teens wish adults would answer?</p><p class="due"><b>Due / remind:</b> TODAY: Ch 14 Test</p></div>
+
+</section>
+<section id="d38" class="day">
+<div class="abar" style="background:#A84F05"></div>
+<p class="eyebrow" style="color:#A84F05">DAY 38 · THU FEB 18 · UNIT 5 · CH 27 · L1–2</p>
+<h2>First aid, CPR & AED</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Respond with Check–Call–Care</li><li>Perform Hands-Only CPR and use an AED</li></ul><h3>Key concepts</h3><ul class="con"><li>Check the scene and the person → Call 911 → Care</li><li>Good Samaritan laws protect people who help in good faith</li><li>Universal precautions: gloves, no contact with blood</li><li>Hands-Only CPR: center of chest, 2 inches deep, 100–120 a minute</li><li>AED: turn it on and do what it says</li><li>Hands-on CPR practice (checklist item)</li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v"><b style="color:#A84F05">First aid</b>: The immediate, temporary care given to an ill or injured person until professional care…</p><p class="v"><b style="color:#A84F05">Check-Call-Care</b>: The first aid sequence: check the scene for safety, call 911 for serious emergencies, then…</p><p class="v"><b style="color:#A84F05">Good Samaritan laws</b>: Statutes that protect individuals who provide reasonable emergency care in good faith.</p><p class="v"><b style="color:#A84F05">Universal precautions</b>: The practice of treating all blood and body fluids as potentially infectious.</p><p class="v"><b style="color:#A84F05">CPR</b>: Cardiopulmonary Resuscitation.</p><p class="v"><b style="color:#A84F05">Hands-Only CPR</b>: Compression-only CPR — AHA-recommended for untrained bystanders responding to adult cardiac…</p><p class="v"><b style="color:#A84F05">AED</b>: Automated External Defibrillator — delivers electric shock to restore normal heart rhythm.</p><p class="v"><b style="color:#A84F05">Chain of survival</b>: The sequence: Call 911 → CPR → AED → Advanced care → Post-arrest care.</p></div>
+</div>
+<div class="band" style="border-color:#A84F05"><p class="dis"><b>Discuss:</b> Would you do CPR on a stranger? What would stop you?</p><p class="due"><b>Due / remind:</b> Ch 15, Ch 16, Ch 27 Tests due Tue–Wed Feb 23–24</p></div>
+
+</section>
+<section id="d39" class="day">
+<div class="abar" style="background:#A84F05"></div>
+<p class="eyebrow" style="color:#A84F05">DAY 39 · FRI FEB 19 · UNIT 5 · CH 27 · L3–4</p>
+<h2>Medical emergencies & disaster prep</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Respond to choking, allergic reactions, shock and injuries</li><li>Build an emergency plan and kit</li></ul><h3>Key concepts</h3><ul class="con"><li>Choking: Heimlich (abdominal thrusts)</li><li>Anaphylaxis: epinephrine auto-injector, then 911</li><li>Shock: lay them down, keep them warm</li><li>Fractures and concussions: don’t move them; P.R.I.C.E.</li><li>Recovery position for someone breathing but not awake</li><li>Kit: water, food, meds, light, radio for 3 days</li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v"><b style="color:#A84F05">Heimlich maneuver</b>: An abdominal thrust technique used to dislodge a foreign object from a choking person’s…</p><p class="v"><b style="color:#A84F05">Anaphylaxis</b>: A severe, potentially fatal allergic reaction requiring immediate epinephrine treatment.</p><p class="v"><b style="color:#A84F05">Epinephrine auto-injector</b>: A device, such as an EpiPen, that delivers medicine to treat a severe allergic reaction.</p><p class="v"><b style="color:#A84F05">Shock</b>: A life-threatening condition in which circulation is inadequate to supply oxygen to body…</p><p class="v"><b style="color:#A84F05">Fracture</b>: A break in a bone — requires immobilization and medical evaluation.</p><p class="v"><b style="color:#A84F05">Concussion</b>: A jarring brain injury caused by a blow or jolt to the head.</p><p class="v"><b style="color:#A84F05">P.R.I.C.E.</b>: Protect, Rest, Ice, Compress, Elevate — the treatment protocol for sprains and strains.</p><p class="v"><b style="color:#A84F05">Recovery position</b>: A side-lying position used for unconscious breathing persons to keep the airway open.</p><p class="v"><b style="color:#A84F05">Emergency survival kit</b>: A collection of supplies needed to sustain a household for 72+ hours during or after an…</p></div>
+</div>
+<div class="band" style="border-color:#A84F05"><p class="dis"><b>Discuss:</b> What’s the most likely emergency in our area? Are you ready?</p><p class="due"><b>Due / remind:</b> Outcomes Paper due Tue Feb 23</p></div>
+
+</section>
+<section id="d40" class="day">
+<div class="abar" style="background:#A84F05"></div>
+<p class="eyebrow" style="color:#A84F05">DAY 40 · TUE FEB 23 · UNIT 5 · UNIT 5 REVIEW</p>
+<h2>Unit 5 review & test</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Connect Ch 13–16 and 27: body care, body systems, first aid</li><li>Pass the Unit 5 Test at 80%</li></ul><h3>Key concepts</h3><ul class="con"><li>Quick recall: CNS vs. PNS, blood path, CPR rate</li><li>Boss game: Health Jeopardy</li><li>Unit 5 Test: 40 questions, 80% to pass, retakes allowed</li><li>Outcomes Paper: run it through Outcomes Paper Check, then turn it in</li><li>Optional poster due tomorrow</li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v"><b style="color:#A84F05">Preventive care</b>: Health services aimed at preventing disease before it occurs.</p><p class="v"><b style="color:#A84F05">Ligament</b>: A band of fibrous connective tissue that connects bone to bone at a joint.</p><p class="v"><b style="color:#A84F05">Central nervous system</b>: The brain and spinal cord, which process information and send commands.</p><p class="v"><b style="color:#A84F05">Alveoli</b>: Tiny air sacs in the lungs where oxygen and carbon dioxide are exchanged.</p><p class="v"><b style="color:#A84F05">Hormones</b>: Chemicals produced by your glands that regulate the activities of different body cells.</p><p class="v"><b style="color:#A84F05">Hands-Only CPR</b>: Compression-only CPR — AHA-recommended for untrained bystanders responding to adult cardiac…</p></div>
+</div>
+<div class="band" style="border-color:#A84F05"><p class="dis"><b>Discuss:</b> Which body system do you take the worst care of?</p><p class="due"><b>Due / remind:</b> TODAY: Ch 15 Test · Outcomes Paper · Tomorrow: Ch 16, Ch 27, Unit 5 Classwork + Test, Poster</p></div>
+
+</section>
+<section id="u6" class="divider" data-transition="fade">
+<div class="dbar" style="background:#6B3FA0"></div>
+<p class="deye">DAYS 41–43 · FEB 24–26</p>
+<h2 class="dh">Light track spotlights</h2>
+<p class="dsub">Ch 17–28 · self-paced, required</p>
+<table class="dlist"><tr><td class="dn">Day 41</td><td class="dd">Wed Feb 24</td><td>Spotlight: medicines, tobacco, alcohol & drugs</td></tr><tr><td class="dn">Day 42</td><td class="dd">Thu Feb 25</td><td>Spotlight: communicable & noncommunicable diseases</td></tr><tr><td class="dn">Day 43</td><td class="dd">Fri Feb 26</td><td>Spotlight: life cycle, safety & community health</td></tr></table>
+</section>
+<section id="d41" class="day">
+<div class="abar" style="background:#6B3FA0"></div>
+<p class="eyebrow" style="color:#6B3FA0">DAY 41 · WED FEB 24 · LIGHT TRACK · CH 19–22</p>
+<h2>Spotlight: medicines, tobacco, alcohol & drugs</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Explain how use becomes tolerance, dependence and addiction</li><li>Know what to do in an overdose or alcohol emergency</li></ul><h3>Key concepts</h3><ul class="con"><li>Medicine helps when used as directed; misuse and abuse don’t</li><li>Tolerance → dependence → addiction</li><li><b>Fentanyl</b> hides in counterfeit pills; one pill can kill</li><li>Naloxone (Narcan) reverses opioid overdose</li><li>Nicotine is highly addictive; vaping can cause lung injury (EVALI)</li><li>Alcohol poisoning: call 911, recovery position, never “sleep it off”</li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v"><b style="color:#6B3FA0">Tolerance</b>: The need for increasing amounts of a drug to achieve the same effect.</p><p class="v"><b style="color:#6B3FA0">Dependence</b>: A physical or psychological need for a substance to function normally.</p><p class="v"><b style="color:#6B3FA0">Addiction</b>: A chronic brain disorder involving compulsive drug use despite harmful consequences.</p><p class="v"><b style="color:#6B3FA0">Fentanyl</b>: A synthetic opioid 50–100× more potent than morphine; now found in counterfeit pills.</p><p class="v"><b style="color:#6B3FA0">Naloxone</b>: A medication (Narcan) that rapidly reverses opioid overdose.</p><p class="v"><b style="color:#6B3FA0">Counterfeit pills</b>: Pills made to look exactly like real prescriptions but containing fentanyl or other…</p><p class="v"><b style="color:#6B3FA0">Nicotine</b>: The addictive stimulant drug found in all tobacco products and most e-cigarettes.</p><p class="v"><b style="color:#6B3FA0">Vaping</b>: Inhaling an aerosol made by heating a liquid in an e-cigarette.</p><p class="v"><b style="color:#6B3FA0">Blood alcohol concentration</b>: The percentage of alcohol in a person’s blood.</p><p class="v"><b style="color:#6B3FA0">Binge drinking</b>: Consuming enough alcohol to reach a BAC of 0.08% or above within about 2 hours.</p></div>
+</div>
+<div class="band" style="border-color:#6B3FA0"><p class="dis"><b>Discuss:</b> Why do teens think vaping is safer than smoking?</p><p class="due"><b>Due / remind:</b> TODAY: Ch 16 · Ch 27 · Unit 5 Classwork · Unit 5 Test · Poster (optional)</p></div>
+
+</section>
+<section id="d42" class="day">
+<div class="abar" style="background:#6B3FA0"></div>
+<p class="eyebrow" style="color:#6B3FA0">DAY 42 · THU FEB 25 · LIGHT TRACK · CH 23–25</p>
+<h2>Spotlight: communicable & noncommunicable diseases</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Explain how pathogens spread and how the body fights them</li><li>Name risk factors for heart disease, cancer and diabetes</li></ul><h3>Key concepts</h3><ul class="con"><li>Pathogens: viruses, bacteria, fungi; spread by contact, air, vectors, fomites</li><li>Immune system makes antibodies; vaccines train it</li><li>Antibiotics kill bacteria, not viruses</li><li>Many STIs show no symptoms; testing and abstinence protect</li><li>Cancer: benign vs. malignant; metastasis = spreading</li><li>Type 2 diabetes is linked to diet and activity</li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v"><b style="color:#6B3FA0">Pathogen</b>: A germ, such as a virus or bacteria, that causes disease.</p><p class="v"><b style="color:#6B3FA0">Virus</b>: A non-living pathogen that replicates inside host cells; not treatable with antibiotics.</p><p class="v"><b style="color:#6B3FA0">Bacteria</b>: Single-celled living organisms.</p><p class="v"><b style="color:#6B3FA0">Antibody</b>: A protein produced by B cells that targets a specific antigen, marking it for destruction.</p><p class="v"><b style="color:#6B3FA0">Vaccine</b>: A preparation that trains the immune system to recognize and fight a specific disease…</p><p class="v"><b style="color:#6B3FA0">Herd immunity</b>: When enough of a population is immune to a disease that it stops spreading, protecting even…</p><p class="v"><b style="color:#6B3FA0">Antibiotic</b>: A medicine that kills or stops bacteria; it does not work on viruses.</p><p class="v"><b style="color:#6B3FA0">Asymptomatic</b>: Showing no symptoms despite being infected — makes STIs especially dangerous.</p><p class="v"><b style="color:#6B3FA0">Malignant</b>: Describes a tumor that is cancerous and has the potential to invade other tissues.</p><p class="v"><b style="color:#6B3FA0">Type 2 diabetes</b>: A disease in which cells resist insulin.</p></div>
+</div>
+<div class="band" style="border-color:#6B3FA0"><p class="dis"><b>Discuss:</b> What one habit lowers the risk of the most diseases?</p><p class="due"><b>Due / remind:</b> Light track chapters 17–28 due Fri Mar 5</p></div>
+
+</section>
+<section id="d43" class="day">
+<div class="abar" style="background:#6B3FA0"></div>
+<p class="eyebrow" style="color:#6B3FA0">DAY 43 · FRI FEB 26 · LIGHT TRACK · CH 17–18, 26, 28</p>
+<h2>Spotlight: life cycle, safety & community health</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Explain how the teen brain is still developing</li><li>Name the top causes of teen injury and how to prevent them</li></ul><h3>Key concepts</h3><ul class="con"><li>Genes and DNA carry traits from parents</li><li>The prefrontal cortex (judgment) matures into the mid-20s</li><li>Distracted driving is a top teen killer; Idaho graduated licensing limits</li><li>Second impact syndrome: a 2nd concussion before healing</li><li>Primary care doctor, insurance and public health keep communities healthy</li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v"><b style="color:#6B3FA0">Genes</b>: Segments of chromosomes that are the basic units of heredity.</p><p class="v"><b style="color:#6B3FA0">Adolescence</b>: The developmental period between childhood and adulthood, marked by puberty and significant…</p><p class="v"><b style="color:#6B3FA0">Prefrontal cortex</b>: Brain region responsible for planning, reasoning, and impulse control.</p><p class="v"><b style="color:#6B3FA0">Distracted driving</b>: Operating a vehicle while attention is diverted — texting is the most dangerous form.</p><p class="v"><b style="color:#6B3FA0">Defensive driving</b>: Driving with awareness of potential hazards and taking proactive action to avoid them.</p><p class="v"><b style="color:#6B3FA0">Graduated licensing</b>: A staged system that increases driving privileges as new drivers build experience.</p><p class="v"><b style="color:#6B3FA0">Second impact syndrome</b>: A rare but often fatal condition where a second concussion occurs before the first has…</p><p class="v"><b style="color:#6B3FA0">Primary care physician</b>: A medical doctor who provides physical checkups and general care.</p><p class="v"><b style="color:#6B3FA0">Public health</b>: A community’s effort to protect the health of all its people.</p></div>
+</div>
+<div class="band" style="border-color:#6B3FA0"><p class="dis"><b>Discuss:</b> Should phones auto-lock while a teen is driving?</p><p class="due"><b>Due / remind:</b> Catch-up week next: check your checklist %</p></div>
+
+</section>
+<section id="u7" class="divider" data-transition="fade">
+<div class="dbar" style="background:#2E4A7A"></div>
+<p class="deye">DAYS 44–47 · MAR 2–5</p>
+<h2 class="dh">Finish</h2>
+<p class="dsub">Catch-up &amp; Final Exam</p>
+<table class="dlist"><tr><td class="dn">Day 44</td><td class="dd">Tue Mar 2</td><td>Catch-up day</td></tr><tr><td class="dn">Day 45</td><td class="dd">Wed Mar 3</td><td>Catch-up + Final Exam review</td></tr><tr><td class="dn">Day 46</td><td class="dd">Thu Mar 4</td><td>Final Exam</td></tr><tr><td class="dn">Day 47</td><td class="dd">Fri Mar 5</td><td>Last day: wrap-up & exit survey</td></tr></table>
+</section>
+<section id="d44" class="day">
+<div class="abar" style="background:#2E4A7A"></div>
+<p class="eyebrow" style="color:#2E4A7A">DAY 44 · TUE MAR 2 · FINISH · CATCH-UP 1</p>
+<h2>Catch-up day</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Every student knows exactly what’s missing</li><li>Missing work gets turned in</li></ul><h3>Key concepts</h3><ul class="con"><li>Open the checklist: sort by ⏰ behind pace</li><li>Schoology: filter Missing; check the Grade Calculator</li><li>Light track 17–28: read + Learn 80% + Mastery</li><li>Unit Tests below 80%? Retake</li><li>Teacher: unlock the Final Exam on the Teacher Dashboard when ready</li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v"><b style="color:#2E4A7A">Missing</b>: Past due and not turned in; shows 0 until you submit.</p><p class="v"><b style="color:#2E4A7A">Checklist Progress</b>: 300 pts = 3 × your on-pace checklist %.</p><p class="v"><b style="color:#2E4A7A">Mastery</b>: The chapter check you must pass to show you know the material.</p></div>
+</div>
+<div class="band" style="border-color:#2E4A7A"><p class="dis"><b>Discuss:</b> What’s the one thing you need to finish first?</p><p class="due"><b>Due / remind:</b> Checklist Progress due Wed Mar 3 · Final Exam Thu Mar 4</p></div>
+
+</section>
+<section id="d45" class="day">
+<div class="abar" style="background:#2E4A7A"></div>
+<p class="eyebrow" style="color:#2E4A7A">DAY 45 · WED MAR 3 · FINISH · CATCH-UP 2</p>
+<h2>Catch-up + Final Exam review</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Finish missing work</li><li>Review the big ideas for the Final</li></ul><h3>Key concepts</h3><ul class="con"><li>Final: 100 questions, mostly Ch 1–16; Ch 17–26 lighter</li><li>3 tries; best score counts; missed answers show after the last try</li><li>Review: health triangle, SMART goals, GAS, I-statements, 6 nutrients, FITT, CPR</li><li>Play How Smart Am I? or Coin Quest for review</li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v"><b style="color:#2E4A7A">Health Triangle</b>: A model showing the three sides of health: physical, mental/emotional, and social.</p><p class="v"><b style="color:#2E4A7A">SMART goals</b>: Goals that are Specific, Measurable, Achievable, Realistic, and Time-bound.</p><p class="v"><b style="color:#2E4A7A">General Adaptation Syndrome</b>: The three-stage process (alarm, resistance, exhaustion) the body goes through when exposed…</p><p class="v"><b style="color:#2E4A7A">I statements</b>: Phrases that express personal feelings without blaming others, beginning with "I feel...".</p><p class="v"><b style="color:#2E4A7A">Nutrients</b>: Substances in food that provide energy and materials the body needs to grow, repair, and…</p><p class="v"><b style="color:#2E4A7A">FITT principle</b>: Frequency, Intensity, Time, and Type.</p><p class="v"><b style="color:#2E4A7A">Hands-Only CPR</b>: Compression-only CPR — AHA-recommended for untrained bystanders responding to adult cardiac…</p></div>
+</div>
+<div class="band" style="border-color:#2E4A7A"><p class="dis"><b>Discuss:</b> What’s one thing from this class you’ll still remember in 10 years?</p><p class="due"><b>Due / remind:</b> Final Exam tomorrow</p></div>
+
+</section>
+<section id="d46" class="day">
+<div class="abar" style="background:#2E4A7A"></div>
+<p class="eyebrow" style="color:#2E4A7A">DAY 46 · THU MAR 4 · FINISH · FINAL</p>
+<h2>Final Exam</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Show what you learned on the Final Exam</li></ul><h3>Key concepts</h3><ul class="con"><li>Final Exam (doppsclass): 100 questions, 3 tries, best score counts</li><li>Score posts to Schoology “Final Exam (doppsclass)” (400 pts)</li><li>Done early? Finish checklist items and light track chapters</li><li>Teacher: make sure the Final is unlocked</li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v">No new words today. Pull any term from the trimester for review.</p></div>
+</div>
+<div class="band" style="border-color:#2E4A7A"><p class="dis"><b>Discuss:</b> (After the test) Which question did you know you’d nailed?</p><p class="due"><b>Due / remind:</b> TODAY: Final Exam</p></div>
+
+</section>
+<section id="d47" class="day">
+<div class="abar" style="background:#2E4A7A"></div>
+<p class="eyebrow" style="color:#2E4A7A">DAY 47 · FRI MAR 5 · FINISH · LAST DAY</p>
+<h2>Last day: wrap-up & exit survey</h2>
+<div class="cols">
+<div class="left"><h3>Learning outcomes</h3><ul class="out"><li>Reflect on the trimester and give honest feedback</li><li>Leave with every possible point turned in</li></ul><h3>Key concepts</h3><ul class="con"><li>Exit Survey (bottom of home page, password “exit”)</li><li>Last call for missing work and light track chapters</li><li>Hallway Quest bonus: unused minutes × 1.5 pts</li><li>Sprites graduate to the Hall of Fame</li><li>Remind: CSI grade goes on your college transcript</li></ul></div>
+<div class="right"><h3>Vocabulary</h3><p class="v">No new words today. Pull any term from the trimester for review.</p></div>
+</div>
+<div class="band" style="border-color:#2E4A7A"><p class="dis"><b>Discuss:</b> What should Mr. Dopp change for next trimester?</p><p class="due"><b>Due / remind:</b> TODAY: End of Trimester 2</p></div>
+
+</section></div>
+<div id="bar"><button id="pv" aria-label="Previous slide">◀</button><select id="jump" aria-label="Go to slide"></select><button id="td">Today</button><button id="nx" aria-label="Next slide">▶</button></div>
+<script>
+(function(){
+var S=[].slice.call(document.querySelectorAll('#stage>section')),i=0,stage=document.getElementById('stage'),sel=document.getElementById('jump');
+var MAP={"2026-12-01": 4, "2026-12-02": 5, "2026-12-03": 6, "2026-12-04": 7, "2026-12-08": 9, "2026-12-09": 10, "2026-12-10": 11, "2026-12-11": 12, "2026-12-15": 13, "2026-12-16": 15, "2026-12-17": 16, "2026-12-18": 17, "2027-01-05": 18, "2027-01-06": 19, "2027-01-07": 20, "2027-01-08": 21, "2027-01-12": 23, "2027-01-13": 24, "2027-01-14": 25, "2027-01-15": 26, "2027-01-19": 27, "2027-01-20": 28, "2027-01-21": 29, "2027-01-22": 30, "2027-01-26": 31, "2027-01-27": 32, "2027-01-28": 34, "2027-02-02": 35, "2027-02-03": 36, "2027-02-04": 37, "2027-02-05": 38, "2027-02-09": 39, "2027-02-10": 41, "2027-02-11": 42, "2027-02-12": 43, "2027-02-16": 44, "2027-02-17": 45, "2027-02-18": 46, "2027-02-19": 47, "2027-02-23": 48, "2027-02-24": 50, "2027-02-25": 51, "2027-02-26": 52, "2027-03-02": 54, "2027-03-03": 55, "2027-03-04": 56, "2027-03-05": 57};
+S.forEach(function(s,k){var t=(s.querySelector('h1,h2')||{}).textContent||'';var e=(s.querySelector('.eyebrow,.deye')||{}).textContent||'';
+ var o=document.createElement('option');o.value=k;o.textContent=(k+1)+'. '+(e.indexOf('DAY ')===0?e.split(' · ').slice(0,2).join(' ')+' — ':'')+t;sel.appendChild(o);});
+function fit(){var sc=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform='translate('+((innerWidth-1920*sc)/2)+'px,'+((innerHeight-1080*sc)/2)+'px) scale('+sc+')';}
+function go(k,push){i=Math.max(0,Math.min(S.length-1,k));S.forEach(function(s,j){s.classList.toggle('on',j===i)});sel.value=i;if(push!==false)history.replaceState(null,'','#slide-'+(i+1));}
+function today(){var t=new Date(),d=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+ if(MAP[d])return MAP[d]-1;var ks=Object.keys(MAP).sort();for(var k=0;k<ks.length;k++)if(ks[k]>d)return MAP[ks[k]]-1;return 0;}
+document.getElementById('pv').onclick=function(){go(i-1)};document.getElementById('nx').onclick=function(){go(i+1)};
+document.getElementById('td').onclick=function(){go(today())};sel.onchange=function(){go(+sel.value)};
+addEventListener('keydown',function(e){if(e.target===sel)return;if(['ArrowRight','PageDown',' '].indexOf(e.key)>=0){e.preventDefault();go(i+1)}else if(['ArrowLeft','PageUp'].indexOf(e.key)>=0){e.preventDefault();go(i-1)}else if(e.key==='Home')go(0);else if(e.key==='t'||e.key==='T')go(today());});
+var x0=null;addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
+addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>60)go(i+(dx<0?1:-1));x0=null});
+addEventListener('resize',fit);fit();
+var h=/#slide-(\d+)/.exec(location.hash);go(h?+h[1]-1:today(),!!h);
+})();
+</script></body></html>

@@ -2,7 +2,7 @@
  * Shows ONLY on Mr. Dopp's teacher test account (Alsmypal): a server-confirmed permanent account
  * (dopp_remember.perm + srv) that is not the Pilot demo account (dopp_demo).
  * A small 🧑‍🏫 button (left side, above My Checklist) opens big, smart-board-sized links to the Discuss Today deck
- * (jumps to today's slide), Teacher Dashboard, Timer, Live hosts and Schoology. Links open in a new tab,
+ * (doppsclass.com/discuss.html, opens on today's slide; plus the Google Slides copy), Teacher Dashboard, Timer, Live hosts and Schoology. Links open in a new tab,
  * so the student view stays where it was.
  * Alt+T opens/closes it. "Hide for now" hides the button until this tab is closed (Alt+T brings it back).
  * Device override: ?teachertools=on or ?teachertools=off (remembered on this device).
@@ -12,7 +12,8 @@
   window.DoppTeacherQuick = true;
   try { if (window.top !== window.self) return; } catch (e) { return; }
 
-  var DECK = 'https://claude.ai/artifact/KzjrSLxaqbMVjVY5en7KRA';
+  var DECK = '/discuss.html';   // no-login copy on doppsclass.com (opens on today's slide)
+  var GSLIDES = 'https://docs.google.com/presentation/d/1Cmu5MWana0-Gi6CSOOhhRDl-h3NN2LD0RV-vVVyJwWo/edit';   // doppa@d93mail.com copy
   var DAYS = {"2026-12-01": [1, 4, "Welcome to WELL 255"], "2026-12-02": [2, 5, "Rules & expectations"], "2026-12-03": [3, 6, "College sign-up · Part 1: CSI"], "2026-12-04": [4, 7, "College sign-up · Part 2: Advanced Opportunities"], "2026-12-08": [5, 9, "Your total health & what affects it"], "2026-12-09": [6, 10, "Health risks & promoting wellness"], "2026-12-10": [7, 11, "Health skills, decisions & goals"], "2026-12-11": [8, 12, "Being a health-literate consumer"], "2026-12-15": [9, 13, "Unit 1 review & test"], "2026-12-16": [10, 15, "Self-esteem, identity & character"], "2026-12-17": [11, 16, "Expressing emotions in healthy ways"], "2026-12-18": [12, 17, "What stress is & how the body responds"], "2027-01-05": [13, 18, "Managing stress & building resilience"], "2027-01-06": [14, 19, "Mental disorders, depression & anxiety"], "2027-01-07": [15, 20, "Suicide prevention & getting help"], "2027-01-08": [16, 21, "Unit 2 review & test"], "2027-01-12": [17, 23, "Healthy relationships & communication"], "2027-01-13": [18, 24, "Peer pressure & unhealthy relationships"], "2027-01-14": [19, 25, "Healthy family relationships"], "2027-01-15": [20, 26, "Help for families + family project launch"], "2027-01-19": [21, 27, "Family project work day"], "2027-01-20": [22, 28, "Safe friendships & peer pressure"], "2027-01-21": [23, 29, "Dating & practicing abstinence"], "2027-01-22": [24, 30, "Causes of conflict & resolving it"], "2027-01-26": [25, 31, "Violence, bullying & abuse"], "2027-01-27": [26, 32, "Unit 3 review & test"], "2027-01-28": [27, 34, "Nutrients & MyPlate"], "2027-02-02": [28, 35, "Food labels & healthy eating patterns"], "2027-02-03": [29, 36, "Healthy weight & the Weight Control Quest"], "2027-02-04": [30, 37, "Eating disorders & a positive relationship with food"], "2027-02-05": [31, 38, "Physical activity, fitness & Dance Day"], "2027-02-09": [32, 39, "Unit 4 review & projects"], "2027-02-10": [33, 41, "Personal health care: skin, teeth, eyes, ears"], "2027-02-11": [34, 42, "Skeletal & muscular systems"], "2027-02-12": [35, 43, "The nervous system"], "2027-02-16": [36, 44, "Heart, lungs & digestion"], "2027-02-17": [37, 45, "Endocrine system, puberty & reproductive health"], "2027-02-18": [38, 46, "First aid, CPR & AED"], "2027-02-19": [39, 47, "Medical emergencies & disaster prep"], "2027-02-23": [40, 48, "Unit 5 review & test"], "2027-02-24": [41, 50, "Spotlight: medicines, tobacco, alcohol & drugs"], "2027-02-25": [42, 51, "Spotlight: communicable & noncommunicable diseases"], "2027-02-26": [43, 52, "Spotlight: life cycle, safety & community health"], "2027-03-02": [44, 54, "Catch-up day"], "2027-03-03": [45, 55, "Catch-up + Final Exam review"], "2027-03-04": [46, 56, "Final Exam"], "2027-03-05": [47, 57, "Last day: wrap-up & exit survey"]}
 ;   // date → [class day, deck slide, title]
 
@@ -71,7 +72,7 @@
                  : link('📋', 'Discuss Today deck', DECK, 'Trimester 2 is over', 'tq-main');
     var pan = document.createElement('div'); pan.id = 'tq-pan'; pan.setAttribute('role', 'dialog'); pan.setAttribute('aria-label', 'Teacher quick tools');
     pan.innerHTML = '<h4>🧑‍🏫 Teacher tools</h4>' + main +
-      link('🗂', 'Discuss Today deck', DECK, 'All 47 days') +
+      link('🗂', 'Google Slides copy', GSLIDES, 'doppa@d93mail.com · editable') +
       link('📊', 'Teacher Dashboard', '/teacher.html') +
       '<div class="tq-row">' + link('⏱', 'Timer', '/timer.html') + link('📚', 'Schoology', 'https://d93.schoology.com/home') + '</div>' +
       '<div class="tq-row">' + link('🎮', 'Live Host', '/live_host.html') + link('🪙', 'Coin Quest Live', '/coin_host.html') + '</div>' +
