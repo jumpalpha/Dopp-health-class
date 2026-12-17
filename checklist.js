@@ -375,11 +375,12 @@
       let its = chapterItems(c, false);
       if (lightReq) {   // LIGHT TRACK: reading + Classwork Learn + Mastery (vocab games stay optional practice)
         const lb = Number(learn[c] != null ? learn[c] : learn[String(c)]) || 0;
+        const lok = lb >= 80 || !!learn['ok' + c];   // 2nd try under 80% counts as done (2026-12-17)
         const unitN = c === 27 ? 5 : c <= 18 ? 6 : c <= 22 ? 7 : c <= 25 ? 8 : 9;   // Ch 27 is in Classwork Unit 5
         its = its.filter(i => !/^vocab:/.test(i.id));
         its.splice(1, 0, finish({ id: 'learn:ch' + c, kind: 'auto', label: 'Classwork: Learn the words (80%+)',
-          status: lb >= 80 ? 'complete' : lb > 0 ? 'in_progress' : 'not_started',
-          detail: lb ? 'best ' + lb + '%' + (lb >= 80 ? '' : ' · need 80%') : 'match every word to its meaning · retakes allowed',
+          status: lok ? 'complete' : lb > 0 ? 'in_progress' : 'not_started',
+          detail: lb ? 'best ' + lb + '%' + (lb >= 80 ? '' : lok ? ' · done (2 tries) · review missed words' : ' · need 80% or a 2nd try') : 'match every word to its meaning · retakes allowed',
           href: 'classwork.html?unit=' + unitN }));
         if (TESTED.indexOf(c) >= 0) its.push(chTestItem(c));
         its.forEach(i => { i.light = true; });

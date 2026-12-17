@@ -246,7 +246,8 @@ let view = { ch: null, step: 'learn' };   // ch = chapter number, or 'unit' (Uni
 const termByN = n => U.terms[n - 1];
 const chWords = c => U.terms.map((w, i) => Object.assign({ n: i + 1 }, w)).filter(w => w.c === c);
 const learnBest = c => Number((W.learn_best || {})[c] || 0);
-const learnOk = c => learnBest(c) >= R.learnPass;
+const learnCleared = c => !!(W.learn_best || {})['ok' + c];   // 2026-12-17: 2nd try under 80% may move on
+const learnOk = c => learnBest(c) >= R.learnPass || learnCleared(c);
 const chOpen = c => c >= 17 || U.chapters.filter(x => x < c).every(learnOk);   // 2026-11-18: Ch 17–28 light track open from the start, any order
 const chStories = c => ((W.ch_stories || {})[c] || [null, null, null]);
 const storiesDone = c => chStories(c).filter(Boolean).length;
@@ -325,7 +326,7 @@ function hub(st, banner) {
       if (w && w.status === 'submitted') pills = `<span class="pill ok">✓ Turned in · ${w.final_score}%</span>` + (w.unit_best ? `<span class="pill ${w.unit_best >= 80 ? 'ok' : 'go'}">Unit Test ${w.unit_best}%</span>` : '');
       else if (w) {
         const lb = w.learn_best || {}, cs = w.ch_stories || {};
-        const learned = u.chapters.filter(c => Number(lb[c] || 0) >= 80).length;
+        const learned = u.chapters.filter(c => Number(lb[c] || 0) >= 80 || lb['ok' + c]).length;
         const st3 = u.chapters.reduce((t, c) => t + (cs[c] || []).filter(Boolean).length, 0);
         pills = `<span class="pill ${learned === u.chapters.length ? 'ok' : 'go'}">Learned ${learned}/${u.chapters.length} chapters</span><span class="pill">Stories ${st3}/${u.chapters.reduce((t, c) => t + Math.min(3, Math.floor(u.terms.filter(x => x.c === c && x.s).length / 2)), 0)}</span>`;
       }
@@ -389,14 +390,15 @@ function stepLearn(c, el) {
   if (!learn) {
     const res = learnResult && learnResult.chapter === c ? learnResult : null;
     el.innerHTML = `<div class="card"><h2>Learn the words</h2>
-      <p>Match every Chapter ${c} word with its definition. The list has every definition from this chapter plus a few from other chapters, and you can use any definition more than once, so read carefully. You need <b>${R.learnPass}%</b> to move on. You can retake it (15 minutes apart). Your grade is the <b>average of all your tries</b>, so do your best every time.</p>
-      ${res ? `<div class="banner ${res.score >= R.learnPass ? 'b-good' : 'b-mid'}">Last try: <b>${res.score}%</b> (${res.right}/${res.total}). ${res.passed ? (res.score >= R.learnPass ? 'Passed! The next chapter is open.' : 'You already passed with your best score.') : 'Study the ones you missed and try again.'}</div>` : ''}
+      <p>Match every Chapter ${c} word with its definition. The list has every definition from this chapter plus a few from other chapters, and you can use any definition more than once, so read carefully. Aim for <b>${R.learnPass}%</b>. If you don't get there on your first try, you get one more try (15 minutes apart), and after that second try you can move on with any score. You can still retake it later. Your grade is the <b>average of all your tries</b>, so do your best every time.</p>
+      ${res ? `<div class="banner ${res.score >= R.learnPass ? 'b-good' : 'b-mid'}">Last try: <b>${res.score}%</b> (${res.right}/${res.total}). ${res.passed ? (res.score >= R.learnPass ? 'Passed! The next chapter is open.' : 'You already passed with your best score.') : res.cleared || learnCleared(c) ? 'You missed some words, so review them below. You can move on to the next part now, and you can retake Learn later to raise your grade.' : 'Study the ones you missed and try again. After this next try you can move on with any score.'}</div>` : ''}
+      ${!res && learnCleared(c) && !(learnBest(c) >= R.learnPass) ? '<div class="banner b-mid">You can move on. You missed some words, so review them in Practice or the chapter.</div>' : ''}
       <p>Best: <b>${learnBest(c)}%</b> · Grade (average): <b>${learnGrade(c)}%</b> · Tries: ${(W.learn_tries || {})[c] || 0}</p>
       <div class="row"><button class="btn btn-gold" id="lgo" data-wait="L${c}" data-label="${(W.learn_tries || {})[c] ? 'Try again' : 'Start Learn'}" ${waitLeft('L' + c) ? 'disabled' : ''}>${waitLeft('L' + c) ? 'Retake in ' + mmss(waitLeft('L' + c)) : (W.learn_tries || {})[c] ? 'Try again' : 'Start Learn'}</button>
-      ${learnOk(c) ? '<button class="btn btn-ink" id="lnext">Go to Practice →</button>' : ''}</div>
+      ${learnOk(c) ? '<button class="btn btn-ink" id="lnext">' + (learnBest(c) >= R.learnPass ? 'Go to Practice →' : 'Move on to Practice →') + '</button>' : ''}</div>
       ${res && res.misses.length ? (res.reveal
         ? '<h3 style="margin-top:16px">Missed (with the right definition)</h3><div class="words">' + res.misses.map(m => `<div class="w"><b>${esc(m.term)}</b> — ${esc(m.def)}</div>`).join('') + '</div>'
-        : '<h3 style="margin-top:16px">Words you missed</h3><p class="muted">Look these up in the chapter or flashcards. The right definitions show after you pass or after 3 tries.</p><div class="words">' + res.misses.map(m => `<div class="w"><b>${esc(m.term)}</b></div>`).join('') + '</div>') : ''}</div>`;
+        : '<h3 style="margin-top:16px">Words you missed</h3><p class="muted">Look these up in the chapter or flashcards. The right definitions show after you pass or after your second try.</p><div class="words">' + res.misses.map(m => `<div class="w"><b>${esc(m.term)}</b></div>`).join('') + '</div>') : ''}</div>`;
     $('lgo').onclick = async () => {
       $('lgo').disabled = true;
       try { learn = await rpc('cw_learn_start', { p_unit: U.unit, p_ch: c }); learn.answers = learn.words.map(() => -1); learnResult = null; stepLearn(c, el); }
