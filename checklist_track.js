@@ -176,6 +176,18 @@
         return r;
       });
     },
+    // after 2+ finished rounds under 70%, the student may choose to move on (cl_vocab_move_on, supabase/move_on_choice.sql)
+    vocabMoveOn: function (chapter, mode) {
+      var s = session();
+      if (!s) return Promise.resolve({ ok: false, reason: 'not signed in' });
+      return fetch(URL + '/rest/v1/rpc/cl_vocab_move_on', {
+        method: 'POST',
+        headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_student_id: s.id, p_pin_hash: s.pin, p_trimester: s.tri, p_chapter: chapter, p_item: mode })
+      }).then(function (r) { return r.json().then(function (j) { return r.ok ? j : { ok: false, reason: (j && j.message) || r.status }; }); })
+        .then(function (r) { if (r && r.ok) localMark('vocab', chapter, mode, r.pct); return r; })
+        .catch(function () { return { ok: false, reason: 'offline' }; });
+    },
     signedIn: function () { return !!session(); },
     _needSeconds: needSeconds
   };

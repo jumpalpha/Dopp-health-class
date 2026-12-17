@@ -945,21 +945,21 @@ const HOWTO = {
     'Then tap <b>✓ Got It</b> or <b>✗ Still Learning</b>. (You have to flip before you can choose.)',
     'Be honest — only tap Got It if you really knew it.',
     'Go through the <b>whole deck</b> to the results screen.',
-    'Mark <b>70% or more</b> as Got It (after flipping).'],
+    'Mark <b>70% or more</b> as Got It (after flipping). Under 70% twice? You can choose to move on and review later.'],
   speedquiz: [
     'Pick the term that matches the definition <b>before the timer runs out</b>. Timeouts don\'t count.',
     'Answer <b>every question</b> to reach the results screen.',
-    'Get <b>70% or more</b> correct.'],
+    'Get <b>70% or more</b> correct. Under 70% twice? You can choose to move on and review later.'],
   wordbuild: [
     'Build each word with the letter tiles (or use “3 choices”), then check it.',
     '<b>Skip</b> and <b>Reveal answer</b> don\'t count as answers.',
     'Finish <b>every word</b> to reach the results screen.',
-    'Get <b>70% or more</b> correct.'],
+    'Get <b>70% or more</b> correct. Under 70% twice? You can choose to move on and review later.'],
   conceptmap: [
     'For each term, first pick what it <b>means</b>, then pick the <b>big idea</b> it belongs to. Each big idea says what belongs in it.',
     'A term counts only when <b>both</b> answers are right. Every answer tells you why.',
     'Finish <b>every term</b> to reach the results screen.',
-    'Get <b>70% or more</b> correct.']
+    'Get <b>70% or more</b> correct. Under 70% twice? You can choose to move on and review later.']
 };
 function renderHowTo() {
   const el = document.getElementById('howto'); if (!el) return;
@@ -1392,7 +1392,20 @@ function renderResults() {
       'not signed in': 'Your sign-in expired — sign in again on the Quest page.'
     }[r && r.reason] || ('It didn\'t save (' + (r && r.reason || 'unknown error') + ').');
     el.style.color = ok ? 'var(--emerald)' : 'var(--crimson)';
-    el.textContent = ok ? '✓ Saved — counts on your checklist!' : '✗ Not checked off. ' + why + ' Try again!';
+    if (!ok && r && r.can_move_on) {
+      const mode = gameMode, ch = chapterNum;
+      el.innerHTML = '✗ Under 70% again. You missed some terms, so review them. You can play again, or choose to move on with this score.'
+        + '<div style="margin-top:10px"><button class="btn btn-next" id="cl-moveon">Move on with my score →</button></div>';
+      document.getElementById('cl-moveon').onclick = function () {
+        this.disabled = true;
+        ChecklistTrack.vocabMoveOn(ch, mode).then(m => {
+          el.style.color = m && m.ok ? 'var(--emerald)' : 'var(--crimson)';
+          el.textContent = m && m.ok ? '✓ Moved on (' + m.pct + '%). It counts on your checklist. Review the terms you missed before the test!' : '✗ Couldn\'t save (' + (m && m.reason || 'error') + '). Try again.';
+        });
+      };
+      return;
+    }
+    el.textContent = ok ? '✓ Saved — counts on your checklist!' : '✗ Not checked off. ' + why + (r && r.reason === 'score below 70%' && r.tries === 1 ? ' Try once more. If you\'re still under 70% after this next round, you can choose to move on.' : ' Try again!');
   });
   if (gameMode === 'conceptmap' && cm) document.getElementById('game-content').insertAdjacentHTML('beforeend', cmMapHTML(true));
   document.getElementById('progress-fill').style.width = '100%';

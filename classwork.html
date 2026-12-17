@@ -248,6 +248,7 @@ const chWords = c => U.terms.map((w, i) => Object.assign({ n: i + 1 }, w)).filte
 const learnBest = c => Number((W.learn_best || {})[c] || 0);
 const learnCleared = c => !!(W.learn_best || {})['ok' + c];   // 2026-12-17: 2nd try under 80% may move on
 const learnOk = c => learnBest(c) >= R.learnPass || learnCleared(c);
+const canMoveOn = c => !learnOk(c) && Number((W.learn_tries || {})[c] || 0) >= 2;   // 2nd try under 80%: student may choose to move on
 const chOpen = c => c >= 17 || U.chapters.filter(x => x < c).every(learnOk);   // 2026-11-18: Ch 17–28 light track open from the start, any order
 const chStories = c => ((W.ch_stories || {})[c] || [null, null, null]);
 const storiesDone = c => chStories(c).filter(Boolean).length;
@@ -390,12 +391,12 @@ function stepLearn(c, el) {
   if (!learn) {
     const res = learnResult && learnResult.chapter === c ? learnResult : null;
     el.innerHTML = `<div class="card"><h2>Learn the words</h2>
-      <p>Match every Chapter ${c} word with its definition. The list has every definition from this chapter plus a few from other chapters, and you can use any definition more than once, so read carefully. Aim for <b>${R.learnPass}%</b>. If you don't get there on your first try, you get one more try (15 minutes apart), and after that second try you can move on with any score. You can still retake it later. Your grade is the <b>average of all your tries</b>, so do your best every time.</p>
-      ${res ? `<div class="banner ${res.score >= R.learnPass ? 'b-good' : 'b-mid'}">Last try: <b>${res.score}%</b> (${res.right}/${res.total}). ${res.passed ? (res.score >= R.learnPass ? 'Passed! The next chapter is open.' : 'You already passed with your best score.') : res.cleared || learnCleared(c) ? 'You missed some words, so review them below. You can move on to the next part now, and you can retake Learn later to raise your grade.' : 'Study the ones you missed and try again. After this next try you can move on with any score.'}</div>` : ''}
-      ${!res && learnCleared(c) && !(learnBest(c) >= R.learnPass) ? '<div class="banner b-mid">You can move on. You missed some words, so review them in Practice or the chapter.</div>' : ''}
+      <p>Match every Chapter ${c} word with its definition. The list has every definition from this chapter plus a few from other chapters, and you can use any definition more than once, so read carefully. Aim for <b>${R.learnPass}%</b>. If you're still under that after your second try (15 minutes apart), you can choose to move on with your score. You can still retake it later. Your grade is the <b>average of all your tries</b>, so do your best every time.</p>
+      ${res ? `<div class="banner ${res.score >= R.learnPass ? 'b-good' : 'b-mid'}">Last try: <b>${res.score}%</b> (${res.right}/${res.total}). ${res.passed ? (res.score >= R.learnPass ? 'Passed! The next chapter is open.' : 'You already passed with your best score.') : learnOk(c) ? 'You moved on. Review the words you missed below.' : canMoveOn(c) ? 'You missed some words, so review them below. You can try again, or choose to move on with this score.' : 'Study the ones you missed and try again. If you\'re still under ' + R.learnPass + '% after this next try, you can choose to move on.'}</div>` : ''}
+      ${!res && canMoveOn(c) ? '<div class="banner b-mid">You\'re under ' + R.learnPass + '% after 2 tries. You can try again, or choose to move on with your best score and review the words you missed.</div>' : ''}
       <p>Best: <b>${learnBest(c)}%</b> · Grade (average): <b>${learnGrade(c)}%</b> · Tries: ${(W.learn_tries || {})[c] || 0}</p>
       <div class="row"><button class="btn btn-gold" id="lgo" data-wait="L${c}" data-label="${(W.learn_tries || {})[c] ? 'Try again' : 'Start Learn'}" ${waitLeft('L' + c) ? 'disabled' : ''}>${waitLeft('L' + c) ? 'Retake in ' + mmss(waitLeft('L' + c)) : (W.learn_tries || {})[c] ? 'Try again' : 'Start Learn'}</button>
-      ${learnOk(c) ? '<button class="btn btn-ink" id="lnext">' + (learnBest(c) >= R.learnPass ? 'Go to Practice →' : 'Move on to Practice →') + '</button>' : ''}</div>
+      ${canMoveOn(c) ? '<button class="btn btn-ink" id="lmove">Move on with ' + learnBest(c) + '% →</button>' : ''}${learnOk(c) ? '<button class="btn btn-ink" id="lnext">' + (learnBest(c) >= R.learnPass ? 'Go to Practice →' : 'Move on to Practice →') + '</button>' : ''}</div>
       ${res && res.misses.length ? (res.reveal
         ? '<h3 style="margin-top:16px">Missed (with the right definition)</h3><div class="words">' + res.misses.map(m => `<div class="w"><b>${esc(m.term)}</b> — ${esc(m.def)}</div>`).join('') + '</div>'
         : '<h3 style="margin-top:16px">Words you missed</h3><p class="muted">Look these up in the chapter or flashcards. The right definitions show after you pass or after your second try.</p><div class="words">' + res.misses.map(m => `<div class="w"><b>${esc(m.term)}</b></div>`).join('') + '</div>') : ''}</div>`;
@@ -403,6 +404,12 @@ function stepLearn(c, el) {
       $('lgo').disabled = true;
       try { learn = await rpc('cw_learn_start', { p_unit: U.unit, p_ch: c }); learn.answers = learn.words.map(() => -1); learnResult = null; stepLearn(c, el); }
       catch (e) { toast(e.message); $('lgo').disabled = false; }
+    };
+    if ($('lmove')) $('lmove').onclick = async () => {
+      if (!confirm('Move on with ' + learnBest(c) + '%? Your grade stays the average of your tries, and you can still retake Learn later.')) return;
+      $('lmove').disabled = true;
+      try { W = await rpc('cw_learn_move_on', { p_unit: U.unit, p_ch: c }); learnResult = null; toast('Moved on. Review the words you missed!'); view.step = 'practice'; draw(); }
+      catch (e) { toast(e.message); $('lmove').disabled = false; }
     };
     if ($('lnext')) $('lnext').onclick = () => { view.step = 'practice'; draw(); };
     return;
