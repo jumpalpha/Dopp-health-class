@@ -7,7 +7,7 @@
 //   pf:K  approved proof (proof.html) % x points               op    Outcomes Paper (turned in) prescreen expected %    fin   Financial submitted on the site = 100% until graded    fg    Four Generations (turned in) estimate %    fc    Family Chart (turned in) estimate %    gc    Goal Writing (turned in) coach estimate %    tt    25 Things score (list 35 + notes 15) % x points    wc    Weight Control certificate turned in: 100%, stamped half points 50%    rc    Reading Check certificate turned in: 100% (level/speed never count)
 window.GRADES_T2 = {
   term: '2026-T2',
-  updated: '2026-12-14 (Thu/Fri due dates moved to Wednesday)',
+  updated: '2026-12-17 (Final Exam due Thu Mar 4)',
   items: [
     { n: '00a - Part 1: CSI Sign-up (proof)', cat: 'Classwork', pts: 10, due: '2026-12-10', src: 'pf:csi' },
     { n: '00b - Part 2: Advanced Opportunities Sign-up (proof)', cat: 'Classwork', pts: 10, due: '2026-12-10', src: 'pf:ao' },
@@ -50,7 +50,7 @@ window.GRADES_T2 = {
     { n: 'Unit 5 Test (doppsclass)', cat: 'Tests', pts: 200, due: '2027-02-24', src: 'ut:5' },
     { n: '00 - Poster (Optional)', cat: 'Projects', pts: 100, due: '2027-02-24', src: 'pf:poster' },
     { n: '28 - Wellness Final Outcomes Paper', cat: 'Projects', pts: 200, due: '2027-02-23', src: 'op' },
-    { n: 'Final Exam (doppsclass)', cat: 'Tests', pts: 400, due: '2027-03-03', src: 'fe' },
+    { n: 'Final Exam (doppsclass)', cat: 'Tests', pts: 400, due: '2027-03-04', src: 'fe' },
     { n: 'Doppsclass.com "Checklist" Progress', cat: 'Classwork', pts: 300, due: '2027-03-03', src: 'cl' }
   ]
 };
