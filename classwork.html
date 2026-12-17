@@ -374,7 +374,7 @@ function draw() {
 
 function paneChapter(c) {
   const p = $('pane'), ok = learnOk(c);
-  const steps = [['learn', '1. Learn', true, ok], ['practice', '2. Practice', ok, false], ['test', '3. Chapter Test', ok, !!(W.ch_test || {})[c]], ['stories', '4. Stories', ok, storiesDone(c) >= need(c)]];
+  const steps = [['learn', '1. Learn', true, ok], ['practice', '2. Practice', ok, practiceDone(c)], ['test', '3. Chapter Test', ok, !!(W.ch_test || {})[c]], ['stories', '4. Stories', ok, storiesDone(c) >= need(c)]];
   p.innerHTML = `<div class="card" style="padding:12px 18px"><b style="font-family:Cinzel,serif;font-size:18px">Chapter ${c}</b>
       <span class="muted"> · ${chWords(c).length} words · Learn best ${learnBest(c)}%${(W.ch_test || {})[c] ? ' · Test best ' + W.ch_test[c].best + '%' : ''} · Stories ${storiesDone(c)}/${need(c)}</span></div>
     <div class="steps">${steps.map(([k, l, open, done]) => `<button class="step${view.step === k ? ' on' : ''}${done ? ' done' : ''}" data-step="${k}" ${open ? '' : 'disabled'}>${l}</button>`).join('')}</div>
@@ -431,7 +431,16 @@ function stepLearn(c, el) {
 }
 
 // 2. PRACTICE — flashcards + matching on this chapter's words (no points)
-let practiceMode = 'flash', deck = null, deckCh = null, di = 0, flipped = false, round = null;
+let practiceMode = 'flash', deck = null, deckCh = null, di = 0, flipped = false, round = null, seen = new Set();
+// 2026-12-17: Practice gets a ✓ (this device only, not graded or required) after one full flashcard pass or one cleared matching round
+const pracKey = c => 'cw_prac_' + TRI + '_' + (localStorage.getItem('qSID_' + TRI) || 'anon') + '_' + c;
+const practiceDone = c => { try { return localStorage.getItem(pracKey(c)) === '1'; } catch (e) { return false; } };
+function markPractice(c) {
+  if (c == null || practiceDone(c)) return;
+  try { localStorage.setItem(pracKey(c), '1'); } catch (e) {}
+  const b = document.querySelector('[data-step="practice"]'); if (b) b.classList.add('done');
+  toast('✓ Practice done! Take the Chapter Test when you\'re ready.');
+}
 function stepPractice(c, el) {
   el.innerHTML = `<div class="card"><h2>Practice</h2><p class="muted">No points. Practice until you know these cold, then take the Chapter Test.</p>
     <div class="row"><button class="btn btn-sm ${practiceMode === 'flash' ? 'btn-ink' : 'btn-ghost'}" data-m="flash">🃏 Flashcards</button>
@@ -448,8 +457,9 @@ function wordList(el, words) {
   el.innerHTML = '<div class="words">' + words.map(w => `<div class="w"><b>${esc(w.t)}</b>${w.x ? '<span class="x">extra</span>' : ''} — ${esc(w.d)}</div>`).join('') + '</div>';
 }
 function flashcards(el, words) {
-  if (!deck) { deck = shuffle(words); di = 0; flipped = false; }
-  const w = deck[di];
+  if (!deck) { deck = shuffle(words); di = 0; flipped = false; seen = new Set(); }
+  const w = deck[di]; seen.add(di);
+  if (seen.size >= deck.length) markPractice(deckCh);
   el.innerHTML = `<div class="flash${flipped ? ' back' : ''}" id="card" tabindex="0" role="button" aria-label="Flip card">${flipped ? esc(w.d) : esc(w.t)}</div>
     <div class="row" style="justify-content:space-between"><button class="btn btn-sm btn-ghost" id="prev">← Back</button>
     <span class="muted">${di + 1} / ${deck.length} · tap the card to flip</span><button class="btn btn-sm btn-ghost" id="next">Next →</button></div>
@@ -474,7 +484,7 @@ function matching(el, words) {
     if (round.sel == null) { toast('Tap a word first.'); return; }
     const a = round.left[round.sel], z = round.right[+b.dataset.r];
     if (a.w === z.w) { a.done = z.done = true; round.sel = null;
-      if (round.left.every(x => x.done)) { toast('Round cleared! New words coming up.'); setTimeout(() => matching(el, words), 700); }
+      if (round.left.every(x => x.done)) { toast('Round cleared! New words coming up.'); markPractice(deckCh); setTimeout(() => matching(el, words), 700); }
       matching(el, words);
     } else { b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 500); }
   });
