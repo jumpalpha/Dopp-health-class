@@ -570,3 +570,9 @@ document.addEventListener('click', function (e) {
   var s = document.createElement('script'); s.src = '/nav_menu.js'; s.defer = true;
   (document.head || document.documentElement).appendChild(s);
 })();
+// Teacher Quick Tools (2026-12-17): 🧑‍🏫 button on Mr. Dopp's teacher test account only. See teacher_quick.js.
+(function () {
+  if (window.DoppTeacherQuick || document.querySelector('script[src="/teacher_quick.js"]')) return;
+  var s = document.createElement('script'); s.src = '/teacher_quick.js'; s.defer = true;
+  (document.head || document.documentElement).appendChild(s);
+})();
