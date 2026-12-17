@@ -7,7 +7,7 @@
 //   pf:K  approved proof (proof.html) % x points               op    Outcomes Paper (turned in) prescreen expected %    fin   Financial submitted on the site = 100% until graded    fg    Four Generations (turned in) estimate %    fc    Family Chart (turned in) estimate %    gc    Goal Writing (turned in) coach estimate %    tt    25 Things score (list 35 + notes 15) % x points    wc    Weight Control certificate turned in: 100%, stamped half points 50%    rc    Reading Check certificate turned in: 100% (level/speed never count)
 window.GRADES_T2 = {
   term: '2026-T2',
-  updated: '2026-12-17 (Final Exam due Thu Mar 4)',
+  updated: '2026-12-17 (Goal Writing due Tue Jan 5)',
   items: [
     { n: '00a - Part 1: CSI Sign-up (proof)', cat: 'Classwork', pts: 10, due: '2026-12-10', src: 'pf:csi' },
     { n: '00b - Part 2: Advanced Opportunities Sign-up (proof)', cat: 'Classwork', pts: 10, due: '2026-12-10', src: 'pf:ao' },
@@ -20,7 +20,7 @@ window.GRADES_T2 = {
     { n: '04 - Unit 1 (Chapter 1 & 2) - Classwork', cat: 'Classwork', pts: 100, due: '2026-12-15', src: 'cw:1' },
     { n: 'Unit 1 Test (doppsclass)', cat: 'Tests', pts: 200, due: '2026-12-15', src: 'ut:1' },
     { n: 'Chapter 3 Test (doppsclass)', cat: 'Tests', pts: 100, due: '2027-01-05', src: 'ch:3' },
-    { n: '09 - Goal Writing', cat: 'Classwork', pts: 100, due: '2026-12-16', src: 'gc' },
+    { n: '09 - Goal Writing', cat: 'Classwork', pts: 100, due: '2027-01-05', src: 'gc' },
     { n: 'Chapter 4 Test (doppsclass)', cat: 'Tests', pts: 100, due: '2027-01-06', src: 'ch:4' },
     { n: 'Chapter 5 Test (doppsclass)', cat: 'Tests', pts: 100, due: '2027-01-11', src: 'ch:5' },
     { n: '8 - Unit 2 (Chapter 3, 4 & 5) - Classwork', cat: 'Classwork', pts: 150, due: '2027-01-11', src: 'cw:2' },
