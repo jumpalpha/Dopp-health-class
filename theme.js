@@ -507,6 +507,35 @@
   }
 })();
 
+/* Sprite Brawl card on the Next.js /arcade/ page (added 2026-12-17).
+   Copies the Sprite Dodge card so it matches, and puts Sprite Brawl just before it with a "New" badge. */
+(function () {
+  if (window.DoppArcadeBrawl) return; window.DoppArcadeBrawl = true;
+  function build() {
+    if (!/^\/arcade\/?$/.test(location.pathname)) return;
+    if (document.querySelector('main a[href="/sprite_brawl.html"]')) return;
+    var ref = document.querySelector('main a[href="/dopp_corner.html"]');
+    if (!ref) return;
+    var c = ref.cloneNode(true);
+    c.setAttribute('href', '/sprite_brawl.html'); c.style.setProperty('--accent', '#FF3B5C');
+    var img = c.querySelector('img'); if (img) { img.setAttribute('src', '/art/sprite_brawl.png'); img.removeAttribute('srcset'); }
+    var badge = c.querySelector('.rounded-full'); if (badge) badge.textContent = '✨ New';
+    var h3 = c.querySelector('h3'); if (h3) h3.textContent = 'Sprite Brawl';
+    var d = c.querySelector('h3 + p'); if (d) d.textContent = '3 vs 3 Vitamin Grab and Showdown with healthy-habit heroes. Hide in bushes, charge your Super, unlock brawlers.';
+    var goal = c.querySelector('.mt-auto .font-mono'); if (goal) goal.textContent = '🎯 Win trophies';
+    ref.parentNode.insertBefore(c, ref);
+  }
+  var queued = false;
+  function schedule() { if (!queued) { queued = true; setTimeout(function () { queued = false; build(); }, 80); } }
+  function start() {
+    if (!document.querySelector('link[href*="/_next/static/"], script[src*="/_next/static/"]')) return;
+    build();
+    new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'complete') setTimeout(start, 300);
+  else window.addEventListener('load', function () { setTimeout(start, 300); });
+})();
+
 /* Coin Quest card on the Next.js /arcade/ page (added 2026-11-13).
    Copies the "How Smart Am I?" card so it matches, and puts Coin Quest right after it. */
 (function () {
