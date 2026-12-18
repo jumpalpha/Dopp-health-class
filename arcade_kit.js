@@ -302,7 +302,7 @@
     }
     const KEYS = { Space: 'tap', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
     document.addEventListener('keydown', e => {
-      if (e.code === 'KeyP' || e.code === 'Escape'){ A.state === 'paused' ? resume() : pause(); return; }
+      if ((e.code === 'KeyP' && !cfg.typing) || e.code === 'Escape'){ A.state === 'paused' ? resume() : pause(); return; }
       if (e.code === 'Enter' && A.state === 'menu'){ start(); return; }
       if (e.code === 'Enter' && A.state === 'over' && Date.now() > overLock){ replay(); return; }
       const t = KEYS[e.code]; if (!t) return;
