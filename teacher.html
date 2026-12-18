@@ -303,6 +303,7 @@ input, select, textarea { color: var(--text); }
   <div class="sb-section">
     <div class="sb-section-label">Overview</div>
     <button class="sb-btn active" onclick="showPage('overview',this)"><span class="sb-btn-icon">📊</span>Overview</button>
+    <button class="sb-btn" onclick="showPage('tests',this)"><span class="sb-btn-icon">💯</span>Test Scores</button>
     <button class="sb-btn" onclick="showPage('progress',this)"><span class="sb-btn-icon">🏆</span>Class Progress</button>
     <button class="sb-btn" onclick="showPage('planner',this)"><span class="sb-btn-icon">📅</span>Week Planner</button>
     <button class="sb-btn" onclick="showPage('tracker',this)"><span class="sb-btn-icon">🗺</span>Realm Tracker</button>
@@ -555,6 +556,15 @@ input, select, textarea { color: var(--text); }
   </div>
 
   <!-- ── WEEK PLANNER ── -->
+  <!-- ── TEST SCORES: every Chapter Test, Unit Test and Final Exam in one table ── -->
+  <div class="page" id="page-tests">
+    <div class="page-hdr">
+      <div class="page-title">Test Scores</div>
+      <div class="page-sub">Every student's Chapter Tests, Unit Tests and Final Exam from doppsclass.com, in one table.</div>
+    </div>
+    <div id="tst-root"></div>
+  </div>
+
   <!-- ── UNIT CLASSWORK (classwork.html): mastery, stories, scores ── -->
   <div class="page" id="page-classwork">
     <div class="page-hdr">
@@ -1614,6 +1624,7 @@ function renderPage(id) {
   else if(id==='fg' && window.renderFgTeacher) renderFgTeacher();
   else if(id==='op' && window.renderOpTeacher) renderOpTeacher();
   else if(id==='finance' && window.renderFinanceTeacher) renderFinanceTeacher();
+  else if(id==='tests' && window.renderTestsTeacher) renderTestsTeacher();
   else if(id==='classwork' && window.renderClassworkTeacher) renderClassworkTeacher();
   else if(id==='finalexam' && window.renderFinalExamTeacher) renderFinalExamTeacher();
 }
@@ -2257,6 +2268,7 @@ renderOverview();
 <script src="finance_teacher.js"></script>
 <script src="classwork_data.js"></script>
 <script src="classwork_teacher.js"></script>
+<script src="tests_teacher.js"></script>
 <script src="final_exam_teacher.js"></script>
 <script src="overview_tiles.js"></script>
 </body>
