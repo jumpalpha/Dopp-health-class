@@ -530,10 +530,10 @@
 
     if (v.start.length) {   // start-of-class items, listed before Realm 1
       const si = v.start.filter(i => i.status !== 'excused'), sd = si.filter(i => i.done).length;
-      // a dropdown like each realm's chapters (Orion 2026-12-18): open for a student until everything in it is done
+      // a dropdown like each realm's chapters (Orion 2026-12-18): starts closed for everyone
       const sAll = si.length && sd === si.length, sDue = si.map(i => i.due).filter(Boolean).sort().pop();
       h += `<section class="cl-realm" id="cl-start" style="--rc:#FF8C00"><h3>🚀 Start of class${sDue ? ` <small>finish by ${esc(fmt(sDue))}</small>` : ''}</h3>
-        <details class="cl-ch"${o.open || (student && si.length && !sAll) ? ' open' : ''}><summary><span class="cl-chn">Intro</span> Do these before Chapter 1
+        <details class="cl-ch"${o.open ? ' open' : ''}><summary><span class="cl-chn">Intro</span> Do these before Chapter 1
           <span class="cl-chm">${sAll ? '<span class="cl-done">✓ Done</span>' : si.length ? sd + '/' + si.length : 'not required'}</span></summary><ul>${v.start.map(i => itemHTML(i, o)).join('')}</ul></details></section>`;
     }
 
