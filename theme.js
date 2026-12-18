@@ -518,10 +518,10 @@
     if (!ref) return;
     var c = ref.cloneNode(true);
     c.setAttribute('href', '/sprite_brawl.html'); c.style.setProperty('--accent', '#FF3B5C');
-    var img = c.querySelector('img'); if (img) { img.setAttribute('src', '/art/sprite_brawl.png'); img.removeAttribute('srcset'); }
-    var badge = c.querySelector('.rounded-full'); if (badge) badge.textContent = '✨ New';
+    var img = c.querySelector('img'); if (img) { img.setAttribute('src', '/art/sprite_brawl.png?v=2'); img.removeAttribute('srcset'); }
+    var badge = c.querySelector('.rounded-full'); if (badge) badge.textContent = '✨ Rebuilt';
     var h3 = c.querySelector('h3'); if (h3) h3.textContent = 'Sprite Brawl';
-    var d = c.querySelector('h3 + p'); if (d) d.textContent = '3 vs 3 Vitamin Grab and Showdown with healthy-habit heroes. Hide in bushes, charge your Super, unlock brawlers.';
+    var d = c.querySelector('h3 + p'); if (d) d.textContent = 'Team up 3 vs 3 against the junk food gang. Grab vitamins, charge your Super, unlock brawlers.';
     var goal = c.querySelector('.mt-auto .font-mono'); if (goal) goal.textContent = '🎯 Win trophies';
     ref.parentNode.insertBefore(c, ref);
   }
