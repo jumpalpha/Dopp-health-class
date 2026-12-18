@@ -270,7 +270,7 @@ input, select, textarea { color: var(--text); }
 <script src="vendor/supabase.js"></script>
 <script src="pet_sprite.js"></script>
 <script src="hero_art.js"></script>
-<script src="checklist.js?v=20261218c"></script>
+<script src="checklist.js?v=20261218d"></script>
 <!-- PWA --><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="app/site-180.png"><meta name="apple-mobile-web-app-title" content="Doppsclass"><meta name="theme-color" content="#140c2e"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><script src="pwa.js" defer></script><!-- /PWA -->
 </head>
 <body>
@@ -305,6 +305,7 @@ input, select, textarea { color: var(--text); }
     <button class="sb-btn active" onclick="showPage('overview',this)"><span class="sb-btn-icon">📊</span>Overview</button>
     <button class="sb-btn" onclick="showPage('tests',this)"><span class="sb-btn-icon">💯</span>Test Scores</button>
     <button class="sb-btn" onclick="showPage('asg',this)"><span class="sb-btn-icon">📋</span>Assignment Grades</button>
+    <button class="sb-btn" onclick="showPage('excuse',this)"><span class="sb-btn-icon">🗂</span>Excuse Plan</button>
     <button class="sb-btn" onclick="showPage('progress',this)"><span class="sb-btn-icon">🏆</span>Class Progress</button>
     <button class="sb-btn" onclick="showPage('planner',this)"><span class="sb-btn-icon">📅</span>Week Planner</button>
     <button class="sb-btn" onclick="showPage('tracker',this)"><span class="sb-btn-icon">🗺</span>Realm Tracker</button>
@@ -573,6 +574,15 @@ input, select, textarea { color: var(--text); }
       <div class="page-sub">Every Schoology assignment that isn't a test, in one table. Scores come from doppsclass.com.</div>
     </div>
     <div id="asg-root"></div>
+  </div>
+
+  <!-- ── EXCUSE PLAN: excuse or reduce work for one student ── -->
+  <div class="page" id="page-excuse">
+    <div class="page-hdr">
+      <div class="page-title">Excuse Plan</div>
+      <div class="page-sub">Excuse one student from parts of the class, or give them less to do. The student only sees "Excused."</div>
+    </div>
+    <div id="ex-root"></div>
   </div>
 
   <!-- ── UNIT CLASSWORK (classwork.html): mastery, stories, scores ── -->
@@ -1636,6 +1646,7 @@ function renderPage(id) {
   else if(id==='finance' && window.renderFinanceTeacher) renderFinanceTeacher();
   else if(id==='tests' && window.renderTestsTeacher) renderTestsTeacher();
   else if(id==='asg' && window.renderGradesTeacher) renderGradesTeacher();
+  else if(id==='excuse' && window.renderExcuseTeacher) renderExcuseTeacher();
   else if(id==='classwork' && window.renderClassworkTeacher) renderClassworkTeacher();
   else if(id==='finalexam' && window.renderFinalExamTeacher) renderFinalExamTeacher();
 }
@@ -1977,17 +1988,18 @@ async function loadProgressData() {
 
   // sprites (teacher-only server function)
   const pets = {};
-  const [petRes, vxRes, clCfgRes, clEvRes] = await Promise.all([
+  const [petRes, vxRes, clCfgRes, clEvRes, exRes] = await Promise.all([
     db.rpc('pet_teacher_summary', { p_teacher_pass: teacherPass(), p_trimester: TRIMESTER }),
     db.rpc('get_verified_xp', { p_trimester: TRIMESTER }),
     db.rpc('cl_teacher_config_get', { p_teacher_pass: teacherPass(), p_trimester: TRIMESTER }),
-    db.rpc('cl_teacher_evidence', { p_teacher_pass: teacherPass(), p_trimester: TRIMESTER, p_student: null })
+    db.rpc('cl_teacher_evidence', { p_teacher_pass: teacherPass(), p_trimester: TRIMESTER, p_student: null }),
+    db.rpc('ex_teacher_list', { p_teacher_pass: teacherPass(), p_trimester: TRIMESTER })   // Excuse Plans
   ]);
   // one progress % everywhere: the trimester checklist % (same number students see on Quest + Checklist)
   const clPct = {};
   if (!clCfgRes.error && !clEvRes.error && window.Checklist) {
     const clCfg = Checklist.config(clCfgRes.data || {}, TRIMESTER);
-    Object.entries(clEvRes.data || {}).forEach(([id, ev]) => { try { clPct[id] = Checklist.build(ev, clCfg).summary.pct; } catch (e) {} });
+    Object.entries(clEvRes.data || {}).forEach(([id, ev]) => { try { clPct[id] = Checklist.build(Object.assign({}, ev, { plan: ((exRes && exRes.data) || {})[id] }), clCfg).summary.pct; } catch (e) {} });
   }
   const vx = {}; (vxRes.data || []).forEach(v => { vx[v.student_id] = v; });
   const note = document.getElementById('pet-note');
@@ -2259,7 +2271,7 @@ function setWqError(msg) {
 // ═══════════════════════════════════════════════════════════
 renderOverview();
 </script>
-<script src="checklist_teacher.js"></script>
+<script src="checklist_teacher.js?v=20261218a"></script>
 <script src="briefing_teacher.js"></script>
 <script src="ask_teacher.js"></script>
 <script src="reading_teacher.js"></script>
@@ -2280,7 +2292,8 @@ renderOverview();
 <script src="classwork_data.js"></script>
 <script src="classwork_teacher.js"></script>
 <script src="grades_t2.js?v=20261218a"></script>
-<script src="tests_teacher.js?v=20261218b"></script>
+<script src="tests_teacher.js?v=20261218c"></script>
+<script src="excuse_teacher.js?v=20261218a"></script>
 <script src="final_exam_teacher.js"></script>
 <script src="overview_tiles.js"></script>
 </body>

@@ -23,7 +23,10 @@
     try {
       const [cfg, roster] = await Promise.all([rpc('cl_teacher_config_get'), rpc('cl_teacher_roster')]);
       S.saved = cfg || {}; S.cfg = C.config(S.saved, TRIMESTER); S.roster = roster || [];
-      if (all !== false) S.ev = (await rpc('cl_teacher_evidence', { p_student: null })) || {};
+      if (all !== false) {
+        const [ev, plans] = await Promise.all([rpc('cl_teacher_evidence', { p_student: null }), rpc('ex_teacher_list')]);
+        S.ev = ev || {}; Object.entries(plans || {}).forEach(([id, p]) => { if (S.ev[id]) S.ev[id].plan = p; });   // Excuse Plans
+      }
       S.loaded = true; S.err = '';
     } catch (e) {
       S.err = missingDb(e) ? 'db' : (e.message || String(e));
@@ -33,7 +36,7 @@
   }
   async function reloadStudent(id) {
     if (!id || id === DEMO) return draw();
-    try { S.ev[id] = await rpc('cl_teacher_evidence', { p_student: id }); } catch (e) { alert('Could not refresh: ' + e.message); }
+    try { const plan = (S.ev[id] || {}).plan; S.ev[id] = Object.assign(await rpc('cl_teacher_evidence', { p_student: id }), { plan }); } catch (e) { alert('Could not refresh: ' + e.message); }
     draw();
   }
 

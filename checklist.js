@@ -217,6 +217,14 @@
     }
 
     const exBefore = Number(cfg.excuse_before) || 1;
+    // Excuse Plan for this one student (supabase/excuse_plans.sql). Work they already finished still counts as done.
+    const plan = ev.plan || {}, exChs = new Set((plan.ch || []).map(Number)), exItems = new Set(plan.items || []);
+    const START_KEY = { reading: 'rc', '25things': 'tt', csi: 'pf:csi', ao: 'pf:ao', personalities: 'pf:personalities', imagemaker: 'pf:imagemaker' };
+    function planned(id) {
+      const ch = id.match(/:ch(\d+)(?::|$)/); if (ch && exChs.has(+ch[1])) return true;
+      const m = id.match(/^(test:ch|test:unit|cw:unit|start:)(.+)$/); if (!m) return false;
+      return exItems.has(m[1] === 'start:' ? START_KEY[m[2]] : ({ 'test:ch': 'ch:', 'test:unit': 'ut:', 'cw:unit': 'cw:' })[m[1]] + m[2]);
+    }
     function finish(it, upToCh) {
       it.id = it.id || '';
       if (upToCh && upToCh < exBefore) {                       // whole class excused for early chapters
@@ -226,6 +234,7 @@
       } else if (off.has(it.id)) { it.status = 'excused'; it.why = 'Turned off for the whole class'; }
       else if (verify[it.id] === 'excused') { it.status = 'excused'; it.why = 'Excused by teacher'; }
       else if (verify[it.id] === 'done' && !DONE[it.status]) { it.status = 'teacher_done'; }
+      else if (!DONE[it.status] && planned(it.id)) { it.status = 'excused'; it.why = 'Excuse Plan'; }
       it.label_status = LABEL[it.status];
       it.done = !!DONE[it.status];
       return it;
@@ -279,9 +288,9 @@
       const unitR = REALMS.find(r => r.chapters[r.chapters.length - 1] === c);
       if (unitR) {   // Unit Classwork (classwork.html) sits at the end of each unit; the database writes cw_unitN_done
         const doneCW = projKeys.has('cw_unit' + unitR.n + '_done');
-        const it = { id: 'cw:unit' + unitR.n, kind: 'auto', label: 'Unit ' + unitR.n + ' Classwork: vocab, mastery check & 3 stories',
+        const it = { id: 'cw:unit' + unitR.n, kind: 'auto', label: 'Unit ' + unitR.n + ' Classwork: vocab, mastery check & ' + (plan.st ? 'stories' : '3 stories'),
           status: doneCW ? 'complete' : 'not_started', href: 'classwork.html?unit=' + unitR.n,
-          detail: doneCW ? 'turned in' : 'pass the mastery check (80%), write 3 stories, then turn it in (70%+)' };
+          detail: doneCW ? 'turned in' : 'pass the mastery check (80%), write ' + (plan.st ? 'your stories' : '3 stories') + ', then turn it in (70%+)' };
         if (!doneCW && cfg.cw_required === false) {   // new this trimester: counts as done, not required yet
           it.status = 'complete'; it.detail = 'New and optional this trimester · counts as done · try it and tell Mr. Dopp what you think';
         }
@@ -290,7 +299,7 @@
           const ub = unitTest[unitR.n] != null ? unitTest[unitR.n] : unitTest[String(unitR.n)];
           items.push({ id: 'test:unit' + unitR.n, kind: 'auto', label: 'Unit ' + unitR.n + ' Test (80%+)', href: 'classwork.html?unit=' + unitR.n,
             status: ub >= 80 ? 'complete' : ub != null ? 'in_progress' : 'not_started',
-            detail: ub != null ? 'best ' + ub + '%' + (ub >= 80 ? '' : ' · need 80% · retakes allowed, 15 min apart') : '40 questions · opens after Learn and stories in every chapter' });
+            detail: ub != null ? 'best ' + ub + '%' + (ub >= 80 ? '' : ' · need 80% · retakes allowed, 15 min apart') : (plan.uq || 40) + ' questions · opens after Learn and stories in every chapter' });
         }
       }
       return items.map(it => finish(it, c));
@@ -475,7 +484,7 @@
     const tctl = o.teacher ? `<span class="cl-tctl">` +
       (it.kind !== 'manual' && it.status !== 'teacher_done' && !it.done ? `<button data-verify="${esc(it.id)}" data-st="done">Mark done</button>` : '') +
       (it.status === 'teacher_done' ? `<button data-verify="${esc(it.id)}" data-st="">Undo</button>` : '') +
-      (it.status === 'excused' && !/whole class/.test(it.why || '') ? `<button data-verify="${esc(it.id)}" data-st="">Un-excuse</button>`
+      (it.status === 'excused' && !/whole class|Excuse Plan/.test(it.why || '') ? `<button data-verify="${esc(it.id)}" data-st="">Un-excuse</button>`
         : it.status !== 'excused' ? `<button data-verify="${esc(it.id)}" data-st="excused">Excuse</button>` : '') + `</span>` : '';
     const label = it.href && !o.teacher ? `<a href="${esc(it.href)}">${esc(it.label)}</a>` : esc(it.label);
     const st = it.kind === 'manual' ? '' : `<span class="cl-st">${it.done || it.status === 'excused' ? '' : '<span title="Checks itself off when you do it">🔒</span> '}${esc(it.label_status)}</span>`;
@@ -587,7 +596,9 @@
       h += `<section class="cl-realm" style="--rc:#a855f7"><h3>⚡ Light track: Chapters 17–28 <small>required · any order · due by ${esc(fmt(v.cfg.end))}</small></h3>
         <p class="cl-detail" style="margin:0 0 8px">For each chapter: read it, pass Classwork Learn (80%), and pass Chapter Mastery. About 40 minutes each. Start any time. The \"aim by\" dates keep you on pace (about one a week); they're a nudge, not a deadline. ⏰ means you're behind pace.</p>` +
         v.bonus.chapters.map(c => { const it = lc(c), d = it.filter(i => i.done).length;
-          const full = it.length && d === it.length, behind = !full && c.aim && v.today > c.aim;
+          const full = it.length && d === it.length;
+          if (!it.length && !o.teacher) return `<div class="cl-ch cl-ch-off"><span class="cl-chn">Ch ${c.n}</span> ${esc(c.title)} <span class="cl-chm">not required</span></div>`;
+          const behind = it.length && !full && c.aim && v.today > c.aim;
           return `<details class="cl-ch"${o.open ? ' open' : ''}><summary><span class="cl-chn">Ch ${c.n}</span> ${esc(c.title)} <span class="cl-chm">${full ? '✓ done' : (behind ? '⏰ ' : '') + 'aim by ' + esc(fmt(c.aim))} · ${d}/${it.length}</span></summary><ul>${c.items.map(i => itemHTML(i, o)).join('')}</ul></details>`; }).join('') + `</section>`;
     }
     h += `<section class="cl-realm cl-bonus" style="--rc:#a855f7"><h3>⭐ Bonus XP — optional <small>never required</small></h3>` +

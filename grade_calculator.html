@@ -135,7 +135,7 @@ table.g input{width:70px;padding:4px 6px;font:inherit;border:1px solid #9a94ad;b
 <main id="app"><div class="card">Loading…</div></main>
 
 <script src="vendor/supabase.js"></script>
-<script src="checklist.js?v=20261218c"></script>
+<script src="checklist.js?v=20261218d"></script>
 <script src="grades_t2.js"></script>
 <script>
 (function () {
@@ -157,7 +157,7 @@ const fmt = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekda
 const LK = () => 'gc_mine_' + S.sid + '_' + TRI;
 let mine = {}; const loadMine = () => { try { mine = JSON.parse(localStorage.getItem(LK()) || '{}'); } catch (e) { mine = {}; } };
 const saveMine = () => { try { localStorage.setItem(LK(), JSON.stringify(mine)); } catch (e) {} };
-let SITE = {}, whatIf = 85;
+let SITE = {}, EXC = new Set(), whatIf = 85;   // EXC = assignments Mr. Dopp excused (Excuse Plan): left out of earned and possible
 
 async function load() {
   try { const r = JSON.parse(localStorage.getItem('dopp_remember') || 'null'); $('who').textContent = S && r && r.name ? 'Signed in as ' + r.name : ''; } catch (e) {}
@@ -177,7 +177,7 @@ async function load() {
   if (hq.data && hq.data.left != null) SITE.hq = hq.data.left * 1.5;   // Hallway Quest bank: extra credit, posted at the end of the trimester
   if (cl.error && cw.error) { app.innerHTML = '<div class="card"><h2>Can\'t load right now</h2><p>Sign in again on the <a href="quest.html">Quest page</a> and try again.</p></div>'; return; }
   // site scores as a percent per source
-  if (cl.data) { try { const cfg = Checklist.config(cl.data.config, TRI); const v = Checklist.build(cl.data.evidence || {}, cfg); SITE.cl = v.summary.pacePct; /* on pace: done / due so far (Schoology = 3 x this); null early = not posted yet */ const t = (cl.data.evidence || {}).cwtests || {}; Object.keys(t.ch || {}).forEach(c => SITE['ch:' + c] = t.ch[c]); Object.keys(t.unit || {}).forEach(u => SITE['ut:' + u] = t.unit[u]); } catch (e) {} }
+  if (cl.data) { EXC = new Set(((cl.data.evidence || {}).plan || {}).items || []); try { const cfg = Checklist.config(cl.data.config, TRI); const v = Checklist.build(cl.data.evidence || {}, cfg); SITE.cl = v.summary.pacePct; /* on pace: done / due so far (Schoology = 3 x this); null early = not posted yet */ const t = (cl.data.evidence || {}).cwtests || {}; Object.keys(t.ch || {}).forEach(c => SITE['ch:' + c] = t.ch[c]); Object.keys(t.unit || {}).forEach(u => SITE['ut:' + u] = t.unit[u]); } catch (e) {} }
   if (cw.data && cw.data.units) cw.data.units.forEach(u => {
     if (u.status === 'submitted' && u.final_score != null) SITE['cw:' + u.unit] = u.final_score;
     if (u.unit_best != null && (u.unit_tries || u.unit_best)) SITE['ut:' + u.unit] = u.unit_best;
@@ -194,17 +194,17 @@ function scoreOf(it) {   // { pts: earned or null, how: 'site' | 'mine' | null }
 }
 
 function draw() {
-  const rows = G.items.map(it => Object.assign({ it }, scoreOf(it), { past: it.due < today }));
+  const all = G.items.map(it => Object.assign({ it }, EXC.has(it.src) ? { pts: null, how: 'ex' } : scoreOf(it), { past: it.due < today })), rows = all.filter(r => r.how !== 'ex');
   // so far: every item with a score, plus every past-due item (no score = 0, like Schoology after the due date)
   let earned = 0, possible = 0, missing = 0;
   rows.forEach(r => { if (r.pts != null) { earned += r.pts; possible += r.it.pts; } else if (r.past) { possible += r.it.pts; missing++; } });
   const pct = possible ? Math.round(1000 * earned / possible) / 10 : null;
-  const total = G.items.reduce((t, it) => t + it.pts, 0);
+  const total = rows.reduce((t, r) => t + r.it.pts, 0);
   const left = rows.filter(r => r.pts == null && !r.past).reduce((t, r) => t + r.it.pts, 0);
   const proj = Math.round(1000 * (earned + left * whatIf / 100) / total) / 10;
   const soon = rows.filter(r => r.pts == null && !r.past && r.it.due <= addDays(today, 14));
   const row = r => `<tr><td class="n">${esc(r.it.n)}<br><span class="cat">${r.it.cat}</span></td><td>${fmt(r.it.due)}</td><td>${r.it.pts}</td>
-    <td>${r.how === 'site' ? `<b>${r.pts}</b> <span class="site">from doppsclass</span>`
+    <td>${r.how === 'ex' ? '<b>Excused</b>' : r.how === 'site' ? `<b>${r.pts}</b> <span class="site">from doppsclass</span>`
       : r.it.src ? (r.past ? '<span class="miss">0 · not done</span>' : '<span class="muted">—</span>')
       : `<input type="number" min="0" max="${r.it.pts}" step="1" data-n="${esc(r.it.n)}" value="${r.how === 'mine' ? r.pts : ''}" placeholder="${r.past ? 'score' : '—'}">${r.past && r.pts == null ? ' <span class="miss">counts as 0</span>' : ''}`}</td></tr>`;
   const table = list => list.length ? `<table class="g"><thead><tr><th>Assignment</th><th>Due</th><th>Points</th><th>Your score</th></tr></thead><tbody>${list.map(row).join('')}</tbody></table>` : '<p class="muted">Nothing here.</p>';
@@ -217,7 +217,7 @@ function draw() {
       <div class="wi"><input type="range" id="wi" min="0" max="100" value="${whatIf}"><b id="wiv">${whatIf}%</b> → final grade about <b id="wip" style="font-size:20px">${proj}%</b></div></div>
     <div class="card"><h2 class="sec" style="margin-top:0">⏰ Coming up (next 2 weeks)</h2>${table(soon)}</div>
     <div class="card"><h2 class="sec" style="margin-top:0">Every assignment</h2>
-      <p class="muted">Green scores come from doppsclass.com on their own. For the rest, type the score Schoology shows you (saved on this device only).</p>${table(rows)}</div>`;
+      <p class="muted">Green scores come from doppsclass.com on their own. For the rest, type the score Schoology shows you (saved on this device only).</p>${table(all)}</div>`;
   app.querySelectorAll('input[data-n]').forEach(i => i.onchange = () => { const v = i.value.trim(); if (v === '') delete mine[i.dataset.n]; else mine[i.dataset.n] = Number(v); saveMine(); draw(); });
   $('wi').oninput = e => { whatIf = +e.target.value; $('wiv').textContent = whatIf + '%'; $('wip').textContent = (Math.round(1000 * (earned + left * whatIf / 100) / total) / 10) + '%'; };
 }

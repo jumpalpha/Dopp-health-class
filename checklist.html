@@ -70,7 +70,7 @@ nav { position:sticky; top:0; z-index:10; display:flex; align-items:center; just
   <a class="btn" href="start.html#welcome-letter" style="margin:48px 0 16px">💌 Mr. Dopp’s Welcome Letter</a>
   <div id="app"><div class="msg">Loading your checklist…</div></div>
   <!-- Final Exam: always listed; locked until Mr. Dopp unlocks it (Teacher Dashboard → Final Exam) -->
-  <a class="msg" href="final_exam.html" style="display:block;margin-top:14px;text-decoration:none;color:inherit;border:2px solid #b38600">
+  <a class="msg" id="fe-card" href="final_exam.html" style="display:block;margin-top:14px;text-decoration:none;color:inherit;border:2px solid #b38600">
     <b style="font-size:17px">🏁 Final Exam</b><br>100 questions from the whole course · 3 tries · best score counts<br>
     <span id="fe-state" style="font-weight:800">🔒 Locked until Mr. Dopp unlocks it</span></a>
   <a class="msg" id="gc-card" href="goal_coach.html" style="display:none;margin-top:14px;text-decoration:none;color:inherit;border:2px solid #b38600">
@@ -92,7 +92,7 @@ nav { position:sticky; top:0; z-index:10; display:flex; align-items:center; just
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="checklist.js?v=20261218c"></script>
+<script src="checklist.js?v=20261218d"></script>
 <script>
 (function () {   // Final Exam card: show unlocked / your best score when it applies
   try {
@@ -183,6 +183,11 @@ nav { position:sticky; top:0; z-index:10; display:flex; align-items:center; just
     }
     const cfg = Checklist.config(data.config, TRIMESTER);
     const v = Checklist.build(data.evidence, cfg);
+    // Excuse Plan: hide the cards of excused projects and say so in one line
+    const exd = new Set((data.evidence.plan || {}).items || []), NAMES = { fe: 'Final Exam', gc: 'Goal Writing', fc: 'Family Chart', fg: 'Four Generations', op: 'Outcomes Paper', wc: 'Weight Control Project', fin: 'Financial Health Planning', 'pf:psa': 'PSA Video', 'pf:poster': 'Poster' };
+    let exs = $('ex-css'); if (!exs) { exs = document.createElement('style'); exs.id = 'ex-css'; document.head.appendChild(exs); }
+    exs.textContent = ['fe', 'gc', 'fc', 'fg', 'op'].filter(k => exd.has(k)).map(k => '#' + k + '-card{display:none!important}').join('');
+    const exLine = Object.keys(NAMES).filter(k => exd.has(k)).map(k => NAMES[k]).join(', ');
     const released = !!(data.config && data.config.released);
     try { localStorage.setItem('dopp_cl_pct', JSON.stringify({ pct: v.summary.pct, t: Date.now() })); } catch (e) {}
     const intro = `<details class="how"><summary>How does this work?</summary><ul>
@@ -194,6 +199,7 @@ nav { position:sticky; top:0; z-index:10; display:flex; align-items:center; just
     $('app').innerHTML =
       Checklist.render(v, { manualEnabled: true, title: (name ? name + '’s' : 'My') + ' Trimester Checklist',
         banner: released ? '' : 'Preview — this checklist is not open to the class yet.', intro, afterHead: upNext(v) }) +
+      (exLine ? `<div class="msg" style="margin-top:14px"><b>Excused:</b> ${esc(exLine)}</div>` : '') +
       `<div class="toolbar"><button class="btn" data-act="print">🖨 Print my progress</button>
         <button class="btn" data-act="expand">Open all chapters</button><button class="btn" data-act="refresh">↻ Refresh</button>
         <span class="dim">Saved to your Quest login · ${esc(TERM.label || TRIMESTER)}</span></div>`;

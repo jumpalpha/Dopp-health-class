@@ -41,8 +41,8 @@
         if (k && cell) o.s[k] = cell;
       };
       const jobs = P.jobs(put);
-      for (const late of [false, true])   // slow jobs (the checklist) run after the quick ones
-        await Promise.all(jobs.filter(j => !!j.late === late).map(async j => {
+      for (const late of [0, 1, 2])   // slow jobs (the checklist) run after the quick ones, then the Excuse Plans go on top
+        await Promise.all(jobs.filter(j => (j.late || 0) === late).map(async j => {
           try { await j.run(); good++; } catch (e) { failed.push(j.name); why = why || (e && e.message) || 'unknown error'; }
         }));
       busy = false;
@@ -117,6 +117,10 @@
     return load;
   }
 
+  // excused work (Excuse Plan page) shows "excused" and is never past due
+  const excused = (put, key) => ({ name: 'Excuse Plans', late: 2, run: async () => Object.entries((await rpc('ex_teacher_list')) || {}).forEach(([id, p]) =>
+    (p.items || []).forEach(k => { const c = key(k); if (c) put({ id }, c, { txt: 'excused', ok: 1 }); })) });
+
   // ───────────── Test Scores ─────────────
   const tries = n => `${n || 1} ${(n || 1) === 1 ? 'try' : 'tries'}`;
   const dueOf = src => (items().find(i => i.src === src) || {}).due;
@@ -129,7 +133,8 @@
         Object.entries(r.ch_test || {}).forEach(([c, t]) => { if (t && t.best != null) put(r, 'c' + c, { v: t.best, sub: tries(t.tries) }); });
         if (r.unit_tries) put(r, 'u' + u.unit, { v: r.unit_best * 2, sub: tries(r.unit_tries) });
       }) })),
-      { name: 'Final Exam', run: async () => ((await rpc('fe_teacher_list')).rows || []).forEach(r => { put(r); if (r.tries > 0 && r.best != null) put(r, 'final', { v: r.best * 4, sub: tries(r.tries) }); }) }
+      { name: 'Final Exam', run: async () => ((await rpc('fe_teacher_list')).rows || []).forEach(r => { put(r); if (r.tries > 0 && r.best != null) put(r, 'final', { v: r.best * 4, sub: tries(r.tries) }); }) },
+      excused(put, k => k === 'fe' ? 'final' : /^ch:/.test(k) ? 'c' + k.slice(3) : /^ut:/.test(k) ? 'u' + k.slice(3) : null)
     ],
     filters: () => {
       const of = us => us.flatMap(u => [...u.chapters.map(c => ({ k: 'c' + c, l: 'Ch ' + c, t: 'Chapter ' + c + ' Test', max: 100, due: dueOf('ch:' + c) })), { k: 'u' + u.unit, l: 'Unit ' + u.unit, t: 'Unit ' + u.unit + ' Test', max: 200, due: dueOf('ut:' + u.unit), hi: 1 }]);
@@ -155,7 +160,7 @@
   window.renderGradesTeacher = (() => {
     const run = table({
       root: 'asg-root',
-      note: 'Points earned on doppsclass.com. Under each score: <b>posted</b> = already in Schoology, <b>posted 45</b> = Schoology still has 45, <b>not posted</b> = waiting for Grading Time, <b>estimate</b> = turned in but not graded yet, <b>today</b> = Checklist grade as of now. <b class="lo">Red</b> = under 70% or past due. Grades you typed or excused by hand in Schoology don\'t show here.',
+      note: 'Points earned on doppsclass.com. Under each score: <b>posted</b> = already in Schoology, <b>posted 45</b> = Schoology still has 45, <b>not posted</b> = waiting for Grading Time, <b>estimate</b> = turned in but not graded yet, <b>today</b> = Checklist grade as of now. <b class="lo">Red</b> = under 70% or past due. Grades you typed or excused by hand in Schoology don\'t show here; work excused on the Excuse Plan page does.',
       jobs: put => [
         { name: 'class list', run: () => list('cl_teacher_roster', r => put(r)) },
         { name: 'proofs', run: async () => ((await rpc('pf_teacher_list')).proofs || []).forEach(p => {
@@ -179,15 +184,16 @@
         }) },
         { name: 'Hallway Bonus', run: () => list('hq_teacher_list', r => put(r, 'hq', { v: r.bonus, sub: 'so far' })) },
         { name: 'Checklist and Weight Control', late: 1, run: async () => {
-          const [cfg, ev] = await Promise.all([rpc('cl_teacher_config_get'), rpc('cl_teacher_evidence', { p_student: null })]);
+          const [cfg, ev, plans] = await Promise.all([rpc('cl_teacher_config_get'), rpc('cl_teacher_evidence', { p_student: null }), rpc('ex_teacher_list')]);
           const C = Checklist.config(cfg || {}, TRIMESTER);
           Object.entries(ev || {}).forEach(([id, e]) => {
-            const p = Checklist.build(e || {}, C).summary.pacePct;
+            const p = Checklist.build(Object.assign({}, e, { plan: (plans || {})[id] }), C).summary.pacePct;
             if (p != null) put({ id }, 'cl', { v: Math.round(p * maxOf('cl') / 100), sub: 'today' });
             const w = e && e.bonus && e.bonus.wcq;
             if (w) put({ id }, 'wc', w.submitted ? { v: 100, sub: 'estimate' } : { txt: 'started' });
           });
-        } }
+        } },
+        excused(put, k => k)
       ],
       filters: () => {
         const cols = items().filter(i => i.cat !== 'Tests').slice().sort((a, b) => a.due < b.due ? -1 : a.due > b.due ? 1 : 0)

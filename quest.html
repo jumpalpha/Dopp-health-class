@@ -433,7 +433,7 @@ a.stat { display:block; color:inherit; text-decoration:none; }
 </style>
 <script src="vendor/supabase.js"></script>
 <script src="badges.js"></script>
-<script src="checklist.js?v=20261218c"></script>
+<script src="checklist.js?v=20261218d"></script>
 <script src="pet_sprite.js"></script>
 <script src="hero_art.js"></script>
 <!-- PWA --><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="app/site-180.png"><meta name="apple-mobile-web-app-title" content="Doppsclass"><meta name="theme-color" content="#140c2e"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><script src="pwa.js" defer></script><!-- /PWA -->
@@ -870,7 +870,7 @@ function taskState(r, ti) {
     const its = ids.map(id => clItems[id]).filter(Boolean);
     if (!clView || its.length !== ids.length) return { auto: true, state: 'unknown', detail: 'Checks itself when you finish it' };
     if (its.every(i => i.done)) return { auto: true, state: 'done', detail: 'Checked off automatically' };
-    if (its.every(i => i.done || i.status === 'excused')) return { auto: true, state: 'excused', detail: 'Excused for the whole class' };
+    if (its.every(i => i.done || i.status === 'excused')) return { auto: true, state: 'excused', detail: 'Excused' };
     const detail = ids.length === 1
       ? String(its[0].detail || '').split(' · ')[0] + ' · checks itself when you finish'
       : its.filter(i => i.done).length + ' of ' + ids.length + ' vocab games done (70%+) · checks itself when you finish';
@@ -1458,7 +1458,7 @@ function renderRealms(st) {
         </div>
         <div class="rc-roman">REALM ${ROMAN[i] || i + 1}</div>
         <div class="rc-name">${r.name}</div>
-        <div class="rc-meta">${r.days} · ${rc ? (total ? done + '/' + total + ' Checklist items' : 'Excused for the class') : r.chapters.length + ' chapters'} <span class="rc-chev" aria-hidden="true">▾</span></div>
+        <div class="rc-meta">${r.days} · ${rc ? (total ? done + '/' + total + ' Checklist items' : 'Excused') : r.chapters.length + ' chapters'} <span class="rc-chev" aria-hidden="true">▾</span></div>
         <div class="rc-bar"><div class="realm-progress"><div class="realm-progress-fill" style="width:${pct}%"></div></div><span class="rc-pct">${pct}%</span></div>
       </button>
       <div class="rc-chapters">${r.chapters.map(c=>`<a class="rc-ch${done>0?(completed?' done':' partial'):''}" href="/chapters/${c}" title="Open Chapter ${c}">Ch ${c}</a>`).join('')}</div>
@@ -1467,7 +1467,7 @@ function renderRealms(st) {
           const full = c.total > 0 && c.done === c.total;
           return `<li><a class="ch-task" href="checklist.html"${open?'':' tabindex="-1"'}>
             <span class="task-check${full?' checked':''} auto" aria-hidden="true">${full ? '✓' : ''}</span>
-            <span class="task-label${full?' checked-label':''}">Chapter ${c.n}${c.title ? ' · ' + c.title : ''}<small class="task-sub">${c.total ? c.done + ' of ' + c.total + ' Checklist items done' : 'Excused for the class'}${c.n > 16 ? ' · bonus' : ''}</small></span>
+            <span class="task-label${full?' checked-label':''}">Chapter ${c.n}${c.title ? ' · ' + c.title : ''}<small class="task-sub">${c.total ? c.done + ' of ' + c.total + ' Checklist items done' : 'Excused'}${c.n > 16 ? ' · bonus' : ''}</small></span>
             <span class="task-xp">${full ? 'Done' : 'Open →'}</span>
           </a></li>`; }).join('')
         : `<li><a class="ch-task" href="${student ? 'checklist.html' : 'quest.html'}"${open?'':' tabindex="-1"'}><span class="task-label">${student ? 'Open your Checklist to see this realm\'s work' : 'Sign in to see your progress'}</span><span class="task-xp">→</span></a></li>`}
@@ -1483,7 +1483,7 @@ document.addEventListener('click', e => {
   const t = e.target.closest('[data-task]');
   if (t && !t.disabled) {
     const r = REALMS.find(x => x.id === t.dataset.task), ti = Number(t.dataset.ti), s = taskState(r, ti);
-    if (s.auto) { showToast(s.state === 'done' ? '✓ Already checked off automatically' : s.state === 'excused' ? 'Excused for the whole class' : '⚙ This one checks itself when you really do it'); return; }
+    if (s.auto) { showToast(s.state === 'done' ? '✓ Already checked off automatically' : s.state === 'excused' ? 'Excused' : '⚙ This one checks itself when you really do it'); return; }
     if (s.state === 'locked') { showToast('🔒 Finish the reading and vocab above it first'); return; }
     const key = t.dataset.task + '_' + ti; if (!doneKeys.has(key)) justChecked = key; toggleTask(t.dataset.task, ti);
   }

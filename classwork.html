@@ -247,17 +247,26 @@ const termByN = n => U.terms[n - 1];
 const chWords = c => U.terms.map((w, i) => Object.assign({ n: i + 1 }, w)).filter(w => w.c === c);
 const learnBest = c => Number((W.learn_best || {})[c] || 0);
 const learnCleared = c => !!(W.learn_best || {})['ok' + c];   // 2026-12-17: 2nd try under 80% may move on
+// Excuse Plan (supabase/excuse_plans.sql): excused chapters, fewer stories, shorter tests. Reduced work just shows the smaller numbers.
+const plan = () => (W && W.plan) || {};
+const exCh = (c, p) => ((p || plan()).ch || []).includes(c);
+const exItem = (k, p) => ((p || plan()).items || []).includes(k);
+const live = () => U.chapters.filter(c => !exCh(c));
+const freeCW = () => exItem('cw:' + U.unit);   // Classwork excused: tests open without Learn
+const testN = c => { const q = plan().qt || {}; return q[c] || q['*'] || 20; };
+const unitN = () => plan().uq || 40;
 const learnOk = c => learnBest(c) >= R.learnPass || learnCleared(c);
 const canMoveOn = c => !learnOk(c) && Number((W.learn_tries || {})[c] || 0) >= 2;   // 2nd try under 80%: student may choose to move on
-const chOpen = c => c >= 17 || U.chapters.filter(x => x < c).every(learnOk);   // 2026-11-18: Ch 17–28 light track open from the start, any order
+const chOpen = c => c >= 17 || freeCW() || live().filter(x => x < c).every(learnOk);   // 2026-11-18: Ch 17–28 light track open from the start, any order
 const chStories = c => ((W.ch_stories || {})[c] || [null, null, null]);
 const storiesDone = c => chStories(c).filter(Boolean).length;
 const okWords = c => chWords(c).filter(w => w.s).length;
 // 3 stories per chapter, fewer when a chapter has too few story-safe words (6 needed); swap only if a spare word exists
-const need = c => Math.min(R.stories, Math.floor(okWords(c) / 2));
-const swapMax = c => okWords(c) - 2 * need(c) >= 1 ? R.swaps : 0;
-const allLearned = () => U.chapters.every(learnOk);
-const allStories = () => U.chapters.every(c => storiesDone(c) >= need(c));
+const baseNeed = c => Math.min(R.stories, Math.floor(okWords(c) / 2));
+const need = c => { const st = plan().st || {}; return exCh(c) ? 0 : Math.min(baseNeed(c), st[c] != null ? st[c] : st['*'] != null ? st['*'] : 3); };
+const swapMax = c => okWords(c) - 2 * baseNeed(c) >= 1 ? R.swaps : 0;
+const allLearned = () => live().every(learnOk);
+const allStories = () => live().every(c => storiesDone(c) >= need(c));
 // 15-minute cooldown between tries (server enforces it; this just shows the countdown)
 let clockSkew = 0;
 const waitLeft = k => { if (!W || !W.last_try || !W.last_try[k]) return 0; if (W.now) clockSkew = Date.parse(W.now) - Date.now();
@@ -307,8 +316,9 @@ async function start() {
   // land on the first chapter that still needs something
   if (W.status === 'submitted') view = { ch: 'done' };
   else {
-    const next = U.chapters.find(c => !learnOk(c) || storiesDone(c) < need(c));
-    if (next == null) view = { ch: 'unit' };
+    const next = freeCW() ? live().find(c => !exItem('ch:' + c) && !(W.ch_test || {})[c]) : live().find(c => !learnOk(c) || storiesDone(c) < need(c));
+    if (next == null) view = { ch: exItem('ut:' + U.unit) ? 'done' : 'unit' };
+    else if (freeCW()) view = { ch: next, step: 'test' };
     else view = { ch: next, step: !learnOk(next) ? 'learn' : 'stories' };
   }
   draw();
@@ -323,13 +333,16 @@ function hub(st, banner) {
     <p class="muted" style="margin-top:8px">📌 <b>Unit 5 includes Chapter 27 (First Aid)</b>, to match Schoology. ⚡ <b>Units 6–9 (Chapters 17–26 and 28) are a light track:</b> they're open from day one, in any order. For your Checklist you only need <b>Learn (80%)</b> in each chapter, plus reading and Mastery. Tests and stories there are optional practice.</p></div>
     <div class="units">` + UNITS.map(u => {
       const w = by[u.unit];
+      const px = st.plan || {}, left = u.chapters.filter(c => !exCh(c, px));
+      const nS = c => { const b = Math.min(3, Math.floor(u.terms.filter(x => x.c === c && x.s).length / 2)), s = px.st || {}; return Math.min(b, s[c] != null ? s[c] : s['*'] != null ? s['*'] : 3); };
       let pills = '<span class="pill">Not started</span>';
       if (w && w.status === 'submitted') pills = `<span class="pill ok">✓ Turned in · ${w.final_score}%</span>` + (w.unit_best ? `<span class="pill ${w.unit_best >= 80 ? 'ok' : 'go'}">Unit Test ${w.unit_best}%</span>` : '');
+      else if (!left.length || exItem('cw:' + u.unit, px)) pills = '<span class="pill ok">Excused</span>';
       else if (w) {
         const lb = w.learn_best || {}, cs = w.ch_stories || {};
-        const learned = u.chapters.filter(c => Number(lb[c] || 0) >= 80 || lb['ok' + c]).length;
-        const st3 = u.chapters.reduce((t, c) => t + (cs[c] || []).filter(Boolean).length, 0);
-        pills = `<span class="pill ${learned === u.chapters.length ? 'ok' : 'go'}">Learned ${learned}/${u.chapters.length} chapters</span><span class="pill">Stories ${st3}/${u.chapters.reduce((t, c) => t + Math.min(3, Math.floor(u.terms.filter(x => x.c === c && x.s).length / 2)), 0)}</span>`;
+        const learned = left.filter(c => Number(lb[c] || 0) >= 80 || lb['ok' + c]).length;
+        const st3 = left.reduce((t, c) => t + (cs[c] || []).filter(Boolean).length, 0), stN = left.reduce((t, c) => t + nS(c), 0);
+        pills = `<span class="pill ${learned === left.length ? 'ok' : 'go'}">Learned ${learned}/${left.length} chapters</span>` + (stN || st3 ? `<span class="pill">Stories ${st3}/${stN}</span>` : '');
       }
       return `<a class="unit" href="classwork.html?unit=${u.unit}"><b>Unit ${u.unit}</b>${esc(u.title)}<div class="muted">Chapters ${u.chapters.join(', ')} · ${u.terms.length} words</div>${pills}<span class="pill" data-opens="${u.chapters.join(',')}" hidden></span></a>`;
     }).join('') + `<a class="unit" id="fe-tile" href="final_exam.html" style="border:2px solid #b38600"><b>🏁 Final Exam</b>The whole course<div class="muted">100 questions · 3 tries · best score counts</div><span class="pill" id="fe-pill">…</span></a></div>`;
@@ -355,11 +368,13 @@ function hub(st, banner) {
 function draw() {
   const sub = W.status === 'submitted';
   const chTabs = U.chapters.map(c => {
+    if (exCh(c)) return `<button class="step" disabled>Ch ${c}<br><small>Excused</small></button>`;
     const open = sub || chOpen(c), done = learnOk(c) && storiesDone(c) >= need(c);
     return `<button class="step${view.ch === c ? ' on' : ''}${done ? ' done' : ''}" data-ch="${c}" ${open ? '' : 'disabled'}>Ch ${c}</button>`;
   });
-  const unitOpen = sub || (allLearned() && allStories());
-  chTabs.push(`<button class="step${view.ch === 'unit' ? ' on' : ''}${W.unit_best >= R.unitPass ? ' done' : ''}" data-ch="unit" ${unitOpen ? '' : 'disabled'}>Unit Test</button>`);
+  if (!live().length) { app.innerHTML = `<p><a href="classwork.html">← All units</a></p><div class="card"><h2>Excused</h2><p>You're excused from this unit. There's nothing to do here.</p></div>`; return; }
+  const unitOpen = sub || freeCW() || (allLearned() && allStories()), exUT = exItem('ut:' + U.unit);
+  chTabs.push(`<button class="step${view.ch === 'unit' ? ' on' : ''}${W.unit_best >= R.unitPass ? ' done' : ''}" data-ch="unit" ${unitOpen && !exUT ? '' : 'disabled'}>Unit Test${exUT ? '<br><small>Excused</small>' : ''}</button>`);
   chTabs.push(`<button class="step${view.ch === 'done' ? ' on' : ''}${sub ? ' done' : ''}" data-ch="done" ${unitOpen ? '' : 'disabled'}>Turn In</button>`);
   app.innerHTML = (app.dataset.banner || '') + `<p><a href="classwork.html">← All units</a></p>` +
     `<div class="steps" style="grid-template-columns:repeat(${Math.min(chTabs.length, 6)},1fr)">${chTabs.join('')}</div><div id="pane"></div>`;
@@ -373,14 +388,15 @@ function draw() {
 }
 
 function paneChapter(c) {
-  const p = $('pane'), ok = learnOk(c);
-  const steps = [['learn', '1. Learn', true, ok], ['practice', '2. Practice', ok, practiceDone(c)], ['test', '3. Chapter Test', ok, !!(W.ch_test || {})[c]], ['stories', '4. Stories', ok, storiesDone(c) >= need(c)]];
+  const p = $('pane'), ok = learnOk(c), k0 = need(c), exT = exItem('ch:' + c);
+  const steps = [['learn', '1. Learn', true, ok], ['practice', '2. Practice', ok, practiceDone(c)], ['test', exT ? '3. Test (excused)' : '3. Chapter Test', (ok || freeCW()) && !exT, !!(W.ch_test || {})[c]]];
+  if (k0 || storiesDone(c)) steps.push(['stories', '4. Stories', ok, storiesDone(c) >= k0]);
   p.innerHTML = `<div class="card" style="padding:12px 18px"><b style="font-family:Cinzel,serif;font-size:18px">Chapter ${c}</b>
-      <span class="muted"> · ${chWords(c).length} words · Learn best ${learnBest(c)}%${(W.ch_test || {})[c] ? ' · Test best ' + W.ch_test[c].best + '%' : ''} · Stories ${storiesDone(c)}/${need(c)}</span></div>
+      <span class="muted"> · ${chWords(c).length} words · Learn best ${learnBest(c)}%${(W.ch_test || {})[c] ? ' · Test best ' + W.ch_test[c].best + '%' : ''}${k0 ? ` · Stories ${storiesDone(c)}/${k0}` : ''}</span></div>
     <div class="steps">${steps.map(([k, l, open, done]) => `<button class="step${view.step === k ? ' on' : ''}${done ? ' done' : ''}" data-step="${k}" ${open ? '' : 'disabled'}>${l}</button>`).join('')}</div>
     <div id="body"></div>`;
   p.querySelectorAll('[data-step]').forEach(b => b.onclick = () => { view.step = b.dataset.step; test = null; learn = null; draw(); });
-  if (!ok && view.step !== 'learn') view.step = 'learn';
+  if ((!ok && view.step !== 'learn' && !(freeCW() && view.step === 'test')) || !steps.some(s => s[0] === view.step) || (exT && view.step === 'test')) view.step = 'learn';
   ({ learn: stepLearn, practice: stepPractice, test: stepChapterTest, stories: stepStories })[view.step](c, $('body'));
 }
 
@@ -446,9 +462,9 @@ function stepPractice(c, el) {
     <div class="row"><button class="btn btn-sm ${practiceMode === 'flash' ? 'btn-ink' : 'btn-ghost'}" data-m="flash">🃏 Flashcards</button>
     <button class="btn btn-sm ${practiceMode === 'match' ? 'btn-ink' : 'btn-ghost'}" data-m="match">🧩 Matching</button>
     <button class="btn btn-sm ${practiceMode === 'list' ? 'btn-ink' : 'btn-ghost'}" data-m="list">📖 Word list</button>
-    <button class="btn btn-sm btn-gold" id="toTest">Take the Chapter Test →</button></div><div id="pbody"></div></div>`;
+    ${exItem('ch:' + c) ? '' : '<button class="btn btn-sm btn-gold" id="toTest">Take the Chapter Test →</button>'}</div><div id="pbody"></div></div>`;
   el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { practiceMode = b.dataset.m; stepPractice(c, el); });
-  $('toTest').onclick = () => { view.step = 'test'; draw(); };
+  if ($('toTest')) $('toTest').onclick = () => { view.step = 'test'; draw(); };
   const words = chWords(c);
   if (deckCh !== c) { deck = null; round = null; deckCh = c; }
   ({ list: wordList, flash: flashcards, match: matching })[practiceMode]($('pbody'), words);
@@ -542,12 +558,12 @@ function renderTest(el, opts) {
 function stepChapterTest(c, el) {
   const ct = (W.ch_test || {})[c] || {};
   renderTest(el, { key: 'ch' + c, wk: 'T' + c, ch: c, best: ct.best || 0, tries: ct.tries || 0, title: `Chapter ${c} Test`,
-    intro: c === 12 ? 'Dance Day! The Chapter 12 Test is one True/False question. 💃' : `20 questions from Chapter ${c}: about 8 make you think through a situation and 12 check the facts. There's no passing score here, so use it to see what you know. Retake it as often as you want, 15 minutes apart. Missed questions show an explanation; the right answer shows after you score 80% or after 3 tries.`,
-    after: '<button class="btn btn-ink" id="tnext">Go to Stories →</button>', wire: () => { $('tnext').onclick = () => { view.step = 'stories'; draw(); }; } });
+    intro: c === 12 ? 'Dance Day! The Chapter 12 Test is one True/False question. 💃' : `${testN(c)} questions from Chapter ${c}: about ${testN(c) === 10 ? 4 : 8} make you think through a situation and ${testN(c) === 10 ? 6 : 12} check the facts. There's no passing score here, so use it to see what you know. Retake it as often as you want, 15 minutes apart. Missed questions show an explanation; the right answer shows after you score 80% or after 3 tries.`,
+    after: !need(c) || !learnOk(c) ? '' : '<button class="btn btn-ink" id="tnext">Go to Stories →</button>', wire: () => { if ($('tnext')) $('tnext').onclick = () => { view.step = 'stories'; draw(); }; } });
 }
 function paneUnitTest() {
   renderTest($('pane'), { key: 'unit', wk: 'U', ch: null, best: W.unit_best || 0, tries: W.unit_tries || 0, title: `Unit ${U.unit} Test`,
-    intro: `40 questions from every chapter in this unit (Chapters ${U.chapters.join(', ')}; worth twice a Chapter Test). You need <b>${R.unitPass}%</b> to pass. Retake it as often as you want, 15 minutes apart: your best score is your Unit Test grade, separate from your Classwork grade.`,
+    intro: `${unitN()} questions from Chapters ${live().join(', ')}, worth twice a Chapter Test. You need <b>${R.unitPass}%</b> to pass. Retake it as often as you want, 15 minutes apart: your best score is your Unit Test grade, separate from your Classwork grade.`,
     after: W.unit_best >= R.unitPass ? '<span class="pill ok">✓ Passed</span>' : '' });
 }
 
@@ -560,7 +576,7 @@ function stepStories(c, el) {
     <p>Write <b>${k} short ${k === 1 ? 'story' : 'stories'}</b> from your own life. Each uses <b>2 different words</b> from Chapter ${c}${k > 1 ? ` (${2 * k} words total)` : ''} and needs at least <b>${R.minWords} words</b>.</p>
     <div class="banner b-info">🔒 Only Mr. Dopp reads these. Your story must be true or based on real life. ${swapMax(c) ? `No story for a word? Tap "No story for this word" and pick another one (${swapLeft} swap left for this chapter).` : 'This chapter has only a few words you can use, so there is no word swap here.'}</div>
     <p class="muted">Each story is scored out of 100: length 40 · both words used 30 · real detail (2+ sentences and a who, where or when) 30.</p></div><div id="slots"></div>`;
-  for (let i = 0; i < k; i++) $('slots').appendChild(storySlot(c, i));
+  for (let i = 0; i < 3; i++) if (i < k || chStories(c)[i]) $('slots').appendChild(storySlot(c, i));
 }
 function storySlot(c, i) {
   const st = chStories(c)[i], key = c + ':' + i;
@@ -643,11 +659,12 @@ function swapPrompt(c, i, sa, sb, el) {
 function paneDone() {
   const p = $('pane');
   const la = W.learn_avg, sa = W.story_avg, fin = W.final_score;
+  if (W.status !== 'submitted' && freeCW()) { p.innerHTML = '<div class="card"><h2>Excused</h2><p>You\'re excused from this Classwork. There\'s nothing to turn in.</p></div>'; return; }
   if (W.status !== 'submitted') {
-    const ok = fin != null && fin >= R.minFinal;
+    const noSt = live().every(c => !need(c)), ok = fin != null && fin >= R.minFinal;
     p.innerHTML = `<div class="card"><h2>Turn In</h2>
       <div class="grid3"><div>${la == null ? '—' : la + '%'}<small>Learn (best, avg)</small></div><div>${sa == null ? '—' : sa + '%'}<small>Story average</small></div><div>${fin == null ? '—' : fin + '%'}<small>Classwork score</small></div></div>
-      <p class="muted">Classwork score = (Learn average + story average) ÷ 2. You need at least ${R.minFinal}% to turn it in. Your Unit Test is a separate grade (best so far: ${W.unit_best || 0}%).</p>
+      <p class="muted">${noSt ? 'Classwork score = your Learn average.' : 'Classwork score = (Learn average + story average) ÷ 2.'} You need at least ${R.minFinal}% to turn it in. ${exItem('ut:' + U.unit) ? '' : `Your Unit Test is a separate grade (best so far: ${W.unit_best || 0}%).`}</p>
       ${ok ? '' : `<div class="banner b-bad">Your score is under ${R.minFinal}%. Retake Learn in a chapter or improve a story (check the 💡 hints).</div>`}
       <div class="row"><button class="btn btn-gold" id="submit" ${ok ? '' : 'disabled'}>Turn in Unit ${U.unit} Classwork</button></div>
       <p class="muted">Once you turn it in, your Learn scores and stories are locked. You can still retake the Unit Test.</p></div>`;
@@ -663,10 +680,10 @@ function paneDone() {
     <h2>Unit ${U.unit} Classwork</h2><p>${esc(U.title)} · Chapters ${U.chapters.join(', ')}</p>
     <p style="font-size:20px;font-weight:800">${esc(r && r.name || '')}</p>
     <div class="big">${W.final_score}%</div>
-    <div class="grid3"><div>${W.learn_avg}%<small>Learn average</small></div><div>${W.story_avg}%<small>Story average</small></div><div>${W.unit_best || 0}%<small>Unit Test (separate)</small></div></div>
+    <div class="grid3"><div>${W.learn_avg}%<small>Learn average</small></div><div>${W.story_avg == null ? '—' : W.story_avg + '%'}<small>Story average</small></div><div>${W.unit_best || 0}%<small>Unit Test (separate)</small></div></div>
     <p class="muted">Turned in ${new Date(W.submitted_at).toLocaleString([], { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })}</p></div>
     <div class="card" style="margin-top:14px"><b>Done!</b> Your score goes to Schoology automatically. If it ever doesn't show up, take a screenshot of this certificate and attach it to the Schoology "Unit ${U.unit} Classwork" assignment.
-    ${W.unit_best >= R.unitPass ? '' : ' Don\'t forget the <b>Unit Test</b> (80% to pass).'}</div>`;
+    ${W.unit_best >= R.unitPass || exItem('ut:' + U.unit) ? '' : ' Don\'t forget the <b>Unit Test</b> (80% to pass).'}</div>`;
 }
 
 start();
