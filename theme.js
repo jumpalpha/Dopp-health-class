@@ -536,6 +536,35 @@
   else window.addEventListener('load', function () { setTimeout(start, 300); });
 })();
 
+/* Lunch Line Legends card on the Next.js /arcade/ page (added 2026-12-18).
+   Copies the Sprite Dodge card so it matches, and puts Lunch Line Legends just before it with a "New" badge. */
+(function () {
+  if (window.DoppArcadeLunch) return; window.DoppArcadeLunch = true;
+  function build() {
+    if (!/^\/arcade\/?$/.test(location.pathname)) return;
+    if (document.querySelector('main a[href="/lunch_legends.html"]')) return;
+    var ref = document.querySelector('main a[href="/dopp_corner.html"]');
+    if (!ref) return;
+    var c = ref.cloneNode(true);
+    c.setAttribute('href', '/lunch_legends.html'); c.style.setProperty('--accent', '#FFB52E');
+    var img = c.querySelector('img'); if (img) { img.setAttribute('src', '/art/lunch_legends.png'); img.removeAttribute('srcset'); }
+    var badge = c.querySelector('.rounded-full'); if (badge) badge.textContent = '✨ New';
+    var h3 = c.querySelector('h3'); if (h3) h3.textContent = 'Lunch Line Legends';
+    var d = c.querySelector('h3 + p'); if (d) d.textContent = 'Send real food down three lunch lines, build a Balanced Plate and shut down the junk food gang.';
+    var goal = c.querySelector('.mt-auto .font-mono'); if (goal) goal.textContent = '🎯 Beat 12 rivals';
+    ref.parentNode.insertBefore(c, ref);
+  }
+  var queued = false;
+  function schedule() { if (!queued) { queued = true; setTimeout(function () { queued = false; build(); }, 80); } }
+  function start() {
+    if (!document.querySelector('link[href*="/_next/static/"], script[src*="/_next/static/"]')) return;
+    build();
+    new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'complete') setTimeout(start, 300);
+  else window.addEventListener('load', function () { setTimeout(start, 300); });
+})();
+
 /* Coin Quest card on the Next.js /arcade/ page (added 2026-11-13).
    Copies the "How Smart Am I?" card so it matches, and puts Coin Quest right after it. */
 (function () {
