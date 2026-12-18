@@ -528,22 +528,30 @@
     const liveCh = ch => ch.items.filter(i => i.status !== 'excused' && !i.notRequired);
     const openCh = (chs.find(ch => liveCh(ch).some(i => i.status === 'in_progress')) || chs.find(ch => liveCh(ch).some(i => !i.done)) || {}).n;
 
+    let startHTML = '', startDone = false;
     if (v.start.length) {   // start-of-class items, listed before Realm 1
       const si = v.start.filter(i => i.status !== 'excused'), sd = si.filter(i => i.done).length;
       // a dropdown like each realm's chapters (Orion 2026-12-18): starts closed for everyone
       const sAll = si.length && sd === si.length, sDue = si.map(i => i.due).filter(Boolean).sort().pop();
-      h += `<section class="cl-realm" id="cl-start" style="--rc:#FF8C00"><h3>🚀 Start of class${sDue ? ` <small>finish by ${esc(fmt(sDue))}</small>` : ''}</h3>
+      startDone = !!sAll;
+      startHTML = `<section class="cl-realm" id="cl-start" style="--rc:#FF8C00"><h3>🚀 Start of class${sDue ? ` <small>finish by ${esc(fmt(sDue))}</small>` : ''}</h3>
         <details class="cl-ch"${o.open ? ' open' : ''}><summary><span class="cl-chn">Intro</span> Do these before Chapter 1
           <span class="cl-chm">${sAll ? '<span class="cl-done">✓ Done</span>' : si.length ? sd + '/' + si.length : 'not required'}</span></summary><ul>${v.start.map(i => itemHTML(i, o)).join('')}</ul></details></section>`;
     }
 
-    v.realms.forEach(r => {
+    // a fully finished realm drops below the unfinished ones on the student's page (Orion 2026-12-18); the teacher view stays 1–9
+    const realmDone = r => { const it = r.chapters.flatMap(liveCh).concat(r.items.filter(i => i.status !== 'excused' && !i.notRequired)); return it.length > 0 && it.every(i => i.done); };
+    const realmOrder = student ? v.realms.filter(r => !realmDone(r)).concat(v.realms.filter(realmDone)) : v.realms;
+    // a finished Start of class moves down too, leading the finished group
+    const startAt = student && startDone ? v.realms.filter(r => !realmDone(r)).length : 0;
+    realmOrder.forEach((r, n) => {
+      if (n === startAt) h += startHTML;
       const realmLive = r.chapters.some(ch => liveCh(ch).length);
       if (!realmLive) {   // whole realm excused: one quiet line
         h += `<section class="cl-realm cl-realm-off" style="--rc:${r.color}"><h3>${r.icon} Realm ${r.n} · ${esc(r.name)} <small>Ch ${r.chapters.map(c => c.n).join(', ')} · not required this trimester</small></h3></section>`;
         return;
       }
-      h += `<section class="cl-realm" style="--rc:${r.color}"><h3>${r.icon} Realm ${r.n} · ${esc(r.name)} <small>finish by ${esc(fmt(r.due))}</small></h3>`;
+      h += `<section class="cl-realm" style="--rc:${r.color}"><h3>${r.icon} Realm ${r.n} · ${esc(r.name)} <small>${realmDone(r) ? '<span class="cl-done">✓ Realm complete</span>' : 'finish by ' + esc(fmt(r.due))}</small></h3>`;
       r.chapters.forEach(ch => {
         const live = liveCh(ch), d = live.filter(i => i.done).length, t = live.length;
         if (!t && student) {
@@ -559,6 +567,7 @@
       h += `</section>`;
     });
 
+    if (startAt >= realmOrder.length) h += startHTML;
     h += `<section class="cl-realm" style="--rc:#00E5A0"><h3>🌱 All trimester long</h3><ul>${v.ongoing.map(i => itemHTML(i, o)).join('')}</ul></section>`;
 
     const g = v.games;
