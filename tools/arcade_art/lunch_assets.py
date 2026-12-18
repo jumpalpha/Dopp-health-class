@@ -9,7 +9,7 @@ def front(span,z,px=440,az=.28,el=FR,h=None): return lambda n:shoot(n,px,h or px
 def glass(col='#dff6ff'): return mat(col,.05,1,trans=.85)
 def toast():
     c=mat('#b8651f',.5,.3,noise_s=9,noise_a=.2,bump=.15); f=mat('#f3c478',.55,.2,noise_s=12,noise_a=.14,bump=.25)
-    def sh(k): 
+    def sh(k):
         p=[(-.5,-.55),(.5,-.55),(.5,.12)]
         p+=[(.36+.24*math.cos(a),.33+.24*math.sin(a)) for a in [(-.6+i*.27) for i in range(9)]]
         p+=[(-.36-.24*math.cos(a),.33+.24*math.sin(a)) for a in [(-.6+i*.27) for i in range(9)][::-1]]
@@ -22,13 +22,13 @@ def popcorn():
     for i in range(9): a=i*.7; ball(math.cos(a)*.5,-.1,.58+math.sin(a)*.46,.07,.06,.07,y)
 def egg():
     m=mat('#fff0dc',.3,.8); o=ball(0,0,.62,.5,.5,.62,m)
-    for v in o.data.vertices: 
+    for v in o.data.vertices:
         k=1-.2*max(0,v.co.z); v.co.x*=k; v.co.y*=k
     r=random.Random(2); s=mat('#d9a877',.5,.2)
     for i in range(16):
         a=r.uniform(0,6.28); z=r.uniform(-.8,.8); q=math.sqrt(1-z*z)*(1-.2*max(0,z)); ball(math.cos(a)*q*.497,math.sin(a)*q*.497,.62+z*.617,.026,.026,.026,s)
 def bean():
-    m=mat('#a3262f',.18,1); 
+    m=mat('#a3262f',.18,1);
     for i in range(15):
         a=-1.15+i*.164; rr=.34+.05*math.cos(a*1.3); ball(.34-math.cos(a)*.46+.1,0,.6+math.sin(a)*.5,rr*.82,rr*.8,rr*.82,m)
     ball(.33,-.1,.6,.07,.2,.14,mat('#f3d3b0',.4,.4))
@@ -79,11 +79,11 @@ def vending():
     box(-.02,-.39,.24,.8,.08,.22,dk,.04); box(0,-.05,1.92,1.0,.5,.2,r,.07)
     for x in(-.34,0,.34): extrude([(-.13,0),(.13,0),(0,.26)],0,.1,mat('#ffd23f',.15,1,.4),.02,(PI/2,0,0),(x,-.1,2.0))
 def plot():
-    w=mat('#a9692f',.5,.3,noise_s=6,noise_a=.3,bump=.2); d=mat('#4a2b17',.9,0,noise_s=14,noise_a=.4,bump=1); 
+    w=mat('#a9692f',.5,.3,noise_s=6,noise_a=.3,bump=.2); d=mat('#4a2b17',.9,0,noise_s=14,noise_a=.4,bump=1);
     for a in range(16): t=a/16*2*PI; box(math.cos(t)*.8,math.sin(t)*.8,.11,.12,.33,.24,w,.04,(0,0,t))
     cyl(0,0,.08,.78,.16,d,.02); g=mat('#59c83f',.35,.5); random.seed(8)
     for i in range(16):
-        a=i*2.4; q=.17*math.sqrt(i); 
+        a=i*2.4; q=.17*math.sqrt(i);
         for s in(-1,1): ball(math.cos(a)*q+s*.06,math.sin(a)*q,.24,.08,.04,.035,g,(0,s*-.5,a*0))
 def bomb():
     ball(0,0,0,.5,.5,.5,mat('#1fa8ff',.08,1)); torus(0,0,.52,.1,.05,mat('#0d6fc0',.2,1))
@@ -98,10 +98,10 @@ def table():
 def weights():
     k=mat('#2b3350',.35,.5); r=mat('#ff4f5e',.2,.9); s=mat('#d8dde8',.15,.8,.85); cyl(0,0,.3,.045,1.5,s,.01,(0,PI/2,0))
     for x,q,m in((-.62,.22,k),(-.5,.3,r),(.5,.3,r),(.62,.22,k)): cyl(x,0,.3,q,.11,m,.03,(0,PI/2,0))
-def hedge(): 
+def hedge():
     g=[mat(c,.6,.2,noise_s=10,noise_a=.35,bump=.5) for c in('#2f9e3f','#46bf4d','#227a35')]; random.seed(5)
     for i in range(34): ball(R(-.6,.6),R(-.16,.16),R(.15,.5),.2,.2,.2,g[i%3])
-    for i in range(9): 
+    for i in range(9):
         x,z=R(-.62,.62),R(.25,.62); [ball(x+math.cos(k*1.257)*.05,-.34,z+math.sin(k*1.257)*.05,.035,.02,.035,mat(('#fff','#ffd2e6')[i%2] if 0 else ('#ffffff','#ffb3d6')[i%2],.4,.3)) for k in range(5)]; ball(x,-.36,z,.028,.02,.028,mat('#ffc933',.3,.5))
 def fl(kind):
     random.seed(4)
@@ -114,7 +114,7 @@ def fl(kind):
     if kind=='night': grid('#5646a6','#48398f',4,.02,1,0)
     if kind=='gym':
         ms=[mat(c,.9,0,noise_s=3,noise_a=.12) for c in('#e0a45c','#d6964c','#e8b06c')]
-        for i in range(12): 
+        for i in range(12):
             for j in(-1,0,1): box(-2+(i+.5)/3+0,j*2+(i*.7)%2-.5,-.05,.328,1.985,.1,ms[(i*2+j)%3],.008)
         for i in range(12):
             for j in(-2,2): box(-2+(i+.5)/3,j*2+(i*.7)%2-.5,-.05,.328,1.985,.1,ms[(i*2+(j//2)*-1)%3],.008)
